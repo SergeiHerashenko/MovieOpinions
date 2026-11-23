@@ -35,7 +35,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                     );
                 }
 
-                if (data.Value.Any(char.IsUpper))
+                if (PlainPasswordConstraints.HasUppercase(data.Value))
                 {
                     return null;
                 }

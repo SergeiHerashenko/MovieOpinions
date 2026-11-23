@@ -34,7 +34,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                     );
                 }
 
-                if (data.Value.Any(char.IsAsciiDigit))
+                if (PlainPasswordConstraints.HasDigit(data.Value))
                 {
                     return null;
                 }

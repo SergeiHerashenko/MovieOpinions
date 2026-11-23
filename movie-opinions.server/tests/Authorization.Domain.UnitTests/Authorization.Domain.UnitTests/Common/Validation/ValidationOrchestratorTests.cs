@@ -348,7 +348,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var expectedFailure = new ErrorValidationFailure
             {
                 Error = new Error(
-                    "TEST.VALIDATION",
+                    new DomainErrorCode("TEST.VALIDATION"),
                     "Test validation failure",
                     ErrorType.Validation
                 )
@@ -400,7 +400,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var expectedFailure = new ErrorValidationFailure
             {
                 Error = new Error(
-                    "TEST.VALIDATION",
+                    new DomainErrorCode("TEST.VALIDATION"),
                     "Test validation failure",
                     ErrorType.Validation
                 )
@@ -452,7 +452,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var expectedFailure = new ErrorValidationFailure
             {
                 Error = new Error(
-                    "TEST.VALIDATION",
+                    new DomainErrorCode("TEST.VALIDATION"),
                     "Test validation failure",
                     ErrorType.Validation
                 )
@@ -506,7 +506,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var presenceFailure = new ErrorValidationFailure
             {
                 Error = new Error(
-                    "TEST.PRESENCE",
+                    new DomainErrorCode("TEST.PRESENCE"),
                     "Presence failure",
                     ErrorType.Validation
                 )
@@ -514,7 +514,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var formatFailure = new ErrorValidationFailure
             {
                 Error = new Error(
-                    "TEST.FORMAT",
+                    new DomainErrorCode("TEST.FORMAT"),
                     "Format failure",
                     ErrorType.Validation
                 )
@@ -694,7 +694,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var expectedFailure = new ErrorValidationFailure
             {
                 Error = new Error(
-                    "TEST.VALIDATION",
+                    new DomainErrorCode("TEST.VALIDATION"),
                     "Test validation failure",
                     ErrorType.Validation
                 )

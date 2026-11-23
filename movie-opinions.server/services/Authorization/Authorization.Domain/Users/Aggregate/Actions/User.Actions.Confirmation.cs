@@ -19,27 +19,29 @@ namespace Authorization.Domain.Users.Aggregate
         /// наявність дії, відповідність її ідентифікатора та типу,
         /// строк дії і токен підтвердження.
         ///
-        /// Після успішної перевірки змінює логін, позначає дію
+        /// Після успішної перевірки завершує всі refresh-токени,
+        /// змінює логін, позначає дію
         /// підтвердженою, прибирає її з активного стану агрегату,
-        /// оновлює час зміни користувача та записує зміну дочірньої сутності.
+        /// оновлює час зміни користувача та записує зміни пов'язаних сутностей.
         /// Додатково записує доменну подію з попереднім та новим логіном.
         ///
         /// Якщо перевірка підтвердження повертає помилку,
-        /// логін не змінюється і подія зміни логіна не записується.
+        /// логін і refresh-токени не змінюються, подія зміни логіна не записується.
         ///
         /// (Confirms a pending login-change action.
         ///
         /// Validates chronological consistency, user access, action existence,
         /// identifier and type correspondence, expiration, and confirmation token.
         ///
-        /// After successful validation, changes the login, marks the action
+        /// After successful validation, terminates all refresh tokens,
+        /// changes the login, marks the action
         /// as confirmed, removes it from the aggregate's active state,
         /// updates the user's modification timestamp, and records
-        /// the child-entity change. Also records a domain event containing
+        /// the related entity changes. Also records a domain event containing
         /// the previous and new login.
         ///
         /// If confirmation validation returns a failure,
-        /// the login is not changed and no login-change event is recorded.)
+        /// the login and refresh tokens are unchanged, and no login-change event is recorded.)
         /// </summary>
         /// <param name="confirmationToken">
         /// Токен підтвердження відкладеної дії.
@@ -76,6 +78,8 @@ namespace Authorization.Domain.Users.Aggregate
                 now,
                 change =>
                 {
+                    TerminateAllRefreshToken(now);
+
                     Login = change.NewLogin;
 
                     return Result.Success();
@@ -107,28 +111,30 @@ namespace Authorization.Domain.Users.Aggregate
         /// наявність дії, відповідність її ідентифікатора та типу,
         /// строк дії і токен підтвердження.
         ///
-        /// Після успішної перевірки змінює пароль, позначає дію
+        /// Після успішної перевірки завершує всі refresh-токени,
+        /// змінює пароль, позначає дію
         /// підтвердженою, прибирає її з активного стану агрегату,
-        /// оновлює час зміни користувача та записує зміну дочірньої сутності.
+        /// оновлює час зміни користувача та записує зміни пов'язаних сутностей.
         /// Додатково записує доменну подію підтвердженої зміни пароля.
         /// Подія не містить пароля або його хешу.
         ///
         /// Якщо перевірка підтвердження повертає помилку,
-        /// пароль не змінюється і подія зміни пароля не записується.
+        /// пароль і refresh-токени не змінюються, подія зміни пароля не записується.
         ///
         /// (Confirms a pending password-change action.
         ///
         /// Validates chronological consistency, user access, action existence,
         /// identifier and type correspondence, expiration, and confirmation token.
         ///
-        /// After successful validation, changes the password, marks the action
+        /// After successful validation, terminates all refresh tokens,
+        /// changes the password, marks the action
         /// as confirmed, removes it from the aggregate's active state,
         /// updates the user's modification timestamp, and records
-        /// the child-entity change. Also records a password-change confirmation
+        /// the related entity changes. Also records a password-change confirmation
         /// domain event. The event contains neither the password nor its hash.
         ///
         /// If confirmation validation returns a failure,
-        /// the password is not changed and no password-change event is recorded.)
+        /// the password and refresh tokens are unchanged, and no password-change event is recorded.)
         /// </summary>
         /// <param name="confirmationToken">
         /// Токен підтвердження відкладеної дії.
@@ -163,6 +169,8 @@ namespace Authorization.Domain.Users.Aggregate
                 now,
                 change =>
                 {
+                    TerminateAllRefreshToken(now);
+
                     Password = change.NewPassword;
 
                     return Result.Success();
@@ -193,7 +201,8 @@ namespace Authorization.Domain.Users.Aggregate
         /// наявність дії, відповідність її ідентифікатора та типу,
         /// строк дії і токен підтвердження.
         ///
-        /// Після успішної перевірки застосовує видалення користувача,
+        /// Після успішної перевірки застосовує видалення користувача
+        /// із завершенням усіх refresh-токенів,
         /// позначає дію підтвердженою, прибирає її з активного стану
         /// агрегату, оновлює час зміни користувача та записує
         /// зміну дочірньої сутності.
@@ -213,7 +222,8 @@ namespace Authorization.Domain.Users.Aggregate
         /// Validates chronological consistency, user access, action existence,
         /// identifier and type correspondence, expiration, and confirmation token.
         ///
-        /// After successful validation, applies the user deletion,
+        /// After successful validation, applies the user deletion
+        /// and terminates all refresh tokens,
         /// marks the action as confirmed, removes it from the aggregate's
         /// active state, updates the user's modification timestamp,
         /// and records the child-entity change.

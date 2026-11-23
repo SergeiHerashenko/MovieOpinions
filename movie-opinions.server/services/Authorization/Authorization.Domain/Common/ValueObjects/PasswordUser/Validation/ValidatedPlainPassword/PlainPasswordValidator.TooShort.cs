@@ -23,8 +23,6 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
         private sealed class TooShortPlainPasswordRule
             : IValidationRule<PlainPasswordValidationData, ErrorValidationFailure>
         {
-            private const int MIN_LENGTH_PLAIN_PASSWORD = 8;
-
             /// <inheritdoc/>
             public ValidationPriority Priority => ValidationPriority.Length;
 
@@ -39,7 +37,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                     );
                 }
 
-                if (data.Value.Length >= MIN_LENGTH_PLAIN_PASSWORD)
+                if (data.Value.Length >= PlainPasswordConstraints.MIN_LENGTH_PLAIN_PASSWORD)
                 {
                     return null;
                 }
@@ -48,7 +46,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                 {
                     Error = PlainPasswordErrors.TooShortPlainPassword<PlainPassword>(
                         data.Value.Length,
-                        MIN_LENGTH_PLAIN_PASSWORD
+                        PlainPasswordConstraints.MIN_LENGTH_PLAIN_PASSWORD
                     )
                 };
             }

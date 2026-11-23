@@ -5,10 +5,13 @@ using Authorization.Domain.Results;
 using Authorization.Domain.Users.Aggregate;
 using Authorization.Domain.Users.AggregateChanges.Action;
 using Authorization.Domain.Users.AggregateChanges.Deletion;
+using Authorization.Domain.Users.AggregateChanges.Tokens;
 using Authorization.Domain.Users.DomainEvents.Actions;
 using Authorization.Domain.Users.Entities.UsersPendingAction.Actions;
 using Authorization.Domain.Users.Entities.UsersPendingAction.Enums;
 using Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersRefreshToken;
+using Authorization.Domain.Users.Entities.UsersRestriction.Enums;
 using Authorization.Domain.Users.Enums;
 
 namespace Authorization.Domain.UnitTests.Users.Aggregate
@@ -30,6 +33,93 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 2 => user.ConfirmAccountDeletion(token, id, now),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind)),
             };
+
+        // Перевіряємо і стан самих токенів, і зміни, потрібні для їх збереження.
+        // Check both token state and the aggregate changes required to persist it.
+        private static void FlowAssertTerminatedTokens(
+            User user,
+            IReadOnlyList<UserRefreshToken> tokens,
+            DateTimeOffset now
+        )
+        {
+            Assert.Empty(user.RefreshTokens);
+
+            var changes = user
+                .AggregateChanges.OfType<UserRefreshTokenUpdated>()
+                .Where(change => tokens.Any(token => token.Id == change.RefreshTokenId))
+                .ToArray();
+
+            Assert.Equal(
+                tokens.Count,
+                changes.Length
+            );
+
+            for (var index = 0; index < tokens.Count; index++)
+            {
+                var token = tokens[index];
+                var change = changes[index];
+                var expired = now >= token.ExpiresAt;
+                var expectedStatus = expired ? TokenStatus.Expired : TokenStatus.Revoked;
+                var expectedRevokedAt = expired ? (DateTimeOffset?)null : now;
+
+                Assert.Equal(
+                    expectedStatus,
+                    token.TokenStatus
+                );
+
+                Assert.Null(token.ConsumedAt);
+
+                Assert.Equal(
+                    expectedRevokedAt,
+                    token.RevokedAt
+                );
+
+                Assert.Same(
+                    token.Id,
+                    change.RefreshTokenId
+                );
+
+                Assert.Same(
+                    user.Id,
+                    change.UserId
+                );
+
+                Assert.Equal(
+                    expectedStatus,
+                    change.TokenStatus
+                );
+
+                Assert.Null(change.ConsumedAt);
+
+                Assert.Equal(
+                    expectedRevokedAt,
+                    change.RevokedAt
+                );
+
+                Assert.Equal(
+                    now,
+                    change.Now
+                );
+
+                Assert.Equal(
+                    now.Offset,
+                    change.Now.Offset
+                );
+
+                Assert.Equal(
+                    now,
+                    change.OccurredOn
+                );
+
+                if (!expired)
+                {
+                    Assert.Equal(
+                        now.Offset,
+                        token.RevokedAt!.Value.Offset
+                    );
+                }
+            }
+        }
         #endregion
 
         #region Confirmation: applying the action and recording changes
@@ -37,7 +127,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData(0)]
         [InlineData(1)]
         [InlineData(2)]
-        public void ConfirmPendingAction_ValidArguments_AppliesOnlyRequestedChangeAndConfirmsAction(int kind)
+        public void ConfirmPendingAction_ValidArguments_AppliesChangeTerminatesTokensAndConfirmsAction(int kind)
         {
             var data = new FlowState();
             var action = data.AddAction(kind);
@@ -50,7 +140,8 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 user,
                 kind,
                 FlowConfirmation(),
-                UserPendingActionId.Restore(action.Id.Value), now)
+                UserPendingActionId.Restore(action.Id.Value),
+                now)
             );
 
             Assert.False(user.IsAction);
@@ -78,14 +169,10 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 user.UpdatedAt
             );
 
-            Assert.Same(
-                token,
-                Assert.Single(user.RefreshTokens)
-            );
-
-            Assert.Equal(
-                TokenStatus.Active,
-                token.TokenStatus
+            FlowAssertTerminatedTokens(
+                user,
+                new[] { token },
+                now
             );
 
             Assert.Same(
@@ -114,7 +201,8 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             {
                 var change = Assert.IsType<ChangeLoginAction>(action.UserAction);
 
-                Assert.Same(change.NewLogin,
+                Assert.Same(
+                    change.NewLogin,
                     user.Login
                 );
 
@@ -124,7 +212,11 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 );
 
                 Assert.False(user.IsDeleted);
-                Assert.Single(user.AggregateChanges);
+
+                Assert.Equal(
+                    2,
+                    user.AggregateChanges.Count
+                );
 
                 var ev = Assert.IsType<UserLoginChangeConfirmedEvent>(Assert.Single(user.DomainEvents));
 
@@ -168,7 +260,11 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 );
 
                 Assert.False(user.IsDeleted);
-                Assert.Single(user.AggregateChanges);
+
+                Assert.Equal(
+                    2,
+                    user.AggregateChanges.Count
+                );
 
                 var ev = Assert.IsType<UserPasswordChangeConfirmedEvent>(Assert.Single(user.DomainEvents));
 
@@ -224,20 +320,19 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 );
 
                 Assert.Equal(
-                    2,
+                    3,
                     user.AggregateChanges.Count
                 );
 
                 Assert.Same(
                     deletion,
-                    Assert.IsType<UserDeletionCreated>(user.AggregateChanges[0]).UserDeletion
+                    Assert.IsType<UserDeletionCreated>(user.AggregateChanges[1]).UserDeletion
                 );
 
                 Assert.Same(
                     updated,
-                    user.AggregateChanges[1]
+                    user.AggregateChanges[2]
                 );
-
                 var ev = Assert.IsType<UserAccountDeletionConfirmedEvent>(Assert.Single(user.DomainEvents));
 
                 Assert.Same(
@@ -325,7 +420,12 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 FlowTime
             );
 
-            var action = FlowRequest(user, kind, FlowTime).Value;
+            var action = FlowRequest(
+                user,
+                kind,
+                FlowTime
+            ).Value;
+
             var events = user.DomainEvents.ToArray();
             var changes = user.AggregateChanges.ToArray();
 
@@ -371,6 +471,204 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 result,
                 kind == 2 ? "ACCESS_USER.USER_DELETED" : "PENDING_ACTION.EMPTY_ACTION",
                 kind == 2 ? ErrorType.Forbidden : ErrorType.NotFound
+            );
+
+            before.AssertUnchanged();
+        }
+        #endregion
+
+        #region Confirmation: mandatory session termination
+        // kind: 0 — логін, 1 — пароль, 2 — видалення акаунта.
+        // kind: 0 = login, 1 = password, 2 = account deletion.
+        [Theory]
+        [InlineData(0, 0)]
+        [InlineData(0, 1)]
+        [InlineData(0, 3)]
+        [InlineData(1, 0)]
+        [InlineData(1, 1)]
+        [InlineData(1, 3)]
+        [InlineData(2, 0)]
+        [InlineData(2, 1)]
+        [InlineData(2, 3)]
+        public void ConfirmPendingAction_Success_TerminatesEveryTokenAndRecordsEachTransition(
+            int kind,
+            int tokenCount)
+        {
+            var data = new FlowState();
+            var now = FlowTime.AddMinutes(1).ToOffset(TimeSpan.FromHours(2));
+
+            var tokens = Enumerable
+                .Range(1, tokenCount)
+                .Select(number =>
+                    data.AddToken(
+                        number,
+                        expires: now.AddTicks(
+                            number switch
+                            {
+                                1 => 1,
+                                2 => 0,
+                                _ => -1,
+                            }
+                        )
+                    )
+                )
+                .ToArray();
+
+            var session = data.AddGroup();
+            var restrictions = data.Restrictions.ToArray();
+            var user = data.Restore();
+
+            var request = FlowRequest(
+                user,
+                kind,
+                FlowTime
+            );
+
+            FlowSuccess(request);
+            var action = request.Value;
+            var previousChanges = user.AggregateChanges.ToArray();
+            var previousEvents = user.DomainEvents.ToArray();
+
+            FlowSuccess(FlowConfirm(
+                user,
+                kind,
+                action.ConfirmationToken,
+                action.Id,
+                now)
+            );
+
+            FlowAssertTerminatedTokens(
+                user,
+                tokens,
+                now
+            );
+
+            Assert.Equal(
+                ActionStatus.Confirmed,
+                action.Status
+            );
+
+            Assert.False(user.IsAction);
+
+            Assert.Equal(
+                now,
+                user.UpdatedAt
+            );
+
+            Assert.Same(
+                session,
+                Assert.Single(user.RestrictionSessions)
+            );
+
+            FlowSameItems(
+                restrictions,
+                user.Restrictions
+            );
+
+            Assert.All(
+                restrictions,
+                restriction => Assert.Equal(RestrictionStatus.Active, restriction.Status)
+            );
+
+            FlowSameItems(
+                previousChanges,
+                user.AggregateChanges.Take(previousChanges.Length)
+            );
+
+            FlowSameItems(
+                previousEvents,
+                user.DomainEvents.Take(previousEvents.Length)
+            );
+
+            Assert.Equal(
+                previousChanges.Length + tokenCount + (kind == 2 ? 2 : 1),
+                user.AggregateChanges.Count
+            );
+
+            Assert.Equal(
+                previousEvents.Length + 1,
+                user.DomainEvents.Count
+            );
+
+            var pendingChange = Assert.IsType<UserPendingActionUpdated>(user.AggregateChanges.Last());
+
+            Assert.Same(
+                action,
+                pendingChange.UserPendingAction
+            );
+
+            if (tokenCount > 0)
+            {
+                var beforeReuse = new FlowSnapshot(user, action);
+
+                FlowFailure(
+                    user.ConsumeRefreshToken(tokens[0].Id, now),
+                    kind == 2 ? "ACCESS_USER.USER_DELETED" : "TOKEN_STATUS.NOT_FOUND_TOKEN",
+                    kind == 2 ? ErrorType.Forbidden : ErrorType.NotFound
+                );
+
+                beforeReuse.AssertUnchanged();
+            }
+        }
+
+        // Відмова підтвердження не завершує навіть токен, строк якого вже минув.
+        // Rejected confirmation must not process even an already elapsed token.
+        [Theory]
+        [InlineData(0, 0)]
+        [InlineData(0, 1)]
+        [InlineData(0, 2)]
+        [InlineData(0, 3)]
+        [InlineData(0, 4)]
+        [InlineData(1, 0)]
+        [InlineData(1, 1)]
+        [InlineData(1, 2)]
+        [InlineData(1, 3)]
+        [InlineData(1, 4)]
+        [InlineData(2, 0)]
+        [InlineData(2, 1)]
+        [InlineData(2, 2)]
+        [InlineData(2, 3)]
+        [InlineData(2, 4)]
+        public void ConfirmPendingAction_RejectedConfirmation_PreservesEveryToken(
+            int kind,
+            int failure)
+        {
+            var data = new FlowState();
+
+            data.AddToken(
+                1,
+                expires: FlowTime.AddMinutes(1)
+            );
+
+            data.AddToken(2);
+            var action = failure == 4 ? null : data.AddAction(failure == 1 ? (kind + 1) % 3 : kind);
+            var user = data.Restore();
+            var before = new FlowSnapshot(user, action);
+            var id = failure == 0 || action is null ? UserPendingActionId.Restore(FlowGuid(104, 99)) : action.Id;
+            var token = FlowConfirmation(failure == 2 ? (byte)11 : (byte)10);
+            var now = failure == 3 ? action!.ExpiresAt : FlowTime.AddMinutes(1);
+
+            var expected = failure switch
+            {
+                0 => ("PENDING_ACTION.NOT_FOUND_ACTION", ErrorType.NotFound),
+                1 => ("PENDING_ACTION.INVALID_ACTION_TYPE", ErrorType.Conflict),
+                2 => ("PENDING_ACTION.INVALID_CONFIRMATION_TOKEN", ErrorType.Forbidden),
+                3 => ("PENDING_ACTION.EXPIRED_ACTION", ErrorType.Conflict),
+                _ => ("PENDING_ACTION.EMPTY_ACTION", ErrorType.NotFound),
+            };
+
+            var result = FlowConfirm(
+                user,
+                kind,
+                token,
+                id,
+                now
+            );
+
+            FlowFailure(
+                result,
+                expected.Item1,
+                expected.Item2
             );
 
             before.AssertUnchanged();
@@ -548,11 +846,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 status
             );
 
-            var before = new FlowSnapshot(
-                user,
-                action
-            );
-
+            var before = new FlowSnapshot(user, action);
             var now = status == ActionStatus.Expired ? action.ExpiresAt : FlowTime;
 
             var exception = Assert.Throws<DomainInvariantViolationException>(() =>
@@ -634,7 +928,8 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             );
 
             FlowEmpty(
-                exception, (mask & 1) != 0 ? "confirmationToken" : "actionId"
+                exception,
+                (mask & 1) != 0 ? "confirmationToken" : "actionId"
             );
 
             before.AssertUnchanged();
@@ -650,7 +945,9 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData(2, 1)]
         [InlineData(2, 2)]
         [InlineData(2, 3)]
-        public void ConfirmPendingAction_DeniedAccess_PrecedesActionLookup(int kind, int accessState)
+        public void ConfirmPendingAction_DeniedAccess_PrecedesActionLookup(
+            int kind,
+            int accessState)
         {
             var data = FlowAccessState(accessState);
             var action = data.AddAction(kind);
@@ -658,13 +955,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var before = new FlowSnapshot(user, action);
 
             FlowFailure(
-                FlowConfirm(
-                    user,
-                    kind,
-                    FlowConfirmation(11),
-                    UserPendingActionId.Restore(FlowGuid(104, 99)),
-                    FlowTime
-                ),
+                FlowConfirm(user, kind, FlowConfirmation(11), UserPendingActionId.Restore(FlowGuid(104, 99)), FlowTime),
                 accessState == 2 ? "ACCESS_USER.USER_BLOCKED" : "ACCESS_USER.USER_DELETED",
                 ErrorType.Forbidden
             );

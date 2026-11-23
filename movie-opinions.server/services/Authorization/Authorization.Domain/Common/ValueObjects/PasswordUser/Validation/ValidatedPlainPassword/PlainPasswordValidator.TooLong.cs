@@ -23,8 +23,6 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
         private sealed class TooLongPlainPasswordRule
             : IValidationRule<PlainPasswordValidationData, ErrorValidationFailure>
         {
-            private const int MAX_LENGTH_PLAIN_PASSWORD = 64;
-
             /// <inheritdoc/>
             public ValidationPriority Priority => ValidationPriority.Length;
 
@@ -39,7 +37,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                     );
                 }
 
-                if (data.Value.Length <= MAX_LENGTH_PLAIN_PASSWORD)
+                if (data.Value.Length <= PlainPasswordConstraints.MAX_LENGTH_PLAIN_PASSWORD)
                 {
                     return null;
                 }
@@ -48,7 +46,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                 {
                     Error = PlainPasswordErrors.TooLongPlainPassword<PlainPassword>(
                         data.Value.Length,
-                        MAX_LENGTH_PLAIN_PASSWORD
+                        PlainPasswordConstraints.MAX_LENGTH_PLAIN_PASSWORD
                     )
                 };
             }

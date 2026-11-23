@@ -18,8 +18,9 @@ namespace Authorization.Domain.Users.Aggregate
         /// Якщо обліковий запис уже перебуває у стані видалення,
         /// повертає доменну помилку без повторної зміни стану.
         ///
-        /// Після успішного створення сутності видалення зберігає її
-        /// в агрегаті та записує відповідну зміну агрегату.
+        /// Після успішного створення сутності видалення завершує всі
+        /// refresh-токени, зберігає сутність видалення в агрегаті
+        /// та записує відповідні зміни агрегату.
         /// Доменну подію про підтверджене видалення записує зовнішній
         /// сценарій підтвердження відкладеної дії.
         ///
@@ -29,8 +30,9 @@ namespace Authorization.Domain.Users.Aggregate
         /// of the operation. If the account is already in the deleted state,
         /// returns a domain error without changing the state again.
         ///
-        /// After successfully creating the deletion entity, stores it
-        /// in the aggregate and records the corresponding aggregate change.
+        /// After successfully creating the deletion entity, terminates all
+        /// refresh tokens, stores the deletion entity in the aggregate,
+        /// and records the corresponding aggregate changes.
         /// The confirmed-deletion domain event is recorded by the enclosing
         /// pending-action confirmation flow.)
         /// </summary>
@@ -73,6 +75,8 @@ namespace Authorization.Domain.Users.Aggregate
                 now,
                 reason
             );
+
+            TerminateAllRefreshToken(now);
 
             _deletion = deletion;
 

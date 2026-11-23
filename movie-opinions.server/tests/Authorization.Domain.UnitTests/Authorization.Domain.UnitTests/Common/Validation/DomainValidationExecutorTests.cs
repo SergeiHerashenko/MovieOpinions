@@ -86,7 +86,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var data = new TestValidationData();
 
             var expectedError = new Error(
-                "TEST.VALIDATION",
+                new DomainErrorCode("TEST.VALIDATION"),
                 "Test validation failure",
                 ErrorType.Validation
             );
@@ -194,7 +194,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var data = new TestValidationData();
 
             var expectedError = new Error(
-                "TEST.VALIDATION",
+                new DomainErrorCode("TEST.VALIDATION"),
                 "Test validation failure",
                 ErrorType.Validation
             );
@@ -280,7 +280,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var data = new TestOperationData(OperationType.Restore);
 
             var error = new Error(
-                "TEST.VALIDATION",
+                new DomainErrorCode("TEST.VALIDATION"),
                 "Test validation failure",
                 ErrorType.Validation
             );
@@ -343,7 +343,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var data = new TestOperationData(operationType);
 
             var error = new Error(
-                "TEST.VALIDATION",
+                new DomainErrorCode("TEST.VALIDATION"),
                 "Test validation failure",
                 ErrorType.Validation
             );
@@ -467,7 +467,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
             var data = new TestOperationData(OperationType.Restore);
 
             var error = new Error(
-                "TEST.VALIDATION",
+                new DomainErrorCode("TEST.VALIDATION"),
                 "Test validation failure",
                 ErrorType.Validation
             );
@@ -523,7 +523,7 @@ namespace Authorization.Domain.UnitTests.Common.Validation
         public void ValidateForException_RepeatedCalls_UseCurrentOperationType()
         {
             var error = new Error(
-                "TEST.VALIDATION",
+                new DomainErrorCode("TEST.VALIDATION"),
                 "Test validation failure",
                 ErrorType.Validation
             );

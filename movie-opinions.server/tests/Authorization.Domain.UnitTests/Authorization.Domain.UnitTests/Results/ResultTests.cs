@@ -27,7 +27,7 @@ namespace Authorization.Domain.UnitTests.Results
             ErrorType errorType)
         {
             return new Error(
-                code,
+                new DomainErrorCode(code),
                 message,
                 errorType
             );

@@ -1,11 +1,11 @@
-﻿using Authorization.Application.Abstractions.Persistence;
+using Authorization.Application.Abstractions.Persistence.WriteRepositories;
 using Authorization.Domain.Users;
 using Authorization.Domain.Users.ValueObjects;
 using Authorization.Domain.Users.ValueObjects.LoginUser;
 
 namespace Authorization.Infrastructure.Persistence.Repositories.UserRepository.Ado
 {
-    internal sealed class AdoUserRepository : IUserRepository
+    internal sealed class AdoUserRepository : IUserWriteRepository
     {
         private readonly AdoUserQueryRepository _adoUserQueryRepository;
         private readonly AdoUserCommandRepository _adoUserCommandRepository;

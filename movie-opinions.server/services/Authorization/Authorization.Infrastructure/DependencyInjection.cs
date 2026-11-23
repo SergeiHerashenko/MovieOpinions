@@ -2,7 +2,7 @@ using Authorization.Application.Abstractions.AggregateChanges;
 using Authorization.Application.Abstractions.Clock;
 using Authorization.Application.Abstractions.Communication;
 using Authorization.Application.Abstractions.Events;
-using Authorization.Application.Abstractions.Persistence;
+using Authorization.Application.Abstractions.Persistence.WriteRepositories;
 using Authorization.Application.Abstractions.RateLimiter;
 using Authorization.Application.Abstractions.Security.Hashers;
 using Authorization.Application.Abstractions.Security.JWT;
@@ -113,7 +113,7 @@ namespace Authorization.Infrastructure
 
             services.AddScoped<AdoUserQueryRepository>();
             services.AddScoped<AdoUserCommandRepository>();
-            services.AddScoped<IUserRepository, AdoUserRepository>();
+            services.AddScoped<IUserWriteRepository, AdoUserRepository>();
 
             services.AddScoped<AdoUserRefreshTokenQueryRepository>();
             services.AddScoped<AdoUserRefreshTokenCommandRepository>();

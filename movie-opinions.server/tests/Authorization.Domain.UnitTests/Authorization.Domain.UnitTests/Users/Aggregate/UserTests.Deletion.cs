@@ -15,7 +15,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public void Delete_ValidReason_AttachesDeletionAndPreservesUnrelatedState(bool phone)
+        public void Delete_ValidReason_AttachesDeletionTerminatesTokensAndPreservesUnrelatedState(bool phone)
         {
             var data = new FlowState { Login = phone ? FlowPhoneLogin() : FlowLogin() };
             var token = data.AddToken();
@@ -81,7 +81,12 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 user.UpdatedAt
             );
 
-            var change = Assert.IsType<UserDeletionCreated>(Assert.Single(user.AggregateChanges));
+            Assert.Equal(
+                2,
+                user.AggregateChanges.Count
+            );
+
+            var change = Assert.IsType<UserDeletionCreated>(user.AggregateChanges[1]);
 
             Assert.Same(
                 deletion,
@@ -95,14 +100,10 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
 
             Assert.Empty(user.DomainEvents);
 
-            Assert.Same(
-                token,
-                Assert.Single(user.RefreshTokens)
-            );
-
-            Assert.Equal(
-                TokenStatus.Active,
-                token.TokenStatus
+            FlowAssertTerminatedTokens(
+                user,
+                new[] { token },
+                now
             );
 
             Assert.Same(
@@ -127,7 +128,10 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var before = new FlowSnapshot(user);
 
             var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                user.Delete(invalidTime ? FlowTime.AddTicks(-1) : FlowTime, null!)
+                user.Delete(
+                    invalidTime ? FlowTime.AddTicks(-1) : FlowTime,
+                    null!
+                )
             );
 
             FlowEmpty(
@@ -180,6 +184,190 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
 
             before.AssertUnchanged();
         }
+        #endregion
+
+        #region Delete: mandatory session termination
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(3)]
+        public void Delete_Success_TerminatesAllTokensWithoutRemovingRestrictionsOrPendingAction(int tokenCount)
+        {
+            var data = new FlowState();
+            var now = FlowTime.AddMinutes(1);
+            var tokens = Enumerable
+                .Range(1, tokenCount)
+                .Select(number =>
+                    data.AddToken(
+                        number,
+                        expires: now.AddTicks(
+                            number switch
+                            {
+                                1 => 1,
+                                2 => 0,
+                                _ => -1,
+                            }
+                        )
+                    )
+                )
+                .ToArray();
+
+            var session = data.AddGroup();
+            var restrictions = data.Restrictions.ToArray();
+            var action = data.AddAction();
+            var user = data.Restore();
+
+            FlowSuccess(user.Delete(
+                now,
+                DeletionReason.Restore("Close account"))
+            );
+
+            FlowAssertTerminatedTokens(
+                user,
+                tokens,
+                now
+            );
+
+            Assert.True(user.IsDeleted);
+
+            Assert.Equal(
+                now,
+                user.UpdatedAt
+            );
+
+            Assert.Equal(
+                tokenCount + 1,
+                user.AggregateChanges.Count
+            );
+
+            Assert.IsType<UserDeletionCreated>(user.AggregateChanges.Last());
+
+            Assert.Empty(user.DomainEvents);
+
+            Assert.Same(
+                session,
+                Assert.Single(user.RestrictionSessions)
+            );
+
+            FlowSameItems(
+                restrictions,
+                user.Restrictions
+            );
+
+            Assert.True(user.IsAction);
+
+            Assert.Equal(
+                ActionStatus.Active,
+                action.Status
+            );
+
+            var beforeRepeat = new FlowSnapshot(user, action);
+
+            FlowFailure(
+                user.Delete(now, DeletionReason.Restore("Other reason")),
+                "USER_DELETION.USER_ALREADY_DELETED",
+                ErrorType.Conflict
+            );
+
+            beforeRepeat.AssertUnchanged();
+        }
+
+        // Перевірки та створення запису видалення мають передувати завершенню токенів.
+        // Validation and deletion-record creation must precede token termination.
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void Delete_RejectedOperation_PreservesEveryToken(int failure)
+        {
+            var data = new FlowState();
+            data.AddToken(1, expires: FlowTime.AddMinutes(1));
+            data.AddToken(2);
+
+            if (failure == 1)
+            {
+                data.AddDeletion();
+            }
+
+            var user = data.Restore();
+            var before = new FlowSnapshot(user);
+            var reason = DeletionReason.Restore("Reason");
+
+            if (failure == 0)
+            {
+                var exception = Assert.Throws<DomainDataInconsistencyException>(() => user.Delete(FlowTime, null!));
+
+                FlowEmpty(
+                    exception,
+                    "reason"
+                );
+            }
+            else if (failure == 1)
+            {
+                FlowFailure(
+                    user.Delete(FlowTime, reason),
+                    "USER_DELETION.USER_ALREADY_DELETED",
+                    ErrorType.Conflict
+                );
+            }
+            else if (failure == 2)
+            {
+                var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
+                    user.Delete(
+                        FlowTime.AddTicks(-1),
+                        reason
+                    )
+                );
+
+                FlowRange(
+                    exception,
+                    "CreatedAt",
+                    FlowTime
+                );
+            }
+            else
+            {
+                Assert.Throws<ArgumentOutOfRangeException>(() =>
+                    user.Delete(
+                        DateTimeOffset.MaxValue.AddDays(-30).AddTicks(1),
+                        reason
+                    )
+                );
+            }
+
+            before.AssertUnchanged();
+        }
+
+        [Fact]
+        public void DeleteThenUndelete_DoesNotRestoreTerminatedTokens()
+        {
+            var data = new FlowState();
+            var token = data.AddToken();
+            var user = data.Restore();
+            var now = FlowTime.AddMinutes(1);
+
+            FlowSuccess(user.Delete(
+                now,
+                DeletionReason.Restore("Close account"))
+            );
+
+            FlowSuccess(user.Undelete(now.AddMinutes(1)));
+
+            Assert.False(user.IsDeleted);
+
+            FlowAssertTerminatedTokens(
+                user,
+                new[] { token },
+                now
+            );
+
+            Assert.Equal(
+                now.AddMinutes(1),
+                user.UpdatedAt
+            );
+        }
+
         #endregion
 
         #region Undelete
@@ -475,10 +663,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 if (present)
                 {
                     FlowSuccess(result);
-                    Assert.Same(
-                        data.Deletion,
-                        result.Value
-                    );
+                    Assert.Same(data.Deletion, result.Value);
                 }
                 else
                 {
@@ -504,8 +689,8 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
 
             var registered = Assert.Single(user.DomainEvents);
 
-            FlowSuccess(
-                user.Delete(FlowTime,
+            FlowSuccess(user.Delete(
+                FlowTime,
                 DeletionReason.Restore("First"))
             );
 
@@ -514,8 +699,8 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
 
             FlowSuccess(user.Undelete(FlowTime.AddMinutes(1)));
 
-            FlowSuccess(
-                user.Delete(FlowTime.AddMinutes(2),
+            FlowSuccess(user.Delete(
+                FlowTime.AddMinutes(2),
                 DeletionReason.Restore("Second"))
             );
 

@@ -6,18 +6,35 @@ namespace Authorization.Domain.UnitTests.Common.Errors
 {
     public class ErrorTests
     {
+        private sealed class TestErrorCode : IErrorCode
+        {
+            public string Value { get; }
+
+            public TestErrorCode(string? value)
+            {
+                Value = value!;
+            }
+        }
+
         #region Constructor
         [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("   ")]
-        [InlineData("\t\r\n")]
-        public void Constructor_InvalidCode_ThrowsDomainDataInconsistencyException(string? code)
+        [InlineData(null, true)]
+        [InlineData(null, false)]
+        [InlineData("", false)]
+        [InlineData("   ", false)]
+        [InlineData("\t\r\n", false)]
+        public void Constructor_InvalidCode_ThrowsDomainDataInconsistencyException(
+            string? code,
+            bool useNullCode)
         {
             const string message = "Test error message";
             const ErrorType errorType = ErrorType.Validation;
 
-            Action action = () => new Error(code!, message, errorType);
+            IErrorCode? errorCode = useNullCode
+                ? null
+                : new TestErrorCode(code);
+
+            Action action = () => new Error(errorCode!, message, errorType);
 
             var exception = Assert.Throws<DomainDataInconsistencyException>(action);
 
@@ -47,7 +64,7 @@ namespace Authorization.Domain.UnitTests.Common.Errors
             const string code = "TEST.ERROR";
             const ErrorType errorType = ErrorType.Validation;
 
-            Action action = () => new Error(code, message!, errorType);
+            Action action = () => new Error(new DomainErrorCode(code), message!, errorType);
 
             var exception = Assert.Throws<DomainDataInconsistencyException>(action);
 
@@ -77,7 +94,7 @@ namespace Authorization.Domain.UnitTests.Common.Errors
             const string message = "Test error message";
             var errorType = (ErrorType)rawErrorType;
 
-            Action action = () => new Error(code, message, errorType);
+            Action action = () => new Error(new DomainErrorCode(code), message, errorType);
 
             var exception = Assert.Throws<DomainDataInconsistencyException>(action);
 
@@ -108,7 +125,7 @@ namespace Authorization.Domain.UnitTests.Common.Errors
             const string code = "TEST.ERROR";
             const string message = "Test error message";
 
-            var error = new Error(code, message, errorType);
+            var error = new Error(new DomainErrorCode(code), message, errorType);
 
             Assert.Equal(
                 code,

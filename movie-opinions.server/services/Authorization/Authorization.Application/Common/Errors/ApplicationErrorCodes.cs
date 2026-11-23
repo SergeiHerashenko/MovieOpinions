@@ -1,48 +1,72 @@
-﻿namespace Authorization.Application.Common.Errors
+namespace Authorization.Application.Common.Errors
 {
+    /// <summary>
+    /// Містить стабільні типізовані коди очікуваних помилок Application.
+    ///
+    /// (Contains stable typed codes for expected application errors.)
+    /// </summary>
     public static class ApplicationErrorCodes
     {
-        public static class GeneralError
+        /// <summary>
+        /// Коди помилок початку реєстрації.
+        ///
+        /// (Error codes for starting registration.)
+        /// </summary>
+        public static class StartRegistration
         {
-            public const string InvalidOperation = "APPLICATION.INVALID_OPERATION";
+            public static readonly ApplicationErrorCode ConfirmPasswordRequired =
+                new("START_REGISTRATION.CONFIRM_PASSWORD_REQUIRED");
+
+            public static readonly ApplicationErrorCode PasswordsDoNotMatch =
+                new("START_REGISTRATION.PASSWORDS_DO_NOT_MATCH");
+
+            public static readonly ApplicationErrorCode TermsMustBeAccepted =
+                new("START_REGISTRATION.TERMS_MUST_BE_ACCEPTED");
+
+            public static readonly ApplicationErrorCode UserAlreadyExists =
+                new("START_REGISTRATION.USER_ALREADY_EXISTS");
         }
 
-        public static class UsersError
+        /// <summary>
+        /// Коди очікуваних відмов повторного надсилання підтвердження.
+        ///
+        /// (Expected error codes for resending registration confirmation.)
+        /// </summary>
+        public static class ResendRegistration
         {
-            public const string UserAlreadyExists = "USER_ALREADY_EXISTS";
+            public static readonly ApplicationErrorCode RegistrationNotFound =
+                new("RESEND_REGISTRATION.REGISTRATION_NOT_FOUND");
 
-            public const string UserNotFound = "USER_NOT_FOUND";
-
-            public const string UserIsBlocked = "USER_IS_BLOCKED";
-
-            public const string UserIsPermanentlyDeleted = "USER_IS_PERMANENTLY_DELETED";
-
-            public const string UserIsDeleted = "USER_IS_DELETED";
-
-            public const string UserInvalidPassword = "USER_INVALID_PASSWORD";
-
-            public const string HasPendingAction = "HAS_PENDING_ACTION";
-
-            public const string CredentialsChanged = "CREDENTIALS_CHANGED";
+            public static readonly ApplicationErrorCode RegistrationIsExpired =
+                new("RESEND_REGISTRATION.REGISTRATION_IS_EXPIRED");
         }
 
-        public static class ConfirmError
+        /// <summary>
+        /// Коди очікуваних відмов підтвердження реєстрації.
+        ///
+        /// (Expected error codes for registration confirmation.)
+        /// </summary>
+        public static class ConfirmRegistration
         {
-            public const string InvalidToken = "INVALID_TOKEN";
+            public static readonly ApplicationErrorCode EmptyVerificationCode =
+                new("CONFIRM_REGISTRATION.EMPTY_VARIFICATION_CODE");
+
+            public static readonly ApplicationErrorCode NotFoundToken =
+                new("CONFIRM_REGISTRATION.NOT_FOUND_TOKEN");
+
+            public static readonly ApplicationErrorCode RecoveryRequired =
+                new("CONFIRM_REGISTRATION.RECOVERY_REQUIRED");
         }
 
-        public static class ContactError
+        /// <summary>
+        /// Коди помилок координації інтеграційних кроків.
+        ///
+        /// (Error codes for coordination of integration steps.)
+        /// </summary>
+        public static class Orchestrator
         {
-            public const string ContactInvariantViolated = "CONTACT_INVARIANT_VIOLATED";
-        }
-
-        public static class RegistrationError
-        {
-            public const string ConfirmPasswordRequired = "CONFIRM_PASSWORD_REQUIRED";
-
-            public const string PasswordsDoNotMatch = "PASSWORDS_DO_NOT_MATCH";
-
-            public const string TermsMustBeAccepted = "TERMS_MUST_ACCEPTED";
+            public static readonly ApplicationErrorCode CompensationError =
+                new("ORCHESTRATOR.COMPENSATION_ERROR");
         }
     }
 }

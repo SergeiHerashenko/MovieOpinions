@@ -15,13 +15,20 @@ namespace Authorization.Domain.Common.Errors
     public sealed class Error
     {
         /// <summary>
-        /// Стабільний код помилки, який використовується для мапінгу,
-        /// локалізації та формування відповіді.
+        /// Типізований код, рядкове значення якого доступне через Code.
         ///
-        /// (Stable error code used for mapping, localization,
-        /// and response construction.)
+        /// (The typed code whose string value is exposed through Code.)
         /// </summary>
-        public string Code { get; }
+        private readonly IErrorCode _code;
+
+        /// <summary>
+        /// Рядкове значення стабільного коду помилки.
+        /// Використовується для мапінгу, локалізації та формування відповіді.
+        ///
+        /// (The string value of the stable error code.
+        /// Used for mapping, localization, and response construction.)
+        /// </summary>
+        public string Code => _code.Value;
 
         /// <summary>
         /// Внутрішній нелокалізований опис помилки.
@@ -40,14 +47,16 @@ namespace Authorization.Domain.Common.Errors
         public ErrorType ErrorType { get; }
 
         /// <summary>
-        /// Створює опис очікуваної помилки з кодом, повідомленням і категорією.
+        /// Створює опис очікуваної помилки з типізованим кодом,
+        /// внутрішнім повідомленням і категорією.
         ///
-        /// (Creates an expected error description with a code, message, and category.)
+        /// (Creates an expected error description with a typed code,
+        /// an internal message, and a category.)
         /// </summary>
         /// <param name="code">
-        /// Стабільний непорожній код помилки.
+        /// Ненульовий об'єкт коду з непорожнім рядковим значенням.
         ///
-        /// (A stable, non-blank error code.)
+        /// (A non-null code object with a non-blank string value.)
         /// </param>
         /// <param name="message">
         /// Непорожній внутрішній нелокалізований опис помилки.
@@ -60,19 +69,20 @@ namespace Authorization.Domain.Common.Errors
         /// (A defined category of the expected error.)
         /// </param>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Код або повідомлення відсутнє, є порожнім чи складається
-        /// лише з пробільних символів, або категорія помилки
-        /// не відповідає жодному оголошеному значенню ErrorType.
+        /// Об'єкт коду відсутній; його значення або повідомлення відсутнє,
+        /// порожнє чи складається лише з пробільних символів;
+        /// або категорія помилки не є визначеним значенням ErrorType.
         ///
-        /// (The code or message is null, empty, or whitespace-only,
-        /// or the error category is not a defined ErrorType value.)
+        /// (The code object is null; its value or the message is null,
+        /// empty, or whitespace-only; or the error category
+        /// is not a defined ErrorType value.)
         /// </exception>
         public Error(
-            string code,
+            IErrorCode code,
             string message,
             ErrorType errorType)
         {
-            if (string.IsNullOrWhiteSpace(code))
+            if (code is null || string.IsNullOrWhiteSpace(code.Value))
             {
                 throw DomainDataInconsistencyException.Empty<Error>(
                     nameof(code),
@@ -93,7 +103,7 @@ namespace Authorization.Domain.Common.Errors
                 (errorType, nameof(errorType))
             );
 
-            Code = code;
+            _code = code;
             Message = message;
             ErrorType = errorType;
         }

@@ -4,7 +4,10 @@ using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Models;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Common.ValueObjects.PasswordUser;
+using Authorization.Domain.Results;
 using Authorization.Domain.UsersPendingRegistration.DomainEvents;
+using Authorization.Domain.UsersPendingRegistration.Enums;
+using Authorization.Domain.UsersPendingRegistration.Errors;
 using Authorization.Domain.UsersPendingRegistration.ValueObjects;
 
 namespace Authorization.Domain.UsersPendingRegistration
@@ -12,11 +15,11 @@ namespace Authorization.Domain.UsersPendingRegistration
     /// <summary>
     /// Тимчасовий агрегат незавершеної реєстрації користувача.
     /// Зберігає підготовлені облікові дані, ідентифікатор поточного
-    /// реєстраційного потоку та строк його дії.
+    /// реєстраційного потоку, строк його дії та стан обробки.
     ///
     /// (Temporary aggregate representing an incomplete user registration.
     /// Stores prepared credentials, the current registration-flow identifier,
-    /// and its expiration time.)
+    /// its expiration time, and its processing state.)
     /// </summary>
     public sealed class UserPendingRegistration : AggregateRoot<UserPendingRegistrationId, Guid>
     {
@@ -52,6 +55,15 @@ namespace Authorization.Domain.UsersPendingRegistration
         /// (Date and time when the current registration flow expires.)
         /// </summary>
         public DateTimeOffset ExpiresAt { get; private set; }
+
+        /// <summary>
+        /// Поточний стан обробки реєстрації, який зберігається разом з агрегатом.
+        /// Строк дії потоку перевіряється окремо через IsExpired.
+        ///
+        /// (The current registration processing state, persisted with the aggregate.
+        /// Flow expiration is checked separately through IsExpired.)
+        /// </summary>
+        public PendingRegistrationStatus Status { get; private set; }
         #endregion
 
         #region Creation
@@ -67,14 +79,15 @@ namespace Authorization.Domain.UsersPendingRegistration
             Password = password;
             RegistrationFlowToken = registrationFlowToken;
             ExpiresAt = now.Add(RegistrationLifetime);
+            Status = PendingRegistrationStatus.Active;
         }
 
         /// <summary>
         /// Створює нову незавершену реєстрацію, генерує її ID і flow token,
-        /// встановлює строк дії та реєструє доменну подію.
+        /// встановлює строк дії, початковий стан Active та реєструє доменну подію.
         ///
         /// (Creates a new pending registration, generates its ID and flow token,
-        /// sets its lifetime, and records a domain event.)
+        /// sets its lifetime and initial Active state, and records a domain event.)
         /// </summary>
         /// <param name="login">
         /// Валідний логін майбутнього користувача.
@@ -139,13 +152,15 @@ namespace Authorization.Domain.UsersPendingRegistration
             Password password,
             RegistrationFlowToken registrationFlowToken,
             DateTimeOffset createdAt,
-            DateTimeOffset expiresAt)
+            DateTimeOffset expiresAt,
+            PendingRegistrationStatus status)
             : base(userPendingRegistrationId, createdAt)
         {
             Login = login;
             Password = password;
             RegistrationFlowToken = registrationFlowToken;
             ExpiresAt = expiresAt;
+            Status = status;
         }
 
         /// <summary>
@@ -184,15 +199,22 @@ namespace Authorization.Domain.UsersPendingRegistration
         ///
         /// (The expiration timestamp.)
         /// </param>
+        /// <param name="status">
+        /// Збережений стан обробки реєстрації.
+        ///
+        /// (The persisted registration processing state.)
+        /// </param>
         /// <returns>
         /// Відновлений агрегат.
         ///
         /// (The restored aggregate.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо обов’язковий доменний об’єкт дорівнює null.
+        /// Виникає, якщо обов’язковий доменний об’єкт дорівнює null
+        /// або status не відповідає жодному оголошеному значенню PendingRegistrationStatus.
         ///
-        /// (Thrown when a required domain object is null.)
+        /// (Thrown when a required domain object is null
+        /// or status is not a defined PendingRegistrationStatus value.)
         /// </exception>
         /// <exception cref="DomainInvariantViolationException">
         /// Виникає, якщо строк дії завершується не пізніше часу створення.
@@ -205,7 +227,8 @@ namespace Authorization.Domain.UsersPendingRegistration
             Password password,
             RegistrationFlowToken registrationFlowToken,
             DateTimeOffset createdAt,
-            DateTimeOffset expiresAt)
+            DateTimeOffset expiresAt,
+            PendingRegistrationStatus status)
         {
             DomainGuard.AgainstNull<UserPendingRegistration>(
                 OperationType.Restore,
@@ -213,6 +236,11 @@ namespace Authorization.Domain.UsersPendingRegistration
                 (login, nameof(login)),
                 (password, nameof(password)),
                 (registrationFlowToken, nameof(registrationFlowToken))
+            );
+
+            DomainGuard.AgainstUndefinedEnum<UserPendingRegistration>(
+                OperationType.Restore,
+                (status, nameof(status))
             );
 
             if (expiresAt <= createdAt)
@@ -234,7 +262,8 @@ namespace Authorization.Domain.UsersPendingRegistration
                 password,
                 registrationFlowToken,
                 createdAt,
-                expiresAt
+                expiresAt,
+                status
             );
         }
         #endregion
@@ -277,9 +306,19 @@ namespace Authorization.Domain.UsersPendingRegistration
                 (CreatedAt, nameof(CreatedAt))
             );
 
+            if (IsExpired(now))
+            {
+                throw DomainInvalidOperationException.PreconditionFailed<UserPendingRegistration>(
+                    nameof(Refresh),
+                    "The registration flow must not be expired.",
+                    OperationType.Update
+                );
+            }
+
             Password = password;
             RegistrationFlowToken = RegistrationFlowToken.Create();
             ExpiresAt = now.Add(RegistrationLifetime);
+            Status = PendingRegistrationStatus.Active;
 
             AddDomainEvent(
                 new UserRegistrationRequestedEvent(
@@ -288,6 +327,230 @@ namespace Authorization.Domain.UsersPendingRegistration
                     now
                 )
             );
+        }
+
+        /// <summary>
+        /// Починає обробку підтвердження чинного активного потоку.
+        /// Переводить стан з Active у Processing.
+        ///
+        /// (Starts confirmation processing for an unexpired active flow.
+        /// Transitions the status from Active to Processing.)
+        /// </summary>
+        /// <param name="registrationFlowToken">
+        /// Токен потоку, для якого починається підтвердження.
+        ///
+        /// (The flow token for which confirmation processing is starting.)
+        /// </param>
+        /// <param name="now">
+        /// Час доменної операції.
+        ///
+        /// (The domain operation timestamp.)
+        /// </param>
+        /// <returns>
+        /// Успіх або помилка токена, строку дії чи поточного статусу.
+        ///
+        /// (Success or a failure related to the token, expiration, or current status.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Токен дорівнює null або час операції передує створенню агрегату.
+        ///
+        /// (The token is null or the operation time precedes the aggregate creation.)
+        /// </exception>
+        public Result StartProcessing(
+            RegistrationFlowToken registrationFlowToken,
+            DateTimeOffset now)
+        {
+            return ChangeStatus(
+                registrationFlowToken,
+                now,
+                expectedStatus: PendingRegistrationStatus.Active,
+                targetStatus: PendingRegistrationStatus.Processing,
+                requireUnexpired: true
+            );
+        }
+
+        /// <summary>
+        /// Повертає потік з Processing у Active для повторної спроби підтвердження.
+        ///
+        /// (Returns the flow from Processing to Active for another confirmation attempt.)
+        /// </summary>
+        /// <remarks>
+        /// Повернення дозволене також після прострочення. Метод змінює лише статус;
+        /// строк дії не подовжується, тому прострочений потік залишиться непридатним
+        /// для нового StartProcessing. Application викликає метод після забезпечення
+        /// безпечного повторення інтеграцій.
+        ///
+        /// (Returning is also allowed after expiration. The method changes only the status;
+        /// the lifetime is not extended, so an expired flow remains ineligible for another
+        /// StartProcessing call. Application calls this method after making integration retries safe.)
+        /// </remarks>
+        /// <param name="registrationFlowToken">
+        /// Токен потоку невдалої спроби, який має збігатися з поточним.
+        ///
+        /// (The failed attempt's flow token, which must match the current token.)
+        /// </param>
+        /// <param name="now">
+        /// Час доменної операції.
+        ///
+        /// (The domain operation timestamp.)
+        /// </param>
+        /// <returns>
+        /// Успіх або помилка токена чи поточного статусу.
+        ///
+        /// (Success or a failure related to the token or current status.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Токен дорівнює null або час операції передує створенню агрегату.
+        ///
+        /// (The token is null or the operation time precedes the aggregate creation.)
+        /// </exception>
+        public Result ReturnToActive(
+            RegistrationFlowToken registrationFlowToken,
+            DateTimeOffset now)
+        {
+            return ChangeStatus(
+                registrationFlowToken,
+                now,
+                expectedStatus: PendingRegistrationStatus.Processing,
+                targetStatus: PendingRegistrationStatus.Active,
+                requireUnexpired: false
+            );
+        }
+
+        /// <summary>
+        /// Завершує підтвердження чинного потоку, який перебуває в обробці.
+        /// Переводить стан з Processing у Completed.
+        ///
+        /// (Completes confirmation of an unexpired flow that is being processed.
+        /// Transitions the status from Processing to Completed.)
+        /// </summary>
+        /// <remarks>
+        /// Перевіряє актуальність токена, строк дії та стан Processing перед завершенням.
+        /// Змінює лише статус, зберігаючи решту даних і колекції змін агрегату.
+        ///
+        /// (Checks the current flow token, expiration, and Processing status before completion.
+        /// Changes only the status, preserving all other data and aggregate change collections.)
+        /// </remarks>
+        /// <param name="registrationFlowToken">
+        /// Початковий токен потоку, підтвердження якого завершується.
+        ///
+        /// (The original token of the flow whose confirmation is being completed.)
+        /// </param>
+        /// <param name="now">
+        /// Час доменної операції.
+        ///
+        /// (The domain operation timestamp.)
+        /// </param>
+        /// <returns>
+        /// Успіх або помилка токена, строку дії чи поточного статусу.
+        ///
+        /// (Success or a failure related to the token, expiration, or current status.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Токен дорівнює null або час операції передує створенню агрегату.
+        ///
+        /// (The token is null or the operation time precedes the aggregate creation.)
+        /// </exception>
+        public Result Complete(
+            RegistrationFlowToken registrationFlowToken,
+            DateTimeOffset now)
+        {
+            return ChangeStatus(
+                registrationFlowToken,
+                now,
+                expectedStatus: PendingRegistrationStatus.Processing,
+                targetStatus: PendingRegistrationStatus.Completed,
+                requireUnexpired: true
+            );
+        }
+
+        /// <summary>
+        /// Виконує перехід з очікуваного стану в цільовий після спільних перевірок.
+        /// За очікуваної відмови стан агрегату не змінюється.
+        ///
+        /// (Transitions from the expected status to the target status after shared checks.
+        /// An expected failure leaves the aggregate state unchanged.)
+        /// </summary>
+        /// <param name="registrationFlowToken">
+        /// Токен, який має відповідати поточному потоку.
+        ///
+        /// (The token that must match the current flow.)
+        /// </param>
+        /// <param name="now">
+        /// Час доменної операції.
+        ///
+        /// (The domain operation timestamp.)
+        /// </param>
+        /// <param name="expectedStatus">
+        /// Стан, з якого дозволений цей перехід.
+        ///
+        /// (The status from which this transition is allowed.)
+        /// </param>
+        /// <param name="targetStatus">
+        /// Стан, який установлюється після успішних перевірок.
+        ///
+        /// (The status assigned after successful validation.)
+        /// </param>
+        /// <param name="requireUnexpired">
+        /// Чи повинен потік залишатися чинним для цього переходу.
+        ///
+        /// (Whether the flow must remain unexpired for this transition.)
+        /// </param>
+        /// <returns>
+        /// Успіх або помилка токена, обов'язкової перевірки строку дії чи початкового стану.
+        ///
+        /// (Success or a failure related to the token, required expiration check, or source status.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Токен дорівнює null або час операції передує створенню агрегату.
+        ///
+        /// (The token is null or the operation time precedes the aggregate creation.)
+        /// </exception>
+        private Result ChangeStatus(
+            RegistrationFlowToken registrationFlowToken,
+            DateTimeOffset now,
+            PendingRegistrationStatus expectedStatus,
+            PendingRegistrationStatus targetStatus,
+            bool requireUnexpired)
+        {
+            DomainGuard.AgainstNull<UserPendingRegistration>(
+                OperationType.Update,
+                (registrationFlowToken, nameof(registrationFlowToken))
+            );
+
+            DomainGuard.AgainstEarlierThan<UserPendingRegistration>(
+                OperationType.Update,
+                (now, nameof(now)),
+                (CreatedAt, nameof(CreatedAt))
+            );
+
+            if (!RegistrationFlowToken.Equals(registrationFlowToken))
+            {
+                return Result.Failure(
+                    PendingRegistrationErrors.InvalidFlowToken<UserPendingRegistration>()
+                );
+            }
+
+            if (requireUnexpired && IsExpired(now))
+            {
+                return Result.Failure(
+                    PendingRegistrationErrors.ExpiredRegistration<UserPendingRegistration>()
+                );
+            }
+
+            if (Status != expectedStatus)
+            {
+                return Result.Failure(
+                    PendingRegistrationErrors.InvalidStatusTransition<UserPendingRegistration>(
+                        Status,
+                        targetStatus
+                    )
+                );
+            }
+
+            Status = targetStatus;
+
+            return Result.Success();
         }
 
         /// <summary>
