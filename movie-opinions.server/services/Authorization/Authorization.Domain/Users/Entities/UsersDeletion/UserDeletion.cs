@@ -79,6 +79,18 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
         /// Null for the initial Deleted state.)
         /// </summary>
         public DateTimeOffset? UpdatedAt { get; private set; }
+
+        /// <summary>
+        /// Вказує, чи видалення облікового запису переведено в остаточний стан.
+        ///
+        /// (Indicates whether the account deletion has been finalized.)
+        /// </summary>
+        /// <remarks>
+        /// Значення обчислюється за поточним статусом без зміни стану сутності.
+        ///
+        /// (The value is computed from the current status without modifying the entity.)
+        /// </remarks>
+        public bool IsPermanentlyDeleted => Status == DeletionStatus.PermanentlyDeleted;
         #endregion
 
         #region Creation

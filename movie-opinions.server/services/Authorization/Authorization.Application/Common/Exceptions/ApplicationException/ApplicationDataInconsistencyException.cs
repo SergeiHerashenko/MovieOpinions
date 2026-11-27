@@ -10,6 +10,36 @@ namespace Authorization.Application.Common.Exceptions.ApplicationException
     /// </summary>
     public sealed class ApplicationDataInconsistencyException : BaseException
     {
+        /// <summary>
+        /// Ініціалізує виняток кодом, категорією та діагностичним контекстом.
+        ///
+        /// (Initializes the exception with its code, category, and diagnostic context.)
+        /// </summary>
+        /// <param name="exceptionCode">
+        /// Стабільний код винятку.
+        ///
+        /// (The stable exception code.)
+        /// </param>
+        /// <param name="exceptionType">
+        /// Категорія винятку.
+        ///
+        /// (The exception category.)
+        /// </param>
+        /// <param name="message">
+        /// Внутрішній діагностичний опис.
+        ///
+        /// (The internal diagnostic message.)
+        /// </param>
+        /// <param name="context">
+        /// Діагностичний контекст винятку.
+        ///
+        /// (The exception diagnostic context.)
+        /// </param>
+        /// <param name="innerException">
+        /// Початкова причина винятку, якщо вона є.
+        ///
+        /// (The underlying exception, when available.)
+        /// </param>
         private ApplicationDataInconsistencyException(
             string exceptionCode,
             ExceptionType exceptionType,

@@ -1,5 +1,7 @@
+using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.ValueObjects.PasswordUser.Errors;
 using Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.ValidatedPlainPassword;
 using Authorization.Domain.Results;
 
@@ -41,7 +43,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         /// (Validates the supplied password without modifying its original value
         /// and creates a transient domain representation for hashing or password verification.)
         /// </summary>
-        /// <param name="password">
+        /// <param name="rawPassword">
         /// Пароль у відкритому вигляді.
         ///
         /// (The plaintext password.)
@@ -60,11 +62,11 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         /// (Thrown when an internal precondition or the validation-rule
         /// execution order is violated.)
         /// </exception>
-        public static Result<PlainPassword> Create(string password)
+        public static Result<PlainPassword> Create(string rawPassword)
         {
             var failure = PlainPasswordValidator.ValidateForError(
                 OperationType.Create,
-                password
+                rawPassword
             );
 
             if (failure is not null)
@@ -72,7 +74,42 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
                 return Result<PlainPassword>.Failure(failure.Value);
             }
 
-            return Result<PlainPassword>.Success(new PlainPassword(password));
+            return Result<PlainPassword>.Success(new PlainPassword(rawPassword));
+        }
+        #endregion
+
+        #region Parse
+        /// <summary>
+        /// Створює представлення введеного пароля для перевірки
+        /// без застосування правил складності нового пароля.
+        ///
+        /// (Creates a plaintext password for verification
+        /// without applying new-password complexity rules.)
+        /// </summary>
+        /// <param name="rawPassword">
+        /// Пароль у відкритому вигляді.
+        ///
+        /// (The plaintext password.)
+        /// </param>
+        /// <returns>
+        /// Успішний результат із PlainPassword або помилка,
+        /// якщо пароль відсутній, порожній чи складається лише з пробільних символів.
+        ///
+        /// (A successful result containing PlainPassword, or an error
+        /// if the password is null, empty, or consists only of whitespace.)
+        /// </returns>
+        public static Result<PlainPassword> Parse(string? rawPassword)
+        {
+            if (string.IsNullOrWhiteSpace(rawPassword))
+            {
+                return Result<PlainPassword>.Failure(
+                    PlainPasswordErrors.EmptyPlainPassword<PlainPassword>()
+                );
+            }
+
+            return Result<PlainPassword>.Success(
+                new PlainPassword(rawPassword)
+            );
         }
         #endregion
 

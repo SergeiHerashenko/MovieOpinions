@@ -17,6 +17,8 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
     {
         private readonly PasswordHash _hash;
 
+        public PasswordHash Hash => _hash;
+
         private Password(PasswordHash hash)
         {
             _hash = hash;

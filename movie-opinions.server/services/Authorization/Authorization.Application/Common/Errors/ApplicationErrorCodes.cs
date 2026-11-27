@@ -68,5 +68,22 @@ namespace Authorization.Application.Common.Errors
             public static readonly ApplicationErrorCode CompensationError =
                 new("ORCHESTRATOR.COMPENSATION_ERROR");
         }
+
+        /// <summary>
+        /// Код відсутнього користувача.
+        ///
+        /// (The code for a user who was not found.)
+        /// </summary>
+        public static class User
+        {
+            public static readonly ApplicationErrorCode NotFoundUser =
+                new("USER.NOT_FOUND_ERROR");
+
+            public static readonly ApplicationErrorCode InvalidPassword =
+                new("USER.INVALID_PASSWORD");
+
+            public static readonly ApplicationErrorCode CredentialsChanged =
+                new("USER.CREDENTALS_CHANGED");
+        }
     }
 }

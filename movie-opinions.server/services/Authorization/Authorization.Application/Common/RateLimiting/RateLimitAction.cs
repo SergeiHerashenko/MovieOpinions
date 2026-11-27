@@ -27,5 +27,12 @@ namespace Authorization.Application.Common.RateLimiting
         /// (An attempt to confirm registration using a flow token and verification value.)
         /// </summary>
         ConfirmRegistration = 2,
+
+        /// <summary>
+        /// Спроба входу користувача за логіном і паролем.
+        ///
+        /// (A user sign-in attempt using a login and password.)
+        /// </summary>
+        SignIn = 3,
     }
 }

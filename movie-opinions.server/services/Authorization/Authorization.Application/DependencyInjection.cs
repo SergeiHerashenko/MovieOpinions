@@ -1,11 +1,17 @@
 using Authorization.Application.Abstractions.Orchestrator;
 using Authorization.Application.Abstractions.Services;
+using Authorization.Application.Abstractions.Services.AccessService;
 using Authorization.Application.Behaviors;
+using Authorization.Application.Features.Authentication.SignIn;
+using Authorization.Application.Features.Authentication.SignIn.Marker;
 using Authorization.Application.Features.Registration.ConfirmRegistration;
 using Authorization.Application.Features.Registration.ConfirmRegistration.Handler;
 using Authorization.Application.Features.Registration.ConfirmRegistration.Steps;
 using Authorization.Application.Features.Registration.StartRegistration;
+using Authorization.Application.Services.Access;
+using Authorization.Application.Services.Access.Step;
 using Authorization.Application.Services.Orchestration;
+using Authorization.Application.Services.Passwords;
 using Authorization.Application.Services.Tokens;
 using FluentValidation;
 using MediatR;
@@ -21,17 +27,24 @@ namespace Authorization.Application
     public static class DependencyInjection
     {
         /// <summary>
-        /// Реєструє MediatR, валідатори, конвеєр валідації та прикладні сервіси реєстрації.
+        /// Реєструє MediatR, валідатори, конвеєр валідації та прикладні компоненти реєстрації й входу.
         ///
-        /// (Registers MediatR, validators, the validation pipeline, and registration application services.)
+        /// (Registers MediatR, validators, the validation pipeline, and application components for registration and
+        /// sign-in.)
         /// </summary>
         /// <remarks>
-        /// Серед інтеграційних кроків ConfirmRegistration реєструються профіль і контакти; вітання обробляє доменне
-        /// сповіщення після commit.
+        /// Для входу додає сервіс перевірки пароля та кроки доступу з ISignInMarker. Інтеграційні кроки підтвердження
+        /// реєстрації містять профіль і контакти; вітання обробляється доменною подією після commit.
         ///
-        /// (The ConfirmRegistration integration steps include profile and contacts; a domain notification handles
-        /// the welcome message after commit.)
+        /// (For sign-in, registers password verification and the ISignInMarker access steps. Registration-confirmation
+        /// integration steps include profile and contacts; a domain event handles the welcome notification after
+        /// commit.)
         /// </remarks>
+        /// <param name="services">
+        /// Колекція реєстрацій залежностей.
+        ///
+        /// (The dependency-registration collection.)
+        /// </param>
         /// <returns>
         /// Передана колекція сервісів із доданими реєстраціями.
         ///
@@ -52,12 +65,21 @@ namespace Authorization.Application
             services.AddScoped<ConfirmRegistrationPreconditions>();
             services.AddScoped<ConfirmRegistrationPreparation>();
 
+            services.AddScoped<SignInFlowCoordinator>();
+
             services.AddScoped(typeof(IOrchestrator<>), typeof(Orchestrator<>));
 
             services.AddTransient<IOrchestratorStep<ConfirmRegistrationContext>, ProfileStep>();
             services.AddTransient<IOrchestratorStep<ConfirmRegistrationContext>, ContactsStep>();
 
             services.AddScoped<ITokenService, TokenService>();
+
+            services.AddScoped(typeof(IAccessService<>), typeof(AccessService<>));
+
+            services.AddScoped(typeof(IAccessStep<ISignInMarker>), typeof(BlockCheck<ISignInMarker>));
+            services.AddScoped(typeof(IAccessStep<ISignInMarker>), typeof(DeletionCheck<ISignInMarker>));
+
+            services.AddScoped<IUserPasswordAttemptService, UserPasswordAttemptService>();
 
             return services;
         }

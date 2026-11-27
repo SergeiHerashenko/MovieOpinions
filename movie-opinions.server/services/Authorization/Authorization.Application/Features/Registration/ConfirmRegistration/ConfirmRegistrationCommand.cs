@@ -24,6 +24,21 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration
         /// </summary>
         public string VerificationValue { get; }
 
+        /// <summary>
+        /// Зберігає токен потоку та значення підтвердження реєстрації.
+        ///
+        /// (Stores the flow token and registration verification value.)
+        /// </summary>
+        /// <param name="registrationToken">
+        /// Токен потоку реєстрації у вхідному рядковому вигляді.
+        ///
+        /// (The registration flow token as supplied in the request.)
+        /// </param>
+        /// <param name="verificationValue">
+        /// Код або інше значення для перевірки підтвердження.
+        ///
+        /// (The code or other value used to verify confirmation.)
+        /// </param>
         public ConfirmRegistrationCommand(
             string registrationToken,
             string verificationValue)

@@ -44,6 +44,31 @@ namespace Authorization.Application.Contracts.Notifications
         /// </summary>
         public CommunicationChannel Channel { get; }
 
+        /// <summary>
+        /// Зберігає дані запиту на сповіщення.
+        ///
+        /// (Stores the notification request data.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор об’єкта, з яким пов’язане сповіщення.
+        ///
+        /// (The identifier of the object associated with the notification.)
+        /// </param>
+        /// <param name="recipient">
+        /// Адреса отримувача у вибраному каналі.
+        ///
+        /// (The recipient address in the selected channel.)
+        /// </param>
+        /// <param name="notificationType">
+        /// Тип запиту на сповіщення.
+        ///
+        /// (The notification request type.)
+        /// </param>
+        /// <param name="channel">
+        /// Канал передавання сповіщення.
+        ///
+        /// (The notification delivery channel.)
+        /// </param>
         internal NotificationRequest(
             TId userId,
             string recipient,
@@ -71,6 +96,36 @@ namespace Authorization.Application.Contracts.Notifications
         /// </summary>
         public TData Data { get; }
 
+        /// <summary>
+        /// Доповнює запит на сповіщення конкретними даними його вмісту.
+        ///
+        /// (Extends the notification request with its content-specific data.)
+        /// </summary>
+        /// <param name="referenceId">
+        /// Ідентифікатор об’єкта, з яким пов’язане сповіщення.
+        ///
+        /// (The identifier of the object associated with the notification.)
+        /// </param>
+        /// <param name="recipient">
+        /// Адреса отримувача у вибраному каналі.
+        ///
+        /// (The recipient address in the selected channel.)
+        /// </param>
+        /// <param name="notificationType">
+        /// Тип запиту на сповіщення.
+        ///
+        /// (The notification request type.)
+        /// </param>
+        /// <param name="channel">
+        /// Канал передавання сповіщення.
+        ///
+        /// (The notification delivery channel.)
+        /// </param>
+        /// <param name="data">
+        /// Додаткові дані конкретного сповіщення.
+        ///
+        /// (The additional data for this notification.)
+        /// </param>
         internal NotificationRequest(
             TId referenceId,
             string recipient,

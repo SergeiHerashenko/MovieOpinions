@@ -32,6 +32,26 @@ namespace Authorization.Application.Common.Security
         /// </summary>
         public Role Role { get; }
 
+        /// <summary>
+        /// Зберігає доменні дані користувача для формування access-токена.
+        ///
+        /// (Stores the user domain data used to generate an access token.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача.
+        ///
+        /// (The user identifier.)
+        /// </param>
+        /// <param name="login">
+        /// Доменний логін користувача.
+        ///
+        /// (The user domain login.)
+        /// </param>
+        /// <param name="role">
+        /// Роль користувача.
+        ///
+        /// (The user role.)
+        /// </param>
         private UserSessionDTO(
             UserId userId,
             Login login,
