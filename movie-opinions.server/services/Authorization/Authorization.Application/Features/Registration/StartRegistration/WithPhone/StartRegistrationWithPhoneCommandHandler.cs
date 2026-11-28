@@ -3,6 +3,7 @@ using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Common.ValueObjects.PhoneUser;
 using Authorization.Domain.Results;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.StartRegistration.WithPhone
 {
@@ -15,6 +16,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
         : IRequestHandler<StartRegistrationWithPhoneCommand, Result<StartRegistrationResponse>>
     {
         private readonly StartRegistrationFlowCoordinator _startRegistrationFlowCoordinator;
+        private readonly ILogger<StartRegistrationWithPhoneCommandHandler> _logger;
 
         /// <summary>
         /// Приймає спільний координатор початку реєстрації.
@@ -22,9 +24,11 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
         /// (Accepts the shared registration-start coordinator.)
         /// </summary>
         public StartRegistrationWithPhoneCommandHandler(
-            StartRegistrationFlowCoordinator startRegistrationFlowCoordinator)
+            StartRegistrationFlowCoordinator startRegistrationFlowCoordinator,
+            ILogger<StartRegistrationWithPhoneCommandHandler> logger)
         {
             _startRegistrationFlowCoordinator = startRegistrationFlowCoordinator;
+            _logger = logger;
         }
 
         /// <summary>
@@ -45,6 +49,16 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
 
             if (countryCodeResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Registration request rejected during login validation. " +
+                    "LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    "Phone",
+                    string.Join(", ", countryCodeResult.Errors
+                        .Select(error => error.Code)
+                        .Distinct()
+                    )
+                );
+
                 return Result<StartRegistrationResponse>.Failure(countryCodeResult.Errors);
             }
 
@@ -52,6 +66,16 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
 
             if (nationalNumberResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Registration request rejected during login validation. " +
+                    "LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    "Phone",
+                    string.Join(", ", nationalNumberResult.Errors
+                        .Select(error => error.Code)
+                        .Distinct()
+                    )
+                );
+
                 return Result<StartRegistrationResponse>.Failure(nationalNumberResult.Errors);
             }
 
@@ -64,6 +88,16 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
 
             if (phoneResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Registration request rejected during login validation. " +
+                    "LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    "Phone",
+                    string.Join(", ", phoneResult.Errors
+                        .Select(error => error.Code)
+                        .Distinct()
+                    )
+                );
+
                 return Result<StartRegistrationResponse>.Failure(phoneResult.Errors);
             }
 

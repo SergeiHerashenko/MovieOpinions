@@ -29,6 +29,16 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                     ?? ValidateDeviceModel(data.DeviceModel);
             }
 
+            /// <summary>
+            /// Перевіряє заповнення операційної системи.
+            ///
+            /// (Checks that the operating-system value is supplied.)
+            /// </summary>
+            /// <returns>
+            /// Порушення обов’язкового поля або null, якщо значення заповнене.
+            ///
+            /// (A required-field violation, or null when the value is supplied.)
+            /// </returns>
             private static ValidationFailure? ValidateOperatingSystem(string operatingSystem)
             {
                 if (!string.IsNullOrWhiteSpace(operatingSystem))
@@ -42,6 +52,16 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 );
             }
 
+            /// <summary>
+            /// Перевіряє заповнення браузера.
+            ///
+            /// (Checks that the browser value is supplied.)
+            /// </summary>
+            /// <returns>
+            /// Порушення обов’язкового поля або null, якщо значення заповнене.
+            ///
+            /// (A required-field violation, or null when the value is supplied.)
+            /// </returns>
             private static ValidationFailure? ValidateBrowser(string browser)
             {
                 if (!string.IsNullOrWhiteSpace(browser))
@@ -55,6 +75,16 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 );
             }
 
+            /// <summary>
+            /// Перевіряє заповнення моделі пристрою.
+            ///
+            /// (Checks that the device-model value is supplied.)
+            /// </summary>
+            /// <returns>
+            /// Порушення обов’язкового поля або null, якщо значення заповнене.
+            ///
+            /// (A required-field violation, or null when the value is supplied.)
+            /// </returns>
             private static ValidationFailure? ValidateDeviceModel(string deviceModel)
             {
                 if (!string.IsNullOrWhiteSpace(deviceModel))
@@ -68,6 +98,13 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 );
             }
 
+            /// <summary>
+            /// Поєднує помилку обов’язкового поля
+            /// з фабрикою винятку для відсутнього збереженого значення.
+            ///
+            /// (Combines a required-field error
+            /// with the exception factory for a missing persisted value.)
+            /// </summary>
             private static ValidationFailure CreateFailure(
                 string fieldName,
                 Error error)

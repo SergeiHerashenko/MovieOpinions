@@ -68,6 +68,15 @@ namespace Authorization.Application.Services.Orchestration
 
                 if (stepResult.IsFailure)
                 {
+                    _logger.LogWarning(
+                        "Orchestration step failed. StepName: {StepName}, ContextType: {ContextType}, " +
+                        "CompletedSteps: {CompletedSteps}, ErrorCodes: {ErrorCodes}.",
+                        step.GetType().Name,
+                        typeof(TContext).Name,
+                        executeSteps.Count,
+                        string.Join(", ", stepResult.Errors.Select(error => error.Code).Distinct())
+                    );
+
                     var compensationErrors = await RollbackStepsAsync(
                         executeSteps,
                         context,
@@ -128,6 +137,14 @@ namespace Authorization.Application.Services.Orchestration
 
                     if (rollbackResult.IsFailure)
                     {
+                        _logger.LogError(
+                            "Orchestration compensation failed. StepName: {StepName}, ContextType: {ContextType}, " +
+                            "ErrorCodes: {ErrorCodes}.",
+                            step.GetType().Name,
+                            typeof(TContext).Name,
+                            string.Join(", ", rollbackResult.Errors.Select(error => error.Code).Distinct())
+                        );
+
                         compensationErrors.AddRange(rollbackResult.Errors);
                     }
                 }

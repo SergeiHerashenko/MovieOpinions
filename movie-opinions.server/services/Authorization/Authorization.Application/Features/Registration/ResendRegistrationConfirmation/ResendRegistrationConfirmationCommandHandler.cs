@@ -12,6 +12,7 @@ using Authorization.Domain.Results;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses;
 using Authorization.Domain.UsersPendingRegistration.ValueObjects;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.ResendRegistrationConfirmation
 {
@@ -28,6 +29,7 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
         private readonly IRateLimiter _rateLimiter;
         private readonly IUserContext _userContext;
         private readonly INotificationSender _notificationSender;
+        private readonly ILogger<ResendRegistrationConfirmationCommandHandler> _logger;
 
         /// <summary>
         /// Приймає залежності читання реєстрації, перевірки ліміту й надсилання повідомлення.
@@ -39,13 +41,15 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
             IClock clock,
             IRateLimiter rateLimiter,
             IUserContext userContext,
-            INotificationSender notificationSender)
+            INotificationSender notificationSender,
+            ILogger<ResendRegistrationConfirmationCommandHandler> logger)
         {
             _userPendingRegistrationReadRepository = userPendingRegistrationReadRepository;
             _clock = clock;
             _rateLimiter = rateLimiter;
             _userContext = userContext;
             _notificationSender = notificationSender;
+            _logger = logger;
         }
 
         /// <summary>
@@ -98,6 +102,12 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
 
             if (rateLimitResult.IsFailure)
             {
+                _logger.LogWarning(
+                    "Request stopped by rate-limit check. Action: {RateLimitAction}, ErrorCodes: {ErrorCodes}.",
+                    RateLimitAction.ResendRegistrationConfirmation,
+                    string.Join(", ", rateLimitResult.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<ResendRegistrationConfirmationResponse>.Failure(rateLimitResult.Errors);
             }
 
@@ -108,6 +118,10 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
 
             if (pendingRegistration is null)
             {
+                _logger.LogInformation(
+                    "Registration confirmation resend rejected. Reason: PendingRegistrationNotFound."
+                );
+
                 return Result<ResendRegistrationConfirmationResponse>
                     .Failure(ResendRegistrationConfirmationErrors
                         .RegistrationNotFound<ResendRegistrationConfirmationCommandHandler>()
@@ -116,6 +130,12 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
 
             if (pendingRegistration.IsExpired(_clock.UtcNow))
             {
+                _logger.LogInformation(
+                    "Registration confirmation resend rejected. Reason: PendingRegistrationExpired, " +
+                    "PendingRegistrationId: {PendingRegistrationId}.",
+                    pendingRegistration.Id.Value
+                );
+
                 return Result<ResendRegistrationConfirmationResponse>
                     .Failure(ResendRegistrationConfirmationErrors
                         .RegistrationIsExpired<ResendRegistrationConfirmationCommandHandler>()
@@ -142,7 +162,24 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
 
             if (notificationResult.IsFailure)
             {
+                _logger.LogWarning(
+                    "Registration confirmation resend request failed. PendingRegistrationId: {PendingRegistrationId}, " +
+                    "Channel: {Channel}, ErrorCodes: {ErrorCodes}.",
+                    pendingRegistration.Id.Value,
+                    channel,
+                    string.Join(", ", notificationResult.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<ResendRegistrationConfirmationResponse>.Failure(notificationResult.Errors);
+            }
+            else
+            {
+                _logger.LogInformation(
+                    "Registration confirmation resend request accepted. PendingRegistrationId: {PendingRegistrationId}, " +
+                    "Channel: {Channel}.",
+                    pendingRegistration.Id.Value,
+                    channel
+                );
             }
 
             var window = _rateLimiter.GetWindow(RateLimitAction.ResendRegistrationConfirmation);

@@ -1,8 +1,8 @@
+using Authorization.Domain.Common.Errors;
+using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Validation;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.Enums;
-using Authorization.Domain.Common.Exceptions.DomainException;
-using Authorization.Domain.Common.Errors;
 
 namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.DevicesInfo.Validation
 {
@@ -172,6 +172,13 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
             );
         }
 
+        /// <summary>
+        /// Об’єднує вхідні значення даних пристрою та тип операції
+        /// у дані для виконання правил валідації.
+        ///
+        /// (Combines the incoming device information values and operation type
+        /// into the data used by validation rules.)
+        /// </summary>
         private static DeviceInfoValidationData BuildData(
             OperationType operationType,
             DeviceType deviceType,

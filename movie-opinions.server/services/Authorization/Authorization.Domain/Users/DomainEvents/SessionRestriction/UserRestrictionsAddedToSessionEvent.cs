@@ -21,14 +21,39 @@ namespace Authorization.Domain.Users.DomainEvents.SessionRestriction
     /// </summary>
     public sealed class UserRestrictionsAddedToSessionEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор сесії обмежень користувача.
+        ///
+        /// (The user restriction-session identifier.)
+        /// </summary>
         public UserRestrictionSessionId UserRestrictionSessionId { get; }
 
+        /// <summary>
+        /// Доменний логін користувача, зафіксований у події.
+        ///
+        /// (The user domain login recorded in the event.)
+        /// </summary>
         public Login Login { get; }
 
+        /// <summary>
+        /// Правила та причини обмежень, передані разом із подією сесії.
+        ///
+        /// (The restriction rules and reasons carried by the session event.)
+        /// </summary>
         public IReadOnlyCollection<(RestrictionRule Rule, string? Reason)> RestrictionDescriptions { get; }
 
+        /// <summary>
+        /// Тип обмежень сесії, до якої належить подія.
+        ///
+        /// (The restriction type of the session associated with the event.)
+        /// </summary>
         public RestrictionType RestrictionType { get; }
 
+        /// <summary>
+        /// Сумарна тривалість сесії в хвилинах, зафіксована в події.
+        ///
+        /// (The total session duration in minutes recorded in the event.)
+        /// </summary>
         public int TotalBlockedMinutes { get; }
 
         /// <summary>

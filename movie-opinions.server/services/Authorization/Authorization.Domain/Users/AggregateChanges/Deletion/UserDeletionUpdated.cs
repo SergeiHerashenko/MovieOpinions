@@ -12,6 +12,11 @@ namespace Authorization.Domain.Users.AggregateChanges.Deletion
     /// </summary>
     public sealed class UserDeletionUpdated : AggregateChange
     {
+        /// <summary>
+        /// Запис видалення користувача зі станом для збереження.
+        ///
+        /// (The user deletion record containing the state to persist.)
+        /// </summary>
         public UserDeletion UserDeletion { get; }
 
         /// <summary>

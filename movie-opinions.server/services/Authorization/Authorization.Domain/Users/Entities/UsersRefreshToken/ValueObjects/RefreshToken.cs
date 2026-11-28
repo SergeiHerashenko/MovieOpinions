@@ -1,6 +1,8 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Results;
+using Authorization.Domain.Users.Entities.UsersRefreshToken.Errors;
 using System.Security.Cryptography;
 
 namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects
@@ -112,6 +114,60 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects
             }
 
             return new RefreshToken(value);
+        }
+        #endregion
+
+        #region
+        /// <summary>
+        /// Перевіряє структуру вхідного refresh-токена
+        /// та створює його доменне представлення.
+        ///
+        /// (Validates the structure of an incoming refresh token
+        /// and creates its domain representation.)
+        /// </summary>
+        /// <param name="value">
+        /// Вхідне Base64-представлення токена. Може бути null.
+        ///
+        /// (The incoming Base64 token representation. May be null.)
+        /// </param>
+        /// <returns>
+        /// Успішний результат із RefreshToken або помилку порожнього
+        /// значення, довжини, формату чи розміру декодованих даних.
+        ///
+        /// (Success containing a RefreshToken, or a failure caused by
+        /// an empty value, invalid length, format, or decoded size.)
+        /// </returns>
+        /// <remarks>
+        /// Успішний результат підтверджує структурну коректність значення.
+        /// Існування, власник і стан токена перевіряються окремо.
+        ///
+        /// (Success confirms the structural validity of the value.
+        /// Token existence, ownership, and state are checked separately.)
+        /// </remarks>
+        public static Result<RefreshToken> Parse(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return Result<RefreshToken>.Failure(TokenErrors.Empty<RefreshToken>());
+            }
+
+            if (value.Length != ENCODED_TOKEN_LENGTH)
+            {
+                return Result<RefreshToken>.Failure(TokenErrors.InvalidParseLength<RefreshToken>());
+            }
+
+            Span<byte> tokenBytes = stackalloc byte[REFRESH_TOKEN_SIZE_IN_BYTES];
+
+            if (!Convert.TryFromBase64String(
+                    value,
+                    tokenBytes,
+                    out var bytesWritten)
+                || bytesWritten != REFRESH_TOKEN_SIZE_IN_BYTES)
+            {
+                return Result<RefreshToken>.Failure(TokenErrors.InvalidParseFormat<RefreshToken>());
+            }
+
+            return Result<RefreshToken>.Success(new RefreshToken(value));
         }
         #endregion
 

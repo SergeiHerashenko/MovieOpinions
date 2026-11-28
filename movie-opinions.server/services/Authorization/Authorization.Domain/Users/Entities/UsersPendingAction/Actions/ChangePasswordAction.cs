@@ -19,6 +19,7 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
         /// </summary>
         public Password NewPassword { get; }
 
+        /// <inheritdoc/>
         public override UserActionType ActionType => UserActionType.ChangePassword;
 
         private ChangePasswordAction(Password newPassword)

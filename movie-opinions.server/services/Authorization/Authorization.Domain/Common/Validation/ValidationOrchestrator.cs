@@ -4,6 +4,13 @@ using Authorization.Domain.Common.Validation.Interfaces;
 
 namespace Authorization.Domain.Common.Validation
 {
+    /// <summary>
+    /// Виконує доменні правила за пріоритетом
+    /// і повертає перше виявлене порушення.
+    ///
+    /// (Executes domain rules in priority order
+    /// and returns the first detected violation.)
+    /// </summary>
     internal sealed class ValidationOrchestrator<TData, TFailure>
         where TData : class, IValidationData
         where TFailure : class, IValidationFailure

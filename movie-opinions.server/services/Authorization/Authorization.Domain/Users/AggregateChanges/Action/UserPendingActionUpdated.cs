@@ -12,8 +12,18 @@ namespace Authorization.Domain.Users.AggregateChanges.Action
     /// </summary>
     public class UserPendingActionUpdated : AggregateChange
     {
+        /// <summary>
+        /// Відкладена дія користувача, стан якої потрібно зберегти.
+        ///
+        /// (The user pending action whose state must be persisted.)
+        /// </summary>
         public UserPendingAction UserPendingAction { get; }
 
+        /// <summary>
+        /// Час доменної операції, зафіксований у зміні агрегату.
+        ///
+        /// (The domain-operation time recorded in the aggregate change.)
+        /// </summary>
         public DateTimeOffset Now { get; }
 
         /// <summary>

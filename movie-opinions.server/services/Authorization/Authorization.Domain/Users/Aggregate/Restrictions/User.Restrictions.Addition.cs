@@ -220,6 +220,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public IReadOnlyCollection<(RestrictionRule Rule, string? Reason)> Descriptions { get; }
 
+            /// <summary>
+            /// Зберігає тип групи та копії колекцій створених обмежень і їх описів.
+            ///
+            /// (Stores the group type and copies of the created-restriction and description collections.)
+            /// </summary>
             public PreparedRestrictionGroup(
                 RestrictionType restrictionType,
                 IReadOnlyCollection<UserRestriction> createdRestrictions,
@@ -370,6 +375,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public PreparedRestrictionGroup Group { get; }
 
+            /// <summary>
+            /// Зберігає підготовлену групу обмежень, яку застосовуватиме план.
+            ///
+            /// (Stores the prepared restriction group to be applied by the plan.)
+            /// </summary>
             public RestrictionAdditionPlan(PreparedRestrictionGroup group)
             {
                 Group = group;
@@ -444,6 +454,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public UserRestrictionSession NewSession { get; }
 
+            /// <summary>
+            /// Зберігає групу обмежень і нову сесію для додавання до агрегату.
+            ///
+            /// (Stores the restriction group and new session to add to the aggregate.)
+            /// </summary>
             public CreateRestrictionSessionPlan(
                 PreparedRestrictionGroup group,
                 UserRestrictionSession newSession)
@@ -537,6 +552,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public UserRestrictionSession ExistingSession { get; }
 
+            /// <summary>
+            /// Зберігає групу нових обмежень та наявну сесію для її оновлення.
+            ///
+            /// (Stores the new restriction group and existing session to update.)
+            /// </summary>
             public UpdateRestrictionSessionPlan(
                 PreparedRestrictionGroup group,
                 UserRestrictionSession existingSession)
@@ -663,6 +683,13 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public IReadOnlyCollection<UserRestriction> RestrictionsToComplete { get; }
 
+            /// <summary>
+            /// Зберігає стару й нову сесії, групу нових обмежень
+            /// та копію колекції обмежень для завершення.
+            ///
+            /// (Stores the old and replacement sessions, the new restriction group,
+            /// and a copy of the restrictions to complete.)
+            /// </summary>
             public ReplaceExpiredRestrictionSessionPlan(
                 PreparedRestrictionGroup group,
                 UserRestrictionSession expiredSession,

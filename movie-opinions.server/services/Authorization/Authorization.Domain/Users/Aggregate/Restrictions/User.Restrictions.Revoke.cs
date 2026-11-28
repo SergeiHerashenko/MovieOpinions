@@ -202,6 +202,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public UserRestrictionSession Session { get; }
 
+            /// <summary>
+            /// Зберігає сесію, до якої буде застосовано план зняття обмежень.
+            ///
+            /// (Stores the session to which the restriction-removal plan will be applied.)
+            /// </summary>
             protected RestrictionRemovalPlan(UserRestrictionSession session)
             {
                 Session = session;
@@ -282,6 +287,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public IReadOnlyCollection<UserRestriction> RestrictionsToRevoke { get; }
 
+            /// <summary>
+            /// Зберігає сесію та копію обмежень для відкликання зі збереженням активної сесії.
+            ///
+            /// (Stores the session and a copy of the restrictions to revoke while retaining an active session.)
+            /// </summary>
             public SessionRemainsActivePlan(
                 UserRestrictionSession session,
                 IReadOnlyCollection<UserRestriction> restrictionsToRevoke)
@@ -401,6 +411,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public IReadOnlyCollection<UserRestriction> RestrictionsToComplete { get; }
 
+            /// <summary>
+            /// Зберігає прострочену сесію та копію обмежень, які потрібно завершити.
+            ///
+            /// (Stores the expired session and a copy of the restrictions to complete.)
+            /// </summary>
             public SessionAlreadyExpiredPlan(
                 UserRestrictionSession session,
                 IReadOnlyCollection<UserRestriction> restrictionsToComplete)
@@ -521,6 +536,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public IReadOnlyCollection<UserRestriction> RestrictionsToComplete { get; }
 
+            /// <summary>
+            /// Зберігає сесію та окремі копії обмежень для відкликання й завершення.
+            ///
+            /// (Stores the session and separate copies of the restrictions to revoke and complete.)
+            /// </summary>
             public SessionBecomesExpiredPlan(
                 UserRestrictionSession session,
                 IReadOnlyCollection<UserRestriction> restrictionsToRevoke,
@@ -654,6 +674,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public IReadOnlyCollection<UserRestriction> RestrictionsToRevoke { get; }
 
+            /// <summary>
+            /// Зберігає сесію та копію обмежень, відкликання яких спорожнить сесію.
+            ///
+            /// (Stores the session and a copy of the restrictions whose revocation will empty the session.)
+            /// </summary>
             public SessionBecomesEmptyPlan(
                 UserRestrictionSession session,
                 IReadOnlyCollection<UserRestriction> restrictionsToRevoke)

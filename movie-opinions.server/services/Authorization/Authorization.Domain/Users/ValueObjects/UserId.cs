@@ -4,6 +4,11 @@ using Authorization.Domain.Common.Models;
 
 namespace Authorization.Domain.Users.ValueObjects
 {
+    /// <summary>
+    /// Строго типізований ідентифікатор кореня агрегату User.
+    ///
+    /// (Strongly typed identifier of the User aggregate root.)
+    /// </summary>
     public sealed class UserId : AggregateRootId<Guid>
     {
         /// <summary>

@@ -5,6 +5,7 @@ using Authorization.Application.Contracts.Notifications;
 using Authorization.Domain.Common.Enums;
 using Authorization.Domain.Users.DomainEvents;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.ConfirmRegistration.Events
 {
@@ -24,15 +25,19 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Ev
         : INotificationHandler<DomainEventNotification<UserRegisteredEvent>>
     {
         private readonly INotificationSender _notificationSender;
+        private readonly ILogger<UserRegisteredNotificationHandler> _logger;
 
         /// <summary>
         /// Приймає відправника запитів на вітальні повідомлення.
         ///
         /// (Accepts the sender of welcome notification requests.)
         /// </summary>
-        public UserRegisteredNotificationHandler(INotificationSender notificationSender)
+        public UserRegisteredNotificationHandler(
+            INotificationSender notificationSender,
+            ILogger<UserRegisteredNotificationHandler> logger)
         {
             _notificationSender = notificationSender;
+            _logger = logger;
         }
 
         /// <summary>
@@ -57,10 +62,22 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Ev
                 channel
             );
 
-            await _notificationSender.SendCreateNotificationAsync(
+            var notificationResult = await _notificationSender.SendCreateNotificationAsync(
                 notificationCommand,
                 cancellationToken
             );
+
+            if (notificationResult.IsFailure)
+            {
+                _logger.LogWarning(
+                    "Notification request failed. NotificationType: {NotificationType}, Channel: {Channel}, " +
+                    "ReferenceId: {ReferenceId}, ErrorCodes: {ErrorCodes}.",
+                    notificationCommand.NotificationType,
+                    notificationCommand.Channel,
+                    notificationCommand.ReferenceId,
+                    string.Join(", ", notificationResult.Errors.Select(error => error.Code).Distinct())
+                );
+            }
         }
     }
 }

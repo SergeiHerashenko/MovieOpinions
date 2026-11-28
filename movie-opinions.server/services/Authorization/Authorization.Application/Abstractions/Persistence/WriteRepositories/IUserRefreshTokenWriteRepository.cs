@@ -69,5 +69,38 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
             DateTimeOffset? consumedAt,
             DateTimeOffset? revokedAt,
             CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Завантажує refresh-токен за його секретним значенням
+        /// із блокуванням у поточній транзакції.
+        ///
+        /// (Loads a refresh token by its secret value
+        /// with a lock in the current transaction.)
+        /// </summary>
+        /// <remarks>
+        /// Викликається всередині UnitOfWork. Пошук повертає дані токена;
+        /// належність користувачу й допустимість операції перевіряє сценарій.
+        ///
+        /// (Called inside a UnitOfWork. The lookup returns token data;
+        /// the workflow checks ownership and whether the operation is permitted.)
+        /// </remarks>
+        /// <param name="refreshToken">
+        /// Структурно перевірене значення refresh-токена.
+        ///
+        /// (The structurally validated refresh-token value.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування читання.
+        ///
+        /// (The read cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Знайдений токен або null, якщо відповідного запису немає.
+        ///
+        /// (The matching token, or null if no corresponding record exists.)
+        /// </returns>
+        Task<UserRefreshToken?> GetByTokenForUpdateAsync(
+            RefreshToken refreshToken,
+            CancellationToken cancellationToken = default);
     }
 }

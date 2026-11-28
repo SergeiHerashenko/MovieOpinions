@@ -1,6 +1,6 @@
 using Authorization.Domain.Common.Errors;
-using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Exceptions.DomainException;
+using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Validation;
 
 namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryCode
@@ -133,6 +133,13 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
             );
         }
 
+        /// <summary>
+        /// Об’єднує вхідні значення телефонного коду країни та тип операції
+        /// у дані для виконання правил валідації.
+        ///
+        /// (Combines the incoming phone country code values and operation type
+        /// into the data used by validation rules.)
+        /// </summary>
         private static CountryCodeValidationData BuildData(
             OperationType operationType,
             string value)

@@ -5,6 +5,7 @@ using Authorization.Application.Contracts.Notifications;
 using Authorization.Domain.Common.Enums;
 using Authorization.Domain.UsersPendingRegistration.DomainEvents;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.StartRegistration.Events
 {
@@ -14,23 +15,31 @@ namespace Authorization.Application.Features.Registration.StartRegistration.Even
     /// (Requests confirmation delivery after registration starts or is renewed.)
     /// </summary>
     /// <remarks>
-    /// Відправник логує очікувані відмови. Повернений Result.Failure не перериває початок реєстрації.
+    /// Обробник журналює повернений відправником Result.Failure
+    /// і не змінює через нього результат початку реєстрації.
+    /// Винятки відправника поширюються до викликача.
     ///
-    /// (The sender logs expected failures. A returned Result.Failure does not interrupt registration start.)
+    /// (The handler logs a Result.Failure returned by the sender
+    /// without changing the registration-start outcome.
+    /// Sender exceptions propagate to the caller.)
     /// </remarks>
     public sealed class UserPendingRegistrationNotificationHandler
         : INotificationHandler<DomainEventNotification<UserRegistrationRequestedEvent>>
     {
         private readonly INotificationSender _notificationSender;
+        private readonly ILogger<UserPendingRegistrationNotificationHandler> _logger;
 
         /// <summary>
         /// Приймає відправника запитів на повідомлення підтвердження реєстрації.
         ///
         /// (Accepts the sender of registration confirmation notification requests.)
         /// </summary>
-        public UserPendingRegistrationNotificationHandler(INotificationSender notificationSender)
+        public UserPendingRegistrationNotificationHandler(
+            INotificationSender notificationSender,
+            ILogger<UserPendingRegistrationNotificationHandler> logger)
         {
             _notificationSender = notificationSender;
+            _logger = logger;
         }
 
         /// <summary>
@@ -57,10 +66,22 @@ namespace Authorization.Application.Features.Registration.StartRegistration.Even
 
             // Очікуємо завершення звернення; повернений Result.Failure свідомо не передаємо координатору.
             // Await the call; deliberately do not propagate a returned Result.Failure to the coordinator.
-            await _notificationSender.SendCreateNotificationAsync(
+            var notificationResult = await _notificationSender.SendCreateNotificationAsync(
                 notificationCommand,
                 cancellationToken
             );
+
+            if (notificationResult.IsFailure)
+            {
+                _logger.LogWarning(
+                    "Notification request failed. NotificationType: {NotificationType}, Channel: {Channel}, " +
+                    "ReferenceId: {ReferenceId}, ErrorCodes: {ErrorCodes}.",
+                    notificationCommand.NotificationType,
+                    notificationCommand.Channel,
+                    notificationCommand.ReferenceId,
+                    string.Join(", ", notificationResult.Errors.Select(error => error.Code).Distinct())
+                );
+            }
         }
     }
 }

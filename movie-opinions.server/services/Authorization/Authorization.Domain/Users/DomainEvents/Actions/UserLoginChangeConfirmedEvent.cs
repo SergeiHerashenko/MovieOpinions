@@ -12,12 +12,32 @@ namespace Authorization.Domain.Users.DomainEvents.Actions
     /// </summary>
     public sealed class UserLoginChangeConfirmedEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор користувача, до якого належать дані.
+        ///
+        /// (The identifier of the user to whom the data belongs.)
+        /// </summary>
         public UserId UserId { get; }
 
+        /// <summary>
+        /// Ідентифікатор відкладеної дії, з якою пов’язана подія.
+        ///
+        /// (The identifier of the pending action associated with the event.)
+        /// </summary>
         public UserPendingActionId UserPendingActionId { get; }
 
+        /// <summary>
+        /// Логін користувача до підтвердженої зміни.
+        ///
+        /// (The user login before the confirmed change.)
+        /// </summary>
         public Login PreviousLogin { get; }
 
+        /// <summary>
+        /// Логін користувача після підтвердженої зміни.
+        ///
+        /// (The user login after the confirmed change.)
+        /// </summary>
         public Login CurrentLogin { get; }
 
         /// <summary>

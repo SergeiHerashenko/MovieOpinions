@@ -15,6 +15,49 @@ namespace Authorization.Domain.Users.Aggregate
     public partial class User
     {
         /// <summary>
+        /// Перевіряє наявність рівного за значенням refresh-токена
+        /// в поточній колекції агрегату.
+        ///
+        /// (Checks whether the aggregate's current collection
+        /// contains a refresh token equal to the supplied value.)
+        /// </summary>
+        /// <param name="refreshToken">
+        /// Доменне значення refresh-токена для пошуку.
+        ///
+        /// (The domain refresh-token value to look up.)
+        /// </param>
+        /// <returns>
+        /// true, якщо рівний за значенням токен міститься в колекції;
+        /// інакше false.
+        ///
+        /// (true if an equal token value is present in the collection;
+        /// otherwise false.)
+        /// </returns>
+        /// <remarks>
+        /// Перевіряє лише наявність токена, а не його чинність за часом.
+        /// Не змінює стан агрегату та накопичені події чи зміни.
+        ///
+        /// (Checks token presence rather than validity over time.
+        /// Does not modify aggregate state or pending events and changes.)
+        /// </remarks>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Переданий refresh-токен дорівнює null.
+        ///
+        /// (The supplied refresh token is null.)
+        /// </exception>
+        public bool ContainsRefreshToken(RefreshToken refreshToken)
+        {
+            DomainGuard.AgainstNull<User>(
+                OperationType.Read,
+                (refreshToken, nameof(refreshToken))
+            );
+
+            return _refreshTokens.Any(token =>
+                token.RefreshToken.Equals(refreshToken)
+            );
+        }
+
+        /// <summary>
         /// Створює refresh-токен користувача після перевірки
         /// доступу до облікового запису.
         ///

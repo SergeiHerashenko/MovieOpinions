@@ -565,6 +565,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public UserPendingAction Action { get; }
 
+            /// <summary>
+            /// Зберігає підготовлену відкладену дію для подальшого застосування плану.
+            ///
+            /// (Stores the prepared pending action for subsequent plan application.)
+            /// </summary>
             protected PendingActionRequestPlan(UserPendingAction action)
             {
                 Action = action;
@@ -632,6 +637,11 @@ namespace Authorization.Domain.Users.Aggregate
         /// </summary>
         private sealed class CreatePendingActionPlan : PendingActionRequestPlan
         {
+            /// <summary>
+            /// Ініціалізує план встановлення нової відкладеної дії.
+            ///
+            /// (Initializes a plan for setting a new pending action.)
+            /// </summary>
             public CreatePendingActionPlan(UserPendingAction action)
                 : base(action) { }
 
@@ -723,6 +733,11 @@ namespace Authorization.Domain.Users.Aggregate
             /// </summary>
             public UserPendingAction ExpiredAction { get; }
 
+            /// <summary>
+            /// Зберігає нову та попередню прострочену дії для їх узгодженої заміни.
+            ///
+            /// (Stores the new action and the previous expired action for coordinated replacement.)
+            /// </summary>
             public ReplaceExpiredPendingActionPlan(
                 UserPendingAction newAction,
                 UserPendingAction expiredAction)

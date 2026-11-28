@@ -4,6 +4,13 @@ using Authorization.Domain.Common.Validation;
 
 namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.NationalNumber
 {
+    /// <summary>
+    /// Координує перевірки національної частини телефонного номера
+    /// та перетворення порушень на помилки або винятки.
+    ///
+    /// (Coordinates national phone-number validation
+    /// and conversion of violations into errors or exceptions.)
+    /// </summary>
     internal static partial class NationalNumberValidator
     {
         /// <summary>
@@ -46,7 +53,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
         ///
         /// (A wrapper containing the first detected error, or null if all rules succeed.)
         /// </returns>
-        /// <exception cref="DomainInvalidOperationException">
+        /// <exception cref="Authorization.Domain.Common.Exceptions.DomainException.DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
         /// або порядок виконання правил.
         ///
@@ -97,7 +104,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
         ///
         /// (A wrapper containing the constructed exception, or null if all rules succeed.)
         /// </returns>
-        /// <exception cref="DomainInvalidOperationException">
+        /// <exception cref="Authorization.Domain.Common.Exceptions.DomainException.DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
         /// або порядок виконання правил.
         ///
@@ -119,6 +126,13 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
             );
         }
 
+        /// <summary>
+        /// Об’єднує вхідні значення національної частини телефонного номера та тип операції
+        /// у дані для виконання правил валідації.
+        ///
+        /// (Combines the incoming national phone number values and operation type
+        /// into the data used by validation rules.)
+        /// </summary>
         private static NationalNumberValidationData BuildData(
             OperationType operationType,
             string value)

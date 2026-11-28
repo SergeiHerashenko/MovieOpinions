@@ -95,6 +95,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             );
         }
 
+        /// <summary>
+        /// Формує опис порушеного доменного інваріанта для заданого типу.
+        ///
+        /// (Builds a description of the violated domain invariant for the supplied type.)
+        /// </summary>
         private static string BuildBrokenStateMessage<TEntity>(string ruleDescription)
         {
             return $"Critical invariant violation in type '{typeof(TEntity).Name}'. Broken rule: {ruleDescription}.";

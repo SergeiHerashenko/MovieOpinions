@@ -19,10 +19,25 @@ namespace Authorization.Domain.Users.DomainEvents.SessionRestriction
     /// </summary>
     public sealed class UserRestrictionSessionCompletedEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор сесії обмежень користувача.
+        ///
+        /// (The user restriction-session identifier.)
+        /// </summary>
         public UserRestrictionSessionId UserRestrictionSessionId { get; }
 
+        /// <summary>
+        /// Доменний логін користувача, зафіксований у події.
+        ///
+        /// (The user domain login recorded in the event.)
+        /// </summary>
         public Login Login { get; }
 
+        /// <summary>
+        /// Тип обмежень сесії, до якої належить подія.
+        ///
+        /// (The restriction type of the session associated with the event.)
+        /// </summary>
         public RestrictionType RestrictionType { get; }
 
         /// <summary>

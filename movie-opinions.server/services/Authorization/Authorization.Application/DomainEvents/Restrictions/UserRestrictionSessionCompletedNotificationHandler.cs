@@ -5,6 +5,7 @@ using Authorization.Application.Contracts.Notifications;
 using Authorization.Domain.Common.Enums;
 using Authorization.Domain.Users.DomainEvents.SessionRestriction;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.DomainEvents.Restrictions
 {
@@ -24,6 +25,7 @@ namespace Authorization.Application.DomainEvents.Restrictions
         : INotificationHandler<DomainEventNotification<UserRestrictionSessionCompletedEvent>>
     {
         private readonly INotificationSender _notificationSender;
+        private readonly ILogger<UserRestrictionSessionCompletedNotificationHandler> _logger;
 
         /// <summary>
         /// Приймає сервіс передавання запитів до сервісу сповіщень.
@@ -35,9 +37,17 @@ namespace Authorization.Application.DomainEvents.Restrictions
         ///
         /// (The service used to submit notification requests.)
         /// </param>
-        public UserRestrictionSessionCompletedNotificationHandler(INotificationSender notificationSender)
+        /// <param name="logger">
+        /// Журнал завершення сесії обмежень і відмов запиту на сповіщення.
+        ///
+        /// (The logger for restriction-session completion and notification-request failures.)
+        /// </param>
+        public UserRestrictionSessionCompletedNotificationHandler(
+            INotificationSender notificationSender,
+            ILogger<UserRestrictionSessionCompletedNotificationHandler> logger)
         {
             _notificationSender = notificationSender;
+            _logger = logger;
         }
 
         /// <summary>
@@ -73,10 +83,30 @@ namespace Authorization.Application.DomainEvents.Restrictions
                 domainEvent.RestrictionType
             );
 
-            await _notificationSender.SendCreateNotificationAsync(
+            _logger.LogInformation(
+                "Restriction session completed. RestrictionSessionId: {RestrictionSessionId}, " +
+                "RestrictionType: {RestrictionType}, OccurredOn: {OccurredOn}.",
+                domainEvent.UserRestrictionSessionId.Value,
+                domainEvent.RestrictionType,
+                domainEvent.OccurredOn
+            );
+
+            var notificationResult = await _notificationSender.SendCreateNotificationAsync(
                 notificationCommand,
                 cancellationToken
             );
+
+            if (notificationResult.IsFailure)
+            {
+                _logger.LogWarning(
+                    "Notification request failed. NotificationType: {NotificationType}, Channel: {Channel}, " +
+                    "ReferenceId: {ReferenceId}, ErrorCodes: {ErrorCodes}.",
+                    notificationCommand.NotificationType,
+                    notificationCommand.Channel,
+                    notificationCommand.ReferenceId,
+                    string.Join(", ", notificationResult.Errors.Select(error => error.Code).Distinct())
+                );
+            }
         }
     }
 }

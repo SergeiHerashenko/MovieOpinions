@@ -27,10 +27,11 @@ namespace Authorization.Application
     public static class DependencyInjection
     {
         /// <summary>
-        /// Реєструє MediatR, валідатори, конвеєр валідації та прикладні компоненти реєстрації й входу.
+        /// Реєструє MediatR, валідатори, конвеєр валідації
+        /// та компоненти сценаріїв реєстрації, входу й виходу.
         ///
-        /// (Registers MediatR, validators, the validation pipeline, and application components for registration and
-        /// sign-in.)
+        /// (Registers MediatR, validators, the validation pipeline,
+        /// and components for registration, sign-in, and logout workflows.)
         /// </summary>
         /// <remarks>
         /// Для входу додає сервіс перевірки пароля та кроки доступу з ISignInMarker. Інтеграційні кроки підтвердження

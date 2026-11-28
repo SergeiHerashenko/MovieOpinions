@@ -14,14 +14,39 @@ namespace Authorization.Domain.Users.DomainEvents.Actions
     /// </summary>
     public sealed class UserAccountDeletionRequestedEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор користувача, до якого належать дані.
+        ///
+        /// (The identifier of the user to whom the data belongs.)
+        /// </summary>
         public UserId UserId { get; }
 
+        /// <summary>
+        /// Ідентифікатор відкладеної дії, з якою пов’язана подія.
+        ///
+        /// (The identifier of the pending action associated with the event.)
+        /// </summary>
         public UserPendingActionId UserPendingActionId { get; }
 
+        /// <summary>
+        /// Доменний логін користувача, зафіксований у події.
+        ///
+        /// (The user domain login recorded in the event.)
+        /// </summary>
         public Login Login { get; }
 
+        /// <summary>
+        /// Секретний токен підтвердження запитаної дії.
+        ///
+        /// (The secret confirmation token for the requested action.)
+        /// </summary>
         public ConfirmationFlowToken ConfirmationFlowToken { get; }
 
+        /// <summary>
+        /// Момент завершення строку дії запиту на підтвердження.
+        ///
+        /// (The expiration time of the confirmation request.)
+        /// </summary>
         public DateTimeOffset ExpiresAt { get; }
 
         /// <summary>

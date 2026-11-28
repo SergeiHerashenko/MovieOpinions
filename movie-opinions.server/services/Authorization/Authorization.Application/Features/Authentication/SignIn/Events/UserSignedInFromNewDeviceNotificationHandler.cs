@@ -6,6 +6,7 @@ using Authorization.Application.Features.Authentication.SignIn.Events.Models;
 using Authorization.Domain.Common.Enums;
 using Authorization.Domain.Users.DomainEvents;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.SignIn.Events
 {
@@ -25,6 +26,7 @@ namespace Authorization.Application.Features.Authentication.SignIn.Events
         : INotificationHandler<DomainEventNotification<UserSignedInFromNewDeviceEvent>>
     {
         private readonly INotificationSender _notificationSender;
+        private readonly ILogger<UserSignedInFromNewDeviceNotificationHandler> _logger;
 
         /// <summary>
         /// Приймає сервіс передавання запитів до сервісу сповіщень.
@@ -36,9 +38,17 @@ namespace Authorization.Application.Features.Authentication.SignIn.Events
         ///
         /// (The service used to submit notification requests.)
         /// </param>
-        public UserSignedInFromNewDeviceNotificationHandler(INotificationSender notificationSender)
+        /// <param name="logger">
+        /// Журнал входу з нового пристрою та відмов запиту на сповіщення.
+        ///
+        /// (The logger for new-device sign-in and notification-request failures.)
+        /// </param>
+        public UserSignedInFromNewDeviceNotificationHandler(
+            INotificationSender notificationSender,
+            ILogger<UserSignedInFromNewDeviceNotificationHandler> logger)
         {
             _notificationSender = notificationSender;
+            _logger = logger;
         }
 
         /// <summary>
@@ -83,10 +93,28 @@ namespace Authorization.Application.Features.Authentication.SignIn.Events
                 newDeviceLoginNotificationData
             );
 
-            await _notificationSender.SendCreateNotificationAsync(
+            _logger.LogInformation(
+                "New-device sign-in recorded. UserId: {UserId}, OccurredOn: {OccurredOn}.",
+                domainEvent.UserId.Value,
+                domainEvent.OccurredOn
+            );
+
+            var notificationResult = await _notificationSender.SendCreateNotificationAsync(
                 notificationCommand,
                 cancellationToken
             );
+
+            if (notificationResult.IsFailure)
+            {
+                _logger.LogWarning(
+                    "Notification request failed. NotificationType: {NotificationType}, Channel: {Channel}, " +
+                    "ReferenceId: {ReferenceId}, ErrorCodes: {ErrorCodes}.",
+                    notificationCommand.NotificationType,
+                    notificationCommand.Channel,
+                    notificationCommand.ReferenceId,
+                    string.Join(", ", notificationResult.Errors.Select(error => error.Code).Distinct())
+                );
+            }
         }
     }
 }

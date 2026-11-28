@@ -5,6 +5,7 @@ using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Results;
 using FluentValidation;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Behaviors
 {
@@ -34,6 +35,7 @@ namespace Authorization.Application.Behaviors
         where TRequest : IRequest<TResponse>
     {
         private readonly IEnumerable<IValidator<TRequest>> _validators;
+        private readonly ILogger<ValidationBehavior<TRequest, TResponse>> _logger;
 
         /// <summary>
         /// Приймає валідатори поточного типу запиту.
@@ -45,9 +47,17 @@ namespace Authorization.Application.Behaviors
         ///
         /// (Registered request validators.)
         /// </param>
-        public ValidationBehavior(IEnumerable<IValidator<TRequest>> validators)
+        /// <param name="logger">
+        /// Журнал відхилених валідаторами запитів.
+        ///
+        /// (The logger for requests rejected by validators.)
+        /// </param>
+        public ValidationBehavior(
+            IEnumerable<IValidator<TRequest>> validators,
+            ILogger<ValidationBehavior<TRequest, TResponse>> logger)
         {
             _validators = validators;
+            _logger = logger;
         }
 
         /// <inheritdoc/>
@@ -114,6 +124,12 @@ namespace Authorization.Application.Behaviors
                     );
                 })
                 .ToList();
+
+            _logger.LogInformation(
+                "Request rejected by validation. RequestType: {RequestType}, ErrorCodes: {ErrorCodes}.",
+                typeof(TRequest).Name,
+                string.Join(", ", errors.Select(error => error.Code).Distinct())
+            );
 
             return CreateFailureResult(errors);
         }

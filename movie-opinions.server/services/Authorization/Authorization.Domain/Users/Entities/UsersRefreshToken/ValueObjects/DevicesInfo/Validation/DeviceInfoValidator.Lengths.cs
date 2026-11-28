@@ -51,6 +51,23 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 );
             }
 
+            /// <summary>
+            /// Перевіряє максимальну довжину операційної системи
+            /// після перевірки обов’язкового заповнення.
+            ///
+            /// (Checks the maximum length of the operating-system value
+            /// after required-field validation.)
+            /// </summary>
+            /// <returns>
+            /// Порушення максимальної довжини або null, якщо довжина допустима.
+            ///
+            /// (A maximum-length violation, or null when the length is allowed.)
+            /// </returns>
+            /// <remarks>
+            /// Відсутнє значення порушує передумову порядку правил і спричиняє виняток.
+            ///
+            /// (A missing value violates the rule-ordering precondition and causes an exception.)
+            /// </remarks>
             private static ValidationFailure? ValidateOperatingSystemLength(
                 OperationType operationType,
                 string operatingSystem)
@@ -79,6 +96,23 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 );
             }
 
+            /// <summary>
+            /// Перевіряє максимальну довжину браузера
+            /// після перевірки обов’язкового заповнення.
+            ///
+            /// (Checks the maximum length of the browser value
+            /// after required-field validation.)
+            /// </summary>
+            /// <returns>
+            /// Порушення максимальної довжини або null, якщо довжина допустима.
+            ///
+            /// (A maximum-length violation, or null when the length is allowed.)
+            /// </returns>
+            /// <remarks>
+            /// Відсутнє значення порушує передумову порядку правил і спричиняє виняток.
+            ///
+            /// (A missing value violates the rule-ordering precondition and causes an exception.)
+            /// </remarks>
             private static ValidationFailure? ValidateBrowserLength(
                 OperationType operationType,
                 string browser)
@@ -107,6 +141,23 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 );
             }
 
+            /// <summary>
+            /// Перевіряє максимальну довжину моделі пристрою
+            /// після перевірки обов’язкового заповнення.
+            ///
+            /// (Checks the maximum length of the device-model value
+            /// after required-field validation.)
+            /// </summary>
+            /// <returns>
+            /// Порушення максимальної довжини або null, якщо довжина допустима.
+            ///
+            /// (A maximum-length violation, or null when the length is allowed.)
+            /// </returns>
+            /// <remarks>
+            /// Відсутнє значення порушує передумову порядку правил і спричиняє виняток.
+            ///
+            /// (A missing value violates the rule-ordering precondition and causes an exception.)
+            /// </remarks>
             private static ValidationFailure? ValidateDeviceModelLength(
                 OperationType operationType,
                 string deviceModel)
@@ -135,6 +186,13 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 );
             }
 
+            /// <summary>
+            /// Поєднує помилку довжини поля з фабрикою винятку
+            /// та діагностичними значеннями фактичної й максимальної довжини.
+            ///
+            /// (Combines a field-length error with its exception factory
+            /// and diagnostic actual and maximum length values.)
+            /// </summary>
             private static ValidationFailure CreateFailure(
                 string fieldName,
                 int actualLength,
@@ -157,6 +215,13 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 };
             }
 
+            /// <summary>
+            /// Створює виняток про порушення передумови:
+            /// обов’язкове поле має бути перевірене перед перевіркою довжини.
+            ///
+            /// (Creates a precondition exception:
+            /// a required field must be validated before its length is checked.)
+            /// </summary>
             private static DomainInvalidOperationException CreatePreconditionException(
                 string fieldName,
                 OperationType operationType)

@@ -1,7 +1,7 @@
+using Authorization.Domain.Common.Errors;
+using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Validation;
-using Authorization.Domain.Common.Exceptions.DomainException;
-using Authorization.Domain.Common.Errors;
 
 namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
 {
@@ -136,6 +136,13 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
             );
         }
 
+        /// <summary>
+        /// Об’єднує вхідні значення email-адреси та тип операції
+        /// у дані для виконання правил валідації.
+        ///
+        /// (Combines the incoming email address values and operation type
+        /// into the data used by validation rules.)
+        /// </summary>
         private static EmailValidationData BuildData(
             OperationType operationType,
             string value)

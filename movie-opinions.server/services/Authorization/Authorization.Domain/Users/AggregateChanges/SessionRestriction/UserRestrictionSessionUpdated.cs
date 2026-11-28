@@ -12,6 +12,11 @@ namespace Authorization.Domain.Users.AggregateChanges.SessionRestriction
     /// </summary>
     public sealed class UserRestrictionSessionUpdated : AggregateChange
     {
+        /// <summary>
+        /// Сесія обмежень користувача зі станом для збереження.
+        ///
+        /// (The user restriction session containing the state to persist.)
+        /// </summary>
         public UserRestrictionSession UserRestrictionSession { get; }
 
         /// <summary>

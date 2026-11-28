@@ -15,6 +15,7 @@ using Authorization.Application.Features.Authentication.SignIn.Response;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Results;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.SignIn
 {
@@ -36,6 +37,7 @@ namespace Authorization.Application.Features.Authentication.SignIn
         private readonly IUserContext _userContext;
         private readonly IUserPasswordAttemptService _userPasswordAttemptService;
         private readonly IClock _clock;
+        private readonly ILogger<SignInFlowCoordinator> _logger;
 
         private readonly IAggregateChangesDispatcher _aggregateChangesDispatcher;
         private readonly IDomainEventDispatcher _domainEventDispatcher;
@@ -101,11 +103,17 @@ namespace Authorization.Application.Features.Authentication.SignIn
         ///
         /// (The repository used to load and persist the user within the transaction.)
         /// </param>
+        /// <param name="logger">
+        /// Журнал результатів входу та спрацювань перевірки частоти запитів.
+        ///
+        /// (The logger for sign-in outcomes and request-rate check failures.)
+        /// </param>
         public SignInFlowCoordinator(
             IRateLimiter rateLimiter,
             IUserContext userContext,
             IUserPasswordAttemptService userPasswordAttemptService,
             IClock clock,
+            ILogger<SignInFlowCoordinator> logger,
             IAggregateChangesDispatcher aggregateChangesDispatcher,
             IDomainEventDispatcher domainEventDispatcher,
             IAccessService<ISignInMarker> accessService,
@@ -117,6 +125,7 @@ namespace Authorization.Application.Features.Authentication.SignIn
             _userContext = userContext;
             _userPasswordAttemptService = userPasswordAttemptService;
             _clock = clock;
+            _logger = logger;
             _aggregateChangesDispatcher = aggregateChangesDispatcher;
             _domainEventDispatcher = domainEventDispatcher;
             _accessService = accessService;
@@ -186,6 +195,12 @@ namespace Authorization.Application.Features.Authentication.SignIn
 
             if (rateLimitResult.IsFailure)
             {
+                _logger.LogWarning(
+                    "Request stopped by rate-limit check. Action: {RateLimitAction}, ErrorCodes: {ErrorCodes}.",
+                    RateLimitAction.SignIn,
+                    string.Join(", ", rateLimitResult.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<SignInResponse<Guid>>.Failure(rateLimitResult.Errors);
             }
 
@@ -329,10 +344,43 @@ namespace Authorization.Application.Features.Authentication.SignIn
 
             if (signInTransaction.IsFailure)
             {
+                _logger.LogInformation(
+                    "Sign-in did not create a session. LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    login.Type,
+                    string.Join(", ", signInTransaction.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<SignInResponse<Guid>>.Failure(signInTransaction.Errors);
             }
 
             var committedTransaction = signInTransaction.Value;
+            var finalResponse = committedTransaction.Response;
+
+            if (finalResponse.IsFailure)
+            {
+                _logger.LogInformation(
+                    "Sign-in rejected. UserId: {UserId}, ErrorCodes: {ErrorCodes}.",
+                    committedTransaction.User.Id.Value,
+                    string.Join(", ", finalResponse.Errors
+                        .Select(error => error.Code)
+                        .Distinct())
+                );
+            }
+            else if (finalResponse.Value.IsAuthenticated)
+            {
+                _logger.LogInformation(
+                    "Sign-in session committed. UserId: {UserId}.",
+                    committedTransaction.User.Id.Value
+                );
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "Sign-in denied by account state. UserId: {UserId}, ResultType: {SignInResultType}.",
+                    committedTransaction.User.Id.Value,
+                    finalResponse.Value.SignInResult.GetType().Name
+                );
+            }
 
             await _domainEventDispatcher.DispatchAsync(
                 committedTransaction.User.DomainEvents,
@@ -341,7 +389,7 @@ namespace Authorization.Application.Features.Authentication.SignIn
 
             committedTransaction.User.ClearDomainEvents();
 
-            return committedTransaction.Response;
+            return finalResponse;
         }
     }
 }

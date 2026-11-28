@@ -269,6 +269,23 @@ namespace Authorization.Domain.Common.Errors
         }
 
         /// <summary>
+        /// Коди помилок перетворення вхідного refresh-токена.
+        ///
+        /// (Error codes for parsing an incoming refresh token.)
+        /// </summary>
+        public static class RefreshToken
+        {
+            public static readonly DomainErrorCode Empty =
+                new("REFRESH_TOKEN.EMPTY");
+
+            public static readonly DomainErrorCode InvalidParseLength =
+                new("REFRESH_TOKEN.INVALID_PERSER_LENGTH");
+
+            public static readonly DomainErrorCode InvalidParseFormat =
+                new("REFRESH_TOKEN.INVALID_PERSER_FORMAT");
+        }
+
+        /// <summary>
         /// Коди помилок валідації інформації про пристрій.
         ///
         /// (Validation error codes for device information.)

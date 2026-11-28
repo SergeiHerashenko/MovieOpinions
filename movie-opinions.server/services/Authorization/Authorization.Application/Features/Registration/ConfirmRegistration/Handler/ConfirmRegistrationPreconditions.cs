@@ -4,6 +4,7 @@ using Authorization.Application.Common.RateLimiting;
 using Authorization.Domain.Results;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses;
 using Authorization.Domain.UsersPendingRegistration.ValueObjects;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.ConfirmRegistration.Handler
 {
@@ -16,6 +17,7 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Ha
     {
         private readonly IUserContext _userContext;
         private readonly IRateLimiter _rateLimiter;
+        private readonly ILogger<ConfirmRegistrationPreconditions> _logger;
 
         /// <summary>
         /// Приймає контекст запиту та лімітер спроб підтвердження.
@@ -24,10 +26,12 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Ha
         /// </summary>
         public ConfirmRegistrationPreconditions(
             IUserContext userContext,
-            IRateLimiter rateLimiter)
+            IRateLimiter rateLimiter,
+            ILogger<ConfirmRegistrationPreconditions> logger)
         {
             _userContext = userContext;
             _rateLimiter = rateLimiter;
+            _logger = logger;
         }
 
         /// <summary>
@@ -70,6 +74,12 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Ha
 
             if (rateLimitResult.IsFailure)
             {
+                _logger.LogWarning(
+                    "Request stopped by rate-limit check. Action: {RateLimitAction}, ErrorCodes: {ErrorCodes}.",
+                    RateLimitAction.ConfirmRegistration,
+                    string.Join(", ", rateLimitResult.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<RegistrationFlowToken>.Failure(rateLimitResult.Errors);
             }
 

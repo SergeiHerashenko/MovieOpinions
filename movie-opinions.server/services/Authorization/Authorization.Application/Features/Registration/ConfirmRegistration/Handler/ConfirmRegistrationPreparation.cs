@@ -9,6 +9,7 @@ using Authorization.Domain.Results;
 using Authorization.Domain.Users.Aggregate;
 using Authorization.Domain.UsersPendingRegistration.Errors;
 using Authorization.Domain.UsersPendingRegistration.ValueObjects;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.ConfirmRegistration.Handler
 {
@@ -23,6 +24,7 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Ha
         private readonly IClock _clock;
         private readonly IVerificationSender _verificationSender;
         private readonly ITokenService _tokenService;
+        private readonly ILogger<ConfirmRegistrationPreparation> _logger;
 
         /// <summary>
         /// Приймає читальний репозиторій, годинник, сервіс перевірки та сервіс підготовки сесії.
@@ -33,12 +35,14 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Ha
             IUserPendingRegistrationReadRepository userPendingRegistrationReadRepository,
             IClock clock,
             IVerificationSender verificationSender,
-            ITokenService tokenService)
+            ITokenService tokenService,
+            ILogger<ConfirmRegistrationPreparation> logger)
         {
             _userPendingRegistrationReadRepository = userPendingRegistrationReadRepository;
             _clock = clock;
             _verificationSender = verificationSender;
             _tokenService = tokenService;
+            _logger = logger;
         }
 
         /// <summary>
@@ -96,6 +100,13 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Ha
 
             if (verificationResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Registration verification did not succeed. PendingRegistrationId: {PendingRegistrationId}, " +
+                    "ErrorCodes: {ErrorCodes}.",
+                    pendingRegistration.Id.Value,
+                    string.Join(", ", verificationResult.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<ConfirmRegistrationPreparationResult>.Failure(verificationResult.Errors);
             }
 

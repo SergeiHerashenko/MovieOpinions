@@ -98,6 +98,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             );
         }
 
+        /// <summary>
+        /// Формує типовий опис доступу до недоступного значення.
+        ///
+        /// (Builds the default description of access to an unavailable value.)
+        /// </summary>
         private static string BuildValueAccessOnFailureMessage<TType>(string valueName)
         {
             return $"Unable to access the value '{valueName}' in type '{typeof(TType).Name}'!";
@@ -186,6 +191,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             );
         }
 
+        /// <summary>
+        /// Формує типовий опис відсутнього callback для доменної операції.
+        ///
+        /// (Builds the default description of a missing callback for a domain operation.)
+        /// </summary>
         private static string BuildNullCallbackMessage<TType>(
             string callbackName,
             OperationType operationType)
@@ -288,6 +298,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             );
         }
 
+        /// <summary>
+        /// Формує опис порушеної передумови з контекстом виклику.
+        ///
+        /// (Builds a description of a violated precondition and its calling context.)
+        /// </summary>
         private static string BuildPreconditionFailedMessage<TType>(
             string sourceContext,
             string prerequisite)

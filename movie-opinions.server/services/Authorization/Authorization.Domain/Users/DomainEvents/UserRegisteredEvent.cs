@@ -11,8 +11,18 @@ namespace Authorization.Domain.Users.DomainEvents
     /// </summary>
     public sealed class UserRegisteredEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор користувача, до якого належать дані.
+        ///
+        /// (The identifier of the user to whom the data belongs.)
+        /// </summary>
         public UserId UserId { get; }
 
+        /// <summary>
+        /// Доменний логін користувача, зафіксований у події.
+        ///
+        /// (The user domain login recorded in the event.)
+        /// </summary>
         public Login Login { get; }
 
         /// <summary>

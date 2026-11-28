@@ -14,10 +14,25 @@ namespace Authorization.Domain.Users.DomainEvents.Deletion
     /// </summary>
     public sealed class UserAccountDeletionFinalizedEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор користувача, до якого належать дані.
+        ///
+        /// (The identifier of the user to whom the data belongs.)
+        /// </summary>
         public UserId UserId { get; }
 
+        /// <summary>
+        /// Ідентифікатор запису видалення користувача.
+        ///
+        /// (The user deletion-record identifier.)
+        /// </summary>
         public UserDeletionId UserDeletionId { get; }
 
+        /// <summary>
+        /// Доменний логін користувача, зафіксований у події.
+        ///
+        /// (The user domain login recorded in the event.)
+        /// </summary>
         public Login Login { get; }
 
         /// <summary>

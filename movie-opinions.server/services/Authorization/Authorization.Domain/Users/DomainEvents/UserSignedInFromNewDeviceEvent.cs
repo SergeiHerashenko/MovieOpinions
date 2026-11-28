@@ -15,12 +15,32 @@ namespace Authorization.Domain.Users.DomainEvents
     /// </summary>
     public sealed class UserSignedInFromNewDeviceEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор користувача, до якого належать дані.
+        ///
+        /// (The identifier of the user to whom the data belongs.)
+        /// </summary>
         public UserId UserId { get; }
 
+        /// <summary>
+        /// Доменний логін користувача, зафіксований у події.
+        ///
+        /// (The user domain login recorded in the event.)
+        /// </summary>
         public Login Login { get; }
 
+        /// <summary>
+        /// Дані пристрою, з якого зафіксовано новий вхід.
+        ///
+        /// (The device information recorded for the new sign-in.)
+        /// </summary>
         public DeviceInfo DeviceInfo { get; }
 
+        /// <summary>
+        /// IP-адреса клієнта під час зафіксованого входу.
+        ///
+        /// (The client IP address at the time of the recorded sign-in.)
+        /// </summary>
         public IpAddress IpAddress { get; }
 
         /// <summary>

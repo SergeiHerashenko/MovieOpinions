@@ -10,6 +10,11 @@ namespace Authorization.Domain.Users.AggregateChanges.Restriction
     /// </summary>
     public sealed class UserRestrictionUpdated : AggregateChange
     {
+        /// <summary>
+        /// Обмеження користувача з оновленим станом для збереження.
+        ///
+        /// (The user restriction containing its updated state for persistence.)
+        /// </summary>
         public UserRestriction UserRestriction { get; }
 
         /// <summary>

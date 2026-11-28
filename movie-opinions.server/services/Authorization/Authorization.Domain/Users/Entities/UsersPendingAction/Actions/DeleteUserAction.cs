@@ -26,8 +26,10 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
             Reason = reason;
         }
 
+        /// <inheritdoc/>
         public override string Value => Reason.Value;
 
+        /// <inheritdoc/>
         public override UserActionType ActionType => UserActionType.DeleteUser;
 
         #region Creation

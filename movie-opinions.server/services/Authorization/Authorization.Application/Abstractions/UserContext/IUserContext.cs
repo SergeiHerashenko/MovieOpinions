@@ -29,5 +29,26 @@ namespace Authorization.Application.Abstractions.UserContext
         /// (Returns available client location information, or null when it is unknown.)
         /// </summary>
         string? GetLocation();
+
+        /// <summary>
+        /// Повертає ідентифікатор авторизованого користувача
+        /// з контексту поточного запиту.
+        ///
+        /// (Returns the authenticated user identifier
+        /// from the current request context.)
+        /// </summary>
+        /// <remarks>
+        /// Використовується сценаріями, які потребують ідентифікованого користувача.
+        /// Наявність коректного контексту автентифікації забезпечує викликаючий шар.
+        ///
+        /// (Used by workflows that require an identified user.
+        /// The calling layer ensures that a valid authentication context is available.)
+        /// </remarks>
+        /// <returns>
+        /// Ідентифікатор поточного користувача.
+        ///
+        /// (The current user identifier.)
+        /// </returns>
+        Guid GetUserId();
     }
 }

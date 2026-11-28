@@ -1,7 +1,7 @@
 using Authorization.Domain.Common.Errors;
+using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Validation;
-using Authorization.Domain.Common.Exceptions.DomainException;
 
 namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPart
 {
@@ -137,6 +137,13 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
             );
         }
 
+        /// <summary>
+        /// Об’єднує вхідні значення локальної частини email-адреси та тип операції
+        /// у дані для виконання правил валідації.
+        ///
+        /// (Combines the incoming email local part values and operation type
+        /// into the data used by validation rules.)
+        /// </summary>
         private static EmailLocalValidationData BuildData(
             OperationType operationType,
             string value)

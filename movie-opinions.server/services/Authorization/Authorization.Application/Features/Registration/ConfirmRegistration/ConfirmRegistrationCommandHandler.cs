@@ -85,11 +85,15 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration
         /// registration.)
         /// </summary>
         /// <remarks>
-        /// До захоплення потоку використовується токен запиту. Критична частина має незалежний токен із власним
-        /// строком скасування; доменні сповіщення передаються після commit.
+        /// Підготовка використовує токен скасування запиту.
+        /// Перехід у Processing, інтеграції, фінальне збереження та події
+        /// виконуються зі спільним незалежним токеном із власним таймаутом.
+        /// Доменні події передаються після успішного commit.
         ///
-        /// (Before claiming the flow, the request token is used. Critical processing uses an independent
-        /// cancellation token with its own timeout; domain notifications are dispatched after commit.)
+        /// (Preparation uses the request cancellation token.
+        /// The transition to Processing, integrations, final persistence, and events
+        /// use one independent token with its own timeout.
+        /// Domain events are dispatched after a successful commit.)
         /// </remarks>
         /// <returns>
         /// Дані створеної сесії або очікувані помилки, зокрема необхідність окремого відновлення.
@@ -184,6 +188,36 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration
                         registrationToken
                     );
 
+                    if (recoveryResult.IsSuccess)
+                    {
+                        _logger.LogWarning(
+                            "Registration integrations failed and were compensated. " +
+                            "Pending registration returned to Active. " +
+                            "PendingRegistrationId: {PendingRegistrationId}, " +
+                            "UserId: {UserId}, ErrorCodes: {ErrorCodes}.",
+                            pendingRegistrationId.Value,
+                            newUser.Id.Value,
+                            string.Join(", ", integrationResult.ExecutionErrors
+                                .Select(error => error.Code)
+                                .Distinct()
+                            )
+                        );
+                    }
+                    else
+                    {
+                        _logger.LogError(
+                            "Pending registration could not be returned to Active. " +
+                            "PendingRegistrationId: {PendingRegistrationId}, " +
+                            "UserId: {UserId}, ErrorCodes: {ErrorCodes}.",
+                            pendingRegistrationId.Value,
+                            newUser.Id.Value,
+                            string.Join(", ", recoveryResult.Errors
+                                .Select(error => error.Code)
+                                .Distinct()
+                            )
+                        );
+                    }
+
                     errors.AddRange(recoveryResult.Errors);
                 }
                 else
@@ -221,6 +255,12 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration
                     )
                 );
             }
+
+            _logger.LogInformation(
+                "Registration committed. UserId: {UserId}, PendingRegistrationId: {PendingRegistrationId}.",
+                newUser.Id.Value,
+                pendingRegistrationId.Value
+            );
 
             newUser.ClearAggregateChanges();
 
@@ -415,8 +455,8 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration
             string stage)
         {
             _logger.LogCritical(
-                "Registration recovery required at {Stage}. PendingRegistrationId: {PendingRegistrationId}, " +
-                "UserId: {UserId}. No automatic compensation or state reset was attempted.",
+                "Registration recovery required at {Stage}. " +
+                "PendingRegistrationId: {PendingRegistrationId}, UserId: {UserId}.",
                 stage,
                 pendingRegistrationId.Value,
                 newUser.Id.Value

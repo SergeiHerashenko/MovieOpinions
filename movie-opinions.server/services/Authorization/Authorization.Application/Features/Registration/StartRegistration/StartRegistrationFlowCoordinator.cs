@@ -12,6 +12,7 @@ using Authorization.Domain.Common.ValueObjects.PasswordUser;
 using Authorization.Domain.Results;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses;
 using Authorization.Domain.UsersPendingRegistration;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.StartRegistration
 {
@@ -26,6 +27,8 @@ namespace Authorization.Application.Features.Registration.StartRegistration
         private readonly IUserContext _userContext;
         private readonly IPasswordHasher _passwordHasher;
         private readonly IClock _clock;
+        private readonly ILogger<StartRegistrationFlowCoordinator> _logger;
+
         private readonly IDomainEventDispatcher _domainEventDispatcher;
 
         private readonly IUnitOfWork _unitOfWork;
@@ -42,6 +45,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration
             IUserContext userContext,
             IPasswordHasher passwordHasher,
             IClock clock,
+            ILogger<StartRegistrationFlowCoordinator> logger,
             IDomainEventDispatcher domainEventDispatcher,
             IUnitOfWork unitOfWork,
             IUserWriteRepository userWriteRepository,
@@ -51,6 +55,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration
             _userContext = userContext;
             _passwordHasher = passwordHasher;
             _clock = clock;
+            _logger = logger;
             _domainEventDispatcher = domainEventDispatcher;
             _unitOfWork = unitOfWork;
             _userWriteRepository = userWriteRepository;
@@ -103,6 +108,12 @@ namespace Authorization.Application.Features.Registration.StartRegistration
 
             if (rateLimitResult.IsFailure)
             {
+                _logger.LogWarning(
+                    "Request stopped by rate-limit check. Action: {RateLimitAction}, ErrorCodes: {ErrorCodes}.",
+                    RateLimitAction.StartRegistration,
+                    string.Join(", ", rateLimitResult.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<UserPendingRegistration>.Failure(rateLimitResult.Errors);
             }
 
@@ -117,6 +128,11 @@ namespace Authorization.Application.Features.Registration.StartRegistration
 
             if (userExists)
             {
+                _logger.LogInformation(
+                    "Registration request rejected. Reason: AccountAlreadyExists, LoginType: {LoginType}.",
+                    login.Type
+                );
+
                 return Result<UserPendingRegistration>.Failure(
                     StartRegistrationErrors.UserAlreadyExists<StartRegistrationFlowCoordinator>()
                 );
@@ -126,6 +142,11 @@ namespace Authorization.Application.Features.Registration.StartRegistration
 
             if (plainPasswordResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Registration request rejected during password validation. ErrorCodes: {ErrorCodes}.",
+                    string.Join(", ", plainPasswordResult.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<UserPendingRegistration>.Failure(plainPasswordResult.Errors);
             }
 
@@ -183,6 +204,14 @@ namespace Authorization.Application.Features.Registration.StartRegistration
 
                 return createdRegistration;
             }, cancellationToken);
+
+            _logger.LogInformation(
+                "Pending registration saved. PendingRegistrationId: {PendingRegistrationId}, " +
+                "LoginType: {LoginType}, ExpiresAt: {ExpiresAt}.",
+                pendingRegistration.Id.Value,
+                pendingRegistration.Login.Type,
+                pendingRegistration.ExpiresAt
+            );
 
             // Передаємо події після успішного завершення транзакції збереження.
             // Dispatch events after the persistence transaction completes successfully.

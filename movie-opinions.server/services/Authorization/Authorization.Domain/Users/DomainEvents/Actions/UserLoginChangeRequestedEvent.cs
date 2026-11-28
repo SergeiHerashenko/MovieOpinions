@@ -12,16 +12,46 @@ namespace Authorization.Domain.Users.DomainEvents.Actions
     /// </summary>
     public sealed class UserLoginChangeRequestedEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор користувача, до якого належать дані.
+        ///
+        /// (The identifier of the user to whom the data belongs.)
+        /// </summary>
         public UserId UserId { get; }
 
+        /// <summary>
+        /// Ідентифікатор відкладеної дії, з якою пов’язана подія.
+        ///
+        /// (The identifier of the pending action associated with the event.)
+        /// </summary>
         public UserPendingActionId UserPendingActionId { get; }
 
+        /// <summary>
+        /// Поточний логін користувача на момент запиту зміни.
+        ///
+        /// (The current user login when the change was requested.)
+        /// </summary>
         public Login CurrentLogin { get; }
 
+        /// <summary>
+        /// Новий логін, запитаний для подальшого підтвердження.
+        ///
+        /// (The new login requested for subsequent confirmation.)
+        /// </summary>
         public Login RequestedLogin { get; }
 
+        /// <summary>
+        /// Секретний токен підтвердження запитаної дії.
+        ///
+        /// (The secret confirmation token for the requested action.)
+        /// </summary>
         public ConfirmationFlowToken ConfirmationFlowToken { get; }
 
+        /// <summary>
+        /// Момент завершення строку дії запиту на підтвердження.
+        ///
+        /// (The expiration time of the confirmation request.)
+        /// </summary>
         public DateTimeOffset ExpiresAt { get; }
 
         /// <summary>

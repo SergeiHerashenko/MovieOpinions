@@ -18,6 +18,13 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             : base(exceptionCode, exceptionType, message, context, innerException) { }
 
         #region Helpers
+        /// <summary>
+        /// Формує діагностичний контекст типу, поля й операції
+        /// та додає додаткові значення з префіксом Custom_.
+        ///
+        /// (Builds the diagnostic context for the type, field, and operation
+        /// and adds extra values with the Custom_ prefix.)
+        /// </summary>
         private static Dictionary<string, object> BuildContext<TType>(
             string fieldName,
             OperationType operationType = OperationType.Restore,
@@ -117,6 +124,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             );
         }
 
+        /// <summary>
+        /// Формує типовий опис відсутнього значення поля.
+        ///
+        /// (Builds the default description of a missing field value.)
+        /// </summary>
         private static string BuildEmptyMessage<TType>(string fieldName, OperationType operationType)
         {
             return $"An error occurred during the '{operationType}' operation. The field '{fieldName}' " +
@@ -206,6 +218,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             );
         }
 
+        /// <summary>
+        /// Формує типовий опис неправильного формату поля.
+        ///
+        /// (Builds the default description of an invalid field format.)
+        /// </summary>
         private static string BuildInvalidFieldFormatMessage<TType>(string fieldName, OperationType operationType)
         {
             return $"An error occurred during the '{operationType}' operation. The field '{fieldName}' in " +
@@ -296,6 +313,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             );
         }
 
+        /// <summary>
+        /// Формує типовий опис непідтримуваного значення дискримінатора.
+        ///
+        /// (Builds the default description of an unsupported discriminator value.)
+        /// </summary>
         private static string BuildUnsupportedMessage<TType>(object discriminatorValue, OperationType operationType)
         {
             return $"An error occurred during the '{operationType}' operation. Unsupported discriminator " +
@@ -385,6 +407,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             );
         }
 
+        /// <summary>
+        /// Формує типовий опис виходу значення поля за допустимі межі.
+        ///
+        /// (Builds the default description of a field value outside the permitted range.)
+        /// </summary>
         private static string BuildValueOutOfRangeMessage<TType>(string fieldName, OperationType operationType)
         {
             return $"An error occurred during the '{operationType}' operation. The field '{fieldName}' " +

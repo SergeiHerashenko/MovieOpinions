@@ -21,6 +21,23 @@ namespace Authorization.Domain.Common.Models
         /// </summary>
         public abstract IEnumerable<object?> GetEqualityComponents();
 
+        /// <summary>
+        /// Порівнює об’єкти-значення за конкретним типом
+        /// і впорядкованими компонентами рівності.
+        ///
+        /// (Compares value objects by concrete type
+        /// and ordered equality components.)
+        /// </summary>
+        /// <param name="obj">
+        /// Об’єкт для порівняння.
+        ///
+        /// (The object to compare.)
+        /// </param>
+        /// <returns>
+        /// true, якщо тип і всі компоненти збігаються; інакше false.
+        ///
+        /// (true if the type and all components match; otherwise false.)
+        /// </returns>
         public override bool Equals(object? obj)
         {
             if (obj is null || obj.GetType() != GetType())

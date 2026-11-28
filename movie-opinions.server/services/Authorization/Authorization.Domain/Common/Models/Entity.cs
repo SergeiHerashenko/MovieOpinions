@@ -74,6 +74,21 @@ namespace Authorization.Domain.Common.Models
             CreatedAt = createdAt ?? DateTimeOffset.UtcNow;
         }
 
+        /// <summary>
+        /// Порівнює сутності за однаковим конкретним типом та ідентифікатором.
+        ///
+        /// (Compares entities by the same concrete type and identifier.)
+        /// </summary>
+        /// <param name="obj">
+        /// Об’єкт для порівняння.
+        ///
+        /// (The object to compare.)
+        /// </param>
+        /// <returns>
+        /// true, якщо тип та ідентифікатор збігаються; інакше false.
+        ///
+        /// (true if both the type and identifier match; otherwise false.)
+        /// </returns>
         public override bool Equals(object? obj)
         {
             if (obj is null || obj.GetType() != GetType())

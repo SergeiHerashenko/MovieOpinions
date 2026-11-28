@@ -34,8 +34,10 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
             NewLogin = newLogin;
         }
 
+        /// <inheritdoc/>
         public override string Value => NewLogin.Value;
 
+        /// <inheritdoc/>
         public override UserActionType ActionType => UserActionType.ChangeLogin;
 
         #region Creation

@@ -5,6 +5,7 @@ using Authorization.Application.Contracts.Notifications;
 using Authorization.Domain.Common.Enums;
 using Authorization.Domain.Users.DomainEvents.Deletion;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.DomainEvents.Deletion
 {
@@ -24,6 +25,7 @@ namespace Authorization.Application.DomainEvents.Deletion
         : INotificationHandler<DomainEventNotification<UserAccountDeletionFinalizedEvent>>
     {
         private readonly INotificationSender _notificationSender;
+        private readonly ILogger<UserAccountDeletionFinalizedNotificationHandler> _logger;
 
         /// <summary>
         /// Приймає сервіс передавання запитів до сервісу сповіщень.
@@ -35,9 +37,17 @@ namespace Authorization.Application.DomainEvents.Deletion
         ///
         /// (The service used to submit notification requests.)
         /// </param>
-        public UserAccountDeletionFinalizedNotificationHandler(INotificationSender notificationSender)
+        /// <param name="logger">
+        /// Журнал факту остаточного видалення та відмов запиту на сповіщення.
+        ///
+        /// (The logger for finalized deletion and notification-request failures.)
+        /// </param>
+        public UserAccountDeletionFinalizedNotificationHandler(
+            INotificationSender notificationSender,
+            ILogger<UserAccountDeletionFinalizedNotificationHandler> logger)
         {
             _notificationSender = notificationSender;
+            _logger = logger;
         }
 
         /// <summary>
@@ -72,10 +82,30 @@ namespace Authorization.Application.DomainEvents.Deletion
                 channel
             );
 
-            await _notificationSender.SendCreateNotificationAsync(
+            _logger.LogInformation(
+                "Account deletion finalized. " +
+                "UserId: {UserId}, UserDeletionId: {UserDeletionId}, OccurredOn: {OccurredOn}.",
+                domainEvent.UserId.Value,
+                domainEvent.UserDeletionId.Value,
+                domainEvent.OccurredOn
+            );
+
+            var notificationResult = await _notificationSender.SendCreateNotificationAsync(
                 notificationCommand,
                 cancellationToken
             );
+
+            if (notificationResult.IsFailure)
+            {
+                _logger.LogWarning(
+                    "Notification request failed. NotificationType: {NotificationType}, Channel: {Channel}, " +
+                    "ReferenceId: {ReferenceId}, ErrorCodes: {ErrorCodes}.",
+                    notificationCommand.NotificationType,
+                    notificationCommand.Channel,
+                    notificationCommand.ReferenceId,
+                    string.Join(", ", notificationResult.Errors.Select(error => error.Code).Distinct())
+                );
+            }
         }
     }
 }

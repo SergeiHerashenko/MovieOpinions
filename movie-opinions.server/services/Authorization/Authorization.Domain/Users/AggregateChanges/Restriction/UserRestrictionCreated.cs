@@ -10,6 +10,11 @@ namespace Authorization.Domain.Users.AggregateChanges.Restriction
     /// </summary>
     public sealed class UserRestrictionCreated : AggregateChange
     {
+        /// <summary>
+        /// Створене обмеження користувача для додавання до сховища.
+        ///
+        /// (The created user restriction to insert into persistence.)
+        /// </summary>
         public UserRestriction Restriction { get; }
 
         /// <summary>

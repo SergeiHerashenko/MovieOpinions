@@ -17,6 +17,13 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
     {
         private readonly PasswordHash _hash;
 
+        /// <summary>
+        /// Доменне представлення хешу пароля
+        /// для передавання сервісу перевірки без перетворення на рядок.
+        ///
+        /// (The domain password-hash representation
+        /// passed to the verification service without converting it to a string.)
+        /// </summary>
         public PasswordHash Hash => _hash;
 
         private Password(PasswordHash hash)
@@ -149,6 +156,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         }
         #endregion
 
+        /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return _hash.Value;

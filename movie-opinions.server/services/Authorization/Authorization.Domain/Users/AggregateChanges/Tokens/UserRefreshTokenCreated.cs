@@ -12,6 +12,11 @@ namespace Authorization.Domain.Users.AggregateChanges.Tokens
     /// </summary>
     public sealed class UserRefreshTokenCreated : AggregateChange
     {
+        /// <summary>
+        /// Створений refresh-токен користувача для збереження.
+        ///
+        /// (The created user refresh token to persist.)
+        /// </summary>
         public UserRefreshToken UserRefreshToken { get; }
 
         /// <summary>

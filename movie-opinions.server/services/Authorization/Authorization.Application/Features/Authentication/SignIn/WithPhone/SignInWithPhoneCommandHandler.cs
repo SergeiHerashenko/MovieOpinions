@@ -3,6 +3,7 @@ using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Common.ValueObjects.PhoneUser;
 using Authorization.Domain.Results;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.SignIn.WithPhone
 {
@@ -14,6 +15,7 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithPhone
     public class SignInWithPhoneCommandHandler : IRequestHandler<SignInWithPhoneCommand, Result<SignInResponse<Guid>>>
     {
         private readonly SignInFlowCoordinator _signInFlowCoordinator;
+        private readonly ILogger<SignInWithPhoneCommandHandler> _logger;
 
         /// <summary>
         /// Приймає спільний координатор сценарію входу.
@@ -25,9 +27,17 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithPhone
         ///
         /// (The shared coordinator for email and phone sign-in.)
         /// </param>
-        public SignInWithPhoneCommandHandler(SignInFlowCoordinator signInFlowCoordinator)
+        /// <param name="logger">
+        /// Журнал відмов перевірки телефонного логіна.
+        ///
+        /// (The logger for phone-login validation failures.)
+        /// </param>
+        public SignInWithPhoneCommandHandler(
+            SignInFlowCoordinator signInFlowCoordinator,
+            ILogger<SignInWithPhoneCommandHandler> logger)
         {
             _signInFlowCoordinator = signInFlowCoordinator;
+            _logger = logger;
         }
 
         /// <summary>
@@ -58,6 +68,15 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithPhone
 
             if (countryCodeResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Sign-in request rejected during login validation. LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    "Phone",
+                    string.Join(", ", countryCodeResult.Errors
+                        .Select(error => error.Code)
+                        .Distinct()
+                    )
+                );
+
                 return Result<SignInResponse<Guid>>.Failure(countryCodeResult.Errors);
             }
 
@@ -65,6 +84,15 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithPhone
 
             if (nationalNumberResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Sign-in request rejected during login validation. LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    "Phone",
+                    string.Join(", ", nationalNumberResult.Errors
+                        .Select(error => error.Code)
+                        .Distinct()
+                    )
+                );
+
                 return Result<SignInResponse<Guid>>.Failure(nationalNumberResult.Errors);
             }
 
@@ -72,6 +100,15 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithPhone
 
             if (!phoneResult.IsSuccess)
             {
+                _logger.LogInformation(
+                    "Sign-in request rejected during login validation. LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    "Phone",
+                    string.Join(", ", phoneResult.Errors
+                        .Select(error => error.Code)
+                        .Distinct()
+                    )
+                );
+
                 return Result<SignInResponse<Guid>>.Failure(phoneResult.Errors);
             }
 

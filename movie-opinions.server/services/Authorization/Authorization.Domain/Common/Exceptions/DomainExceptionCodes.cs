@@ -1,5 +1,12 @@
 namespace Authorization.Domain.Common.Exceptions
 {
+    /// <summary>
+    /// Містить стабільні коди доменних винятків
+    /// для ідентифікації порушень і внутрішньої діагностики.
+    ///
+    /// (Contains stable domain-exception codes
+    /// for identifying violations and internal diagnostics.)
+    /// </summary>
     internal static class DomainExceptionCodes
     {
         /// <summary>

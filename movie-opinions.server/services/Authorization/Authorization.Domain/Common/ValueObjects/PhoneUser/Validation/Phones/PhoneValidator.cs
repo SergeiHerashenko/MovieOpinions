@@ -203,6 +203,13 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
             );
         }
 
+        /// <summary>
+        /// Об’єднує вхідні значення поєднання коду країни та національного номера та тип операції
+        /// у дані для виконання правил валідації.
+        ///
+        /// (Combines the incoming country-code and national-number combination values and operation type
+        /// into the data used by validation rules.)
+        /// </summary>
         private static PhoneValidationData BuildData(
             OperationType operationType,
             string countryCode,

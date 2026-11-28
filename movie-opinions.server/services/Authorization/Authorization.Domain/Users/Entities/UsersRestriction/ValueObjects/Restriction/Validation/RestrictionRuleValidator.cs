@@ -119,6 +119,13 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
             );
         }
 
+        /// <summary>
+        /// Об’єднує вхідні значення правила обмеження та тип операції
+        /// у дані для виконання правил валідації.
+        ///
+        /// (Combines the incoming restriction rule values and operation type
+        /// into the data used by validation rules.)
+        /// </summary>
         private static RestrictionRuleValidationData BuildData(
             OperationType operationType,
             string name,

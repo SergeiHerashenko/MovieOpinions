@@ -1,7 +1,7 @@
+using Authorization.Domain.Common.Errors;
+using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Validation;
-using Authorization.Domain.Common.Exceptions.DomainException;
-using Authorization.Domain.Common.Errors;
 
 namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses.Validation
 {
@@ -126,6 +126,13 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
             );
         }
 
+        /// <summary>
+        /// Об’єднує вхідні значення IP-адреси та тип операції
+        /// у дані для виконання правил валідації.
+        ///
+        /// (Combines the incoming IP address values and operation type
+        /// into the data used by validation rules.)
+        /// </summary>
         private static IpAddressValidationData BuildData(
             OperationType operationType,
             string value)

@@ -1,5 +1,6 @@
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Users.Aggregate;
+using Authorization.Domain.Users.ValueObjects;
 
 namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
 {
@@ -46,6 +47,39 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// </returns>
         Task<User?> GetByLoginForUpdateAsync(
             Login login,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Завантажує актуальний агрегат користувача за ідентифікатором
+        /// із блокуванням для подальшої зміни стану.
+        ///
+        /// (Loads the current user aggregate by identifier
+        /// with a lock for subsequent state changes.)
+        /// </summary>
+        /// <remarks>
+        /// Викликається всередині UnitOfWork. Блокування, оновлення кореня
+        /// та збереження AggregateChanges мають належати одній транзакції.
+        ///
+        /// (Called inside a UnitOfWork. The lock, root update,
+        /// and AggregateChanges persistence must share one transaction.)
+        /// </remarks>
+        /// <param name="userId">
+        /// Ідентифікатор користувача.
+        ///
+        /// (The user identifier.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування читання.
+        ///
+        /// (The read cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Завантажений агрегат або null, якщо користувача не знайдено.
+        ///
+        /// (The loaded aggregate, or null if the user was not found.)
+        /// </returns>
+        Task<User?> GetByIdForUpdateAsync(
+            UserId userId,
             CancellationToken cancellationToken = default);
 
         /// <summary>

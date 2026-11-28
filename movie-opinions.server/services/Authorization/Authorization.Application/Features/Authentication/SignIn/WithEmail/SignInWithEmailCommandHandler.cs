@@ -3,6 +3,7 @@ using Authorization.Domain.Common.ValueObjects.EmailUser;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Results;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.SignIn.WithEmail
 {
@@ -14,6 +15,7 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithEmail
     public class SignInWithEmailCommandHandler : IRequestHandler<SignInWithEmailCommand, Result<SignInResponse<Guid>>>
     {
         private readonly SignInFlowCoordinator _signInFlowCoordinator;
+        private readonly ILogger<SignInWithEmailCommandHandler> _logger;
 
         /// <summary>
         /// Приймає спільний координатор сценарію входу.
@@ -25,9 +27,17 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithEmail
         ///
         /// (The shared coordinator for email and phone sign-in.)
         /// </param>
-        public SignInWithEmailCommandHandler(SignInFlowCoordinator signInFlowCoordinator)
+        /// <param name="logger">
+        /// Журнал відмов перевірки email-логіна.
+        ///
+        /// (The logger for email-login validation failures.)
+        /// </param>
+        public SignInWithEmailCommandHandler(
+            SignInFlowCoordinator signInFlowCoordinator,
+            ILogger<SignInWithEmailCommandHandler> logger)
         {
             _signInFlowCoordinator = signInFlowCoordinator;
+            _logger = logger;
         }
 
         /// <summary>
@@ -58,6 +68,16 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithEmail
 
             if (emailResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Sign-in request rejected during login validation. " +
+                    "LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    "Email",
+                    string.Join(", ", emailResult.Errors
+                        .Select(error => error.Code)
+                        .Distinct()
+                    )
+                );
+
                 return Result<SignInResponse<Guid>>.Failure(emailResult.Errors);
             }
 

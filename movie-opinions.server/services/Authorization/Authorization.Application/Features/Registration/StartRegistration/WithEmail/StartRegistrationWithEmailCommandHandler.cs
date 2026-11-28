@@ -3,6 +3,7 @@ using Authorization.Domain.Common.ValueObjects.EmailUser;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Results;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.StartRegistration.WithEmail
 {
@@ -15,6 +16,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
         : IRequestHandler<StartRegistrationWithEmailCommand, Result<StartRegistrationResponse>>
     {
         private readonly StartRegistrationFlowCoordinator _startRegistrationFlowCoordinator;
+        private readonly ILogger<StartRegistrationWithEmailCommandHandler> _logger;
 
         /// <summary>
         /// Приймає спільний координатор початку реєстрації.
@@ -22,9 +24,11 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
         /// (Accepts the shared registration-start coordinator.)
         /// </summary>
         public StartRegistrationWithEmailCommandHandler(
-            StartRegistrationFlowCoordinator startRegistrationFlowCoordinator)
+            StartRegistrationFlowCoordinator startRegistrationFlowCoordinator,
+            ILogger<StartRegistrationWithEmailCommandHandler> logger)
         {
             _startRegistrationFlowCoordinator = startRegistrationFlowCoordinator;
+            _logger = logger;
         }
 
         /// <summary>
@@ -45,6 +49,13 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
 
             if (emailResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Registration request rejected during login validation. " +
+                    "LoginType: {LoginType}, ErrorCodes: {ErrorCodes}.",
+                    "Email",
+                    string.Join(", ", emailResult.Errors.Select(error => error.Code).Distinct())
+                );
+
                 return Result<StartRegistrationResponse>.Failure(emailResult.Errors);
             }
 

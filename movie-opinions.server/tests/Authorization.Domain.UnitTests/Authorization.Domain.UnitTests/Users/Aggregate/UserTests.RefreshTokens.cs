@@ -1,3 +1,4 @@
+using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Errors.Enums;
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
@@ -672,6 +673,188 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             }
 
             IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        }
+        #endregion
+
+        #region ContainsRefreshToken
+        [Fact]
+        public void ContainsRefreshToken_NullValue_ThrowsWithoutChanges()
+        {
+            var user = new FlowState().Restore();
+            var before = new FlowSnapshot(user);
+
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
+                user.ContainsRefreshToken(null!)
+            );
+
+            FlowEmpty(
+                exception,
+                "refreshToken",
+                operation: "Read"
+            );
+
+            before.AssertUnchanged();
+        }
+
+        [Fact]
+        public void ContainsRefreshToken_EmptyCollection_ReturnsFalse()
+        {
+            var user = new FlowState().Restore();
+            var query = RefreshToken.Restore(FlowBase64(1));
+            var before = new FlowSnapshot(user);
+
+            var result = user.ContainsRefreshToken(query);
+
+            Assert.False(result);
+            before.AssertUnchanged();
+        }
+
+        [Fact]
+        public void ContainsRefreshToken_EqualValueInDifferentInstance_ReturnsTrue()
+        {
+            var state = new FlowState();
+            state.AddToken(number: 1);
+            var token = state.AddToken(number: 2);
+            var user = state.Restore();
+            var query = RefreshToken.Restore(token.RefreshToken.Value);
+            var before = new FlowSnapshot(user);
+
+            Assert.NotSame(
+                token.RefreshToken,
+                query
+            );
+
+            var result = user.ContainsRefreshToken(query);
+
+            Assert.True(result);
+            before.AssertUnchanged();
+        }
+
+        [Fact]
+        public void ContainsRefreshToken_DifferentValueInNonEmptyCollection_ReturnsFalse()
+        {
+            var state = new FlowState();
+            state.AddToken();
+            var user = state.Restore();
+            var query = RefreshToken.Restore(FlowBase64(99));
+            var before = new FlowSnapshot(user);
+
+            var result = user.ContainsRefreshToken(query);
+
+            Assert.False(result);
+            before.AssertUnchanged();
+        }
+
+        [Fact]
+        public void ContainsRefreshToken_ExpiredByTimeButStoredActive_ReturnsTrue()
+        {
+            var state = new FlowState();
+            var token = state.AddToken(expires: FlowTime.AddMinutes(1));
+            var user = state.Restore();
+            var observedAt = FlowTime.AddMinutes(2);
+            var before = new FlowSnapshot(user);
+
+            Assert.True(observedAt >= token.ExpiresAt);
+            Assert.Equal(
+                TokenStatus.Active,
+                token.TokenStatus
+            );
+
+            var result = user.ContainsRefreshToken(token.RefreshToken);
+
+            Assert.True(result);
+            before.AssertUnchanged();
+        }
+
+        [Theory]
+        [InlineData(TokenStatus.Consumed)]
+        [InlineData(TokenStatus.Revoked)]
+        [InlineData(TokenStatus.Expired)]
+        public void ContainsRefreshToken_RemovedByDomainOperation_ReturnsFalse(TokenStatus finalStatus)
+        {
+            var state = new FlowState();
+            var token = state.AddToken();
+            var user = state.Restore();
+
+            var operationResult = finalStatus switch
+            {
+                TokenStatus.Consumed => user.ConsumeRefreshToken(
+                    token.Id,
+                    FlowTime.AddMinutes(1)
+                ),
+
+                TokenStatus.Revoked => user.RevokeRefreshToken(
+                    token.Id,
+                    FlowTime.AddMinutes(1)
+                ),
+
+                TokenStatus.Expired => user.RevokeRefreshToken(
+                    token.Id,
+                    token.ExpiresAt
+                ),
+
+                _ => throw new ArgumentOutOfRangeException(nameof(finalStatus))
+            };
+
+            if (finalStatus == TokenStatus.Expired)
+            {
+                Assert.True(operationResult.IsFailure);
+
+                Assert.Equal(
+                    DomainErrorCodes.TokenStatus.ExpiredToken.Value,
+                    Assert.Single(operationResult.Errors).Code
+                );
+            }
+            else
+            {
+                FlowSuccess(operationResult);
+            }
+
+            Assert.Equal(
+                finalStatus,
+                token.TokenStatus
+            );
+
+            Assert.Empty(user.RefreshTokens);
+            var before = new FlowSnapshot(user);
+
+            var result = user.ContainsRefreshToken(token.RefreshToken);
+
+            Assert.False(result);
+            before.AssertUnchanged();
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ContainsRefreshToken_PreservesStateAndPendingEventsAndChanges(bool tokenExists)
+        {
+            var user = User.Create(
+                FlowLogin(),
+                FlowPassword(),
+                FlowTime
+            );
+
+            var created = user.CreateRefreshToken(
+                FlowDevice(),
+                FlowIp(),
+                FlowTime.AddMinutes(1)
+            );
+
+            FlowSuccess(created);
+
+            var query = tokenExists
+                ? RefreshToken.Restore(created.Value.RefreshToken.Value)
+                : RefreshToken.Restore(FlowBase64(99));
+
+            Assert.NotEmpty(user.DomainEvents);
+            Assert.NotEmpty(user.AggregateChanges);
+            var before = new FlowSnapshot(user);
+
+            var result = user.ContainsRefreshToken(query);
+
+            Assert.Equal(tokenExists, result);
+            before.AssertUnchanged();
         }
         #endregion
 

@@ -30,6 +30,13 @@ namespace Authorization.Domain.Common.ValueObjects
         /// </summary>
         protected static int ExpectedEncodedLength => ENCODED_TOKEN_LENGTH;
 
+        /// <summary>
+        /// Зберігає передане значення токена без додаткової перевірки.
+        /// Коректність значення забезпечує фабрика конкретного типу токена.
+        ///
+        /// (Stores the supplied token value without additional validation.
+        /// The concrete token type factory ensures the value is valid.)
+        /// </summary>
         protected FlowToken(string value)
         {
             Value = value;
@@ -73,6 +80,7 @@ namespace Authorization.Domain.Common.ValueObjects
             ) && bytesWritten == TOKEN_SIZE_IN_BYTES;
         }
 
+        /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return Value;

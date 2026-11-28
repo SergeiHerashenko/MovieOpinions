@@ -10,6 +10,11 @@ namespace Authorization.Domain.Users.AggregateChanges.SessionRestriction
     /// </summary>
     public sealed class UserRestrictionSessionDeleted : AggregateChange
     {
+        /// <summary>
+        /// Ідентифікатор сесії обмежень користувача.
+        ///
+        /// (The user restriction-session identifier.)
+        /// </summary>
         public UserRestrictionSessionId UserRestrictionSessionId { get; }
 
         /// <summary>
