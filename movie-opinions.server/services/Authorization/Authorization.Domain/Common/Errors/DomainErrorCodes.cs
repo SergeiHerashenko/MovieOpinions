@@ -29,17 +29,19 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class CountryCode
         {
+            private static string ErrorPrefix = "COUNTRY_CODE";
+
             public static readonly DomainErrorCode EmptyCountryCode =
-                new("COUNTRY_CODE.EMPTY_COUNTRY_CODE");
+                new($"{ErrorPrefix}.EMPTY_COUNTRY_CODE");
 
             public static readonly DomainErrorCode InvalidFormatCountryCode =
-                new("COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE");
+                new($"{ErrorPrefix}.INVALID_FORMAT_COUNTRY_CODE");
 
             public static readonly DomainErrorCode TooLongCountryCode =
-                new("COUNTRY_CODE.TOO_LONG_COUNTRY_CODE");
+                new($"{ErrorPrefix}.TOO_LONG_COUNTRY_CODE");
 
             public static readonly DomainErrorCode TooShortCountryCode =
-                new("COUNTRY_CODE.TOO_SHORT_COUNTRY_CODE");
+                new($"{ErrorPrefix}.TOO_SHORT_COUNTRY_CODE");
         }
 
         /// <summary>
@@ -49,17 +51,19 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class NationalNumber
         {
+            private static string ErrorPrefix = "NATIONAL_NUMBER";
+
             public static readonly DomainErrorCode EmptyNationalNumber =
-                new("NATIONAL_NUMBER.EMPTY_NATIONAL_NUMBER");
+                new($"{ErrorPrefix}.EMPTY_NATIONAL_NUMBER");
 
             public static readonly DomainErrorCode InvalidFormatNationalNumber =
-                new("NATIONAL_NUMBER.INVALID_FORMAT_NATIONAL_NUMBER");
+                new($"{ErrorPrefix}.INVALID_FORMAT_NATIONAL_NUMBER");
 
             public static readonly DomainErrorCode TooLongNationalNumber =
-                new("NATIONAL_NUMBER.TOO_LONG_NATIONAL_NUMBER");
+                new($"{ErrorPrefix}.TOO_LONG_NATIONAL_NUMBER");
 
             public static readonly DomainErrorCode TooShortNationalNumber =
-                new("NATIONAL_NUMBER.TOO_SHORT_NATIONAL_NUMBER");
+                new($"{ErrorPrefix}.TOO_SHORT_NATIONAL_NUMBER");
         }
 
         /// <summary>
@@ -69,14 +73,16 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class Phone
         {
+            private static string ErrorPrefix = "PHONE";
+
             public static readonly DomainErrorCode EmptyPhone =
-                new("PHONE.EMPTY_PHONE");
+                new($"{ErrorPrefix}.EMPTY_PHONE");
 
             public static readonly DomainErrorCode NotAllowedPhone =
-                new("PHONE.NOT_ALLOWED_PHONE");
+                new($"{ErrorPrefix}.NOT_ALLOWED_PHONE");
 
             public static readonly DomainErrorCode InvalidNumberingPlan =
-                new("PHONE.INVALID_NUMBERING_PLAN");
+                new($"{ErrorPrefix}.INVALID_NUMBERING_PLAN");
         }
 
         /// <summary>
@@ -86,20 +92,22 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class EmailDomain
         {
+            private static string ErrorPrefix = "EMAIL_DOMAIN";
+
             public static readonly DomainErrorCode EmptyDomainPart =
-                new("EMAIL_DOMAIN.EMPTY_DOMAIN_PART");
+                new($"{ErrorPrefix}.EMPTY_DOMAIN_PART");
 
             public static readonly DomainErrorCode NotAllowedDomainPart =
-                new("EMAIL_DOMAIN.NOT_ALLOWED_DOMAIN_PART");
+                new($"{ErrorPrefix}.NOT_ALLOWED_DOMAIN_PART");
 
             public static readonly DomainErrorCode InvalidFormatEmailDomain =
-                new("EMAIL_DOMAIN.INVALID_FORMAT_EMAIL_DOMAIN");
+                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL_DOMAIN");
 
             public static readonly DomainErrorCode TooLongEmailDomain =
-                new("EMAIL_DOMAIN.TOO_LONG_EMAIL_DOMAIN");
+                new($"{ErrorPrefix}.TOO_LONG_EMAIL_DOMAIN");
 
             public static readonly DomainErrorCode TooShortEmailDomain =
-                new("EMAIL_DOMAIN.TOO_SHORT_EMAIL_DOMAIN");
+                new($"{ErrorPrefix}.TOO_SHORT_EMAIL_DOMAIN");
         }
 
         /// <summary>
@@ -109,17 +117,19 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class EmailLocal
         {
+            private static string ErrorPrefix = "EMAIL_LOCAL";
+
             public static readonly DomainErrorCode EmptyEmailLocal =
-                new("EMAIL_LOCAL.EMPTY_EMAIL_LOCAL");
+                new($"{ErrorPrefix}.EMPTY_EMAIL_LOCAL");
 
             public static readonly DomainErrorCode InvalidFormatEmailLocal =
-                new("EMAIL_LOCAL.INVALID_FORMAT_EMAIL_LOCAL");
+                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL_LOCAL");
 
             public static readonly DomainErrorCode TooLongEmailLocal =
-                new("EMAIL_LOCAL.TOO_LONG_EMAIL_LOCAL");
+                new($"{ErrorPrefix}.TOO_LONG_EMAIL_LOCAL");
 
             public static readonly DomainErrorCode TooShortEmailLocal =
-                new("EMAIL_LOCAL.TOO_SHORT_EMAIL_LOCAL");
+                new($"{ErrorPrefix}.TOO_SHORT_EMAIL_LOCAL");
         }
 
         /// <summary>
@@ -129,14 +139,16 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class Email
         {
+            private static string ErrorPrefix = "EMAIL";
+
             public static readonly DomainErrorCode EmptyEmail =
-                new("EMAIL.EMPTY_EMAIL");
+                new($"{ErrorPrefix}.EMPTY_EMAIL");
 
             public static readonly DomainErrorCode InvalidFormatEmail =
-                new("EMAIL.INVALID_FORMAT_EMAIL");
+                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL");
 
             public static readonly DomainErrorCode TooLongEmail =
-                new("EMAIL.TOO_LONG_EMAIL");
+                new($"{ErrorPrefix}.TOO_LONG_EMAIL");
         }
 
         /// <summary>
@@ -146,23 +158,25 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class PlainPassword
         {
+            private static string ErrorPrefix = "PLAIN_PASSWORD";
+
             public static readonly DomainErrorCode EmptyPlainPassword =
-                new("PLAIN_PASSWORD.EMPTY_PLAIN_PASSWORD");
+                new($"{ErrorPrefix}.EMPTY_PLAIN_PASSWORD");
 
             public static readonly DomainErrorCode MissingLowercaseLetterPlainPassword =
-                new("PLAIN_PASSWORD.MISSING_LOWERCASE_LETTER_PLAIN_PASSWORD");
+                new($"{ErrorPrefix}.MISSING_LOWERCASE_LETTER_PLAIN_PASSWORD");
 
             public static readonly DomainErrorCode MissingUppercaseLetterPlainPassword =
-                new("PLAIN_PASSWORD.MISSING_UPPERCASE_LETTER_PLAIN_PASSWORD");
+                new($"{ErrorPrefix}.MISSING_UPPERCASE_LETTER_PLAIN_PASSWORD");
 
             public static readonly DomainErrorCode MissingNumberPlainPassword =
-                new("PLAIN_PASSWORD.MISSING_NUMBER_PLAIN_PASSWORD");
+                new($"{ErrorPrefix}.MISSING_NUMBER_PLAIN_PASSWORD");
 
             public static readonly DomainErrorCode TooLongPlainPassword =
-                new("PLAIN_PASSWORD.TOO_LONG_PLAIN_PASSWORD");
+                new($"{ErrorPrefix}.TOO_LONG_PLAIN_PASSWORD");
 
             public static readonly DomainErrorCode TooShortPlainPassword =
-                new("PLAIN_PASSWORD.TOO_SHORT_PLAIN_PASSWORD");
+                new($"{ErrorPrefix}.TOO_SHORT_PLAIN_PASSWORD");
         }
 
         /// <summary>
@@ -172,14 +186,16 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class RegistrationFlowToken
         {
+            private static string ErrorPrefix = "REGISTRATION_FLOW_TOKEN";
+
             public static readonly DomainErrorCode Empty =
-                new("REGISTRATION_FLOW_TOKEN.EMPTY");
+                new($"{ErrorPrefix}.EMPTY");
 
             public static readonly DomainErrorCode InvalidLength =
-                new("REGISTRATION_FLOW_TOKEN.INVALID_LENGTH");
+                new($"{ErrorPrefix}.INVALID_LENGTH");
 
             public static readonly DomainErrorCode InvalidFormat =
-                new("REGISTRATION_FLOW_TOKEN.INVALID_FORMAT");
+                new($"{ErrorPrefix}.INVALID_FORMAT");
         }
 
         /// <summary>
@@ -189,20 +205,22 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class UserDeletion
         {
+            private static string ErrorPrefix = "USER_DELETION";
+
             public static readonly DomainErrorCode UserNotDeleted =
-                new("USER_DELETION.USER_NOT_DELETED");
+                new($"{ErrorPrefix}.USER_NOT_DELETED");
 
             public static readonly DomainErrorCode TooLongReason =
-                new("USER_DELETION.TOO_LONG_REASON");
+                new($"{ErrorPrefix}.TOO_LONG_REASON");
 
             public static readonly DomainErrorCode UserAlreadyRestored =
-                new("USER_DELETION.USER_ALREADY_RESTORED");
+                new($"{ErrorPrefix}.USER_ALREADY_RESTORED");
 
             public static readonly DomainErrorCode RestorationPeriodExpired =
-                new("USER_DELETION.RESTORATION_PERIOD_EXPIRED");
+                new($"{ErrorPrefix}.RESTORATION_PERIOD_EXPIRED");
 
             public static readonly DomainErrorCode UserAlreadyDeleted =
-                new("USER_DELETION.USER_ALREADY_DELETED");
+                new($"{ErrorPrefix}.USER_ALREADY_DELETED");
         }
 
         /// <summary>
@@ -212,14 +230,16 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class ConfirmationFlowToken
         {
+            private static string ErrorPrefix = "CONFIRMATION_FLOW_TOKEN";
+
             public static readonly DomainErrorCode Empty =
-                new("CONFIRMATION_FLOW_TOKEN.EMPTY");
+                new($"{ErrorPrefix}.EMPTY");
 
             public static readonly DomainErrorCode InvalidLength =
-                new("CONFIRMATION_FLOW_TOKEN.INVALID_LENGTH");
+                new($"{ErrorPrefix}.INVALID_LENGTH");
 
             public static readonly DomainErrorCode InvalidFormat =
-                new("CONFIRMATION_FLOW_TOKEN.INVALID_FORMAT");
+                new($"{ErrorPrefix}.INVALID_FORMAT");
         }
 
         /// <summary>
@@ -229,26 +249,28 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class PendingAction
         {
+            private static string ErrorPrefix = "PENDING_ACTION";
+
             public static readonly DomainErrorCode EmptyAction =
-                new("PENDING_ACTION.EMPTY_ACTION");
+                new($"{ErrorPrefix}.EMPTY_ACTION");
 
             public static readonly DomainErrorCode NotFoundAction =
-                new("PENDING_ACTION.NOT_FOUND_ACTION");
+                new($"{ErrorPrefix}.NOT_FOUND_ACTION");
 
             public static readonly DomainErrorCode InvalidActionType =
-                new("PENDING_ACTION.INVALID_ACTION_TYPE");
+                new($"{ErrorPrefix}.INVALID_ACTION_TYPE");
 
             public static readonly DomainErrorCode ExpiredAction =
-                new("PENDING_ACTION.EXPIRED_ACTION");
+                new($"{ErrorPrefix}.EXPIRED_ACTION");
 
-            public static readonly DomainErrorCode InvalidConfirmationToken =
-                new("PENDING_ACTION.INVALID_CONFIRMATION_TOKEN");
+            public static readonly DomainErrorCode ConfirmationTokenMismatch =
+                new($"{ErrorPrefix}.CONFIRMATION_TOKEN_MISMATCH");
 
             public static readonly DomainErrorCode NoUpdateNeeded =
-                new("PENDING_ACTION.NO_UPDATE_NEEDED");
+                new($"{ErrorPrefix}.NO_UPDATE_NEEDED");
 
             public static readonly DomainErrorCode ActionAlreadyExists =
-                new("PENDING_ACTION.ACTION_ALREADY_EXISTS");
+                new($"{ErrorPrefix}.ACTION_ALREADY_EXISTS");
         }
 
         /// <summary>
@@ -258,14 +280,16 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class TokenStatus
         {
+            private static string ErrorPrefix = "TOKEN_STATUS";
+
             public static readonly DomainErrorCode NotFoundToken =
-                new("TOKEN_STATUS.NOT_FOUND_TOKEN");
+                new($"{ErrorPrefix}.NOT_FOUND_TOKEN");
 
             public static readonly DomainErrorCode ExpiredToken =
-                new("TOKEN_STATUS.EXPIRED_TOKEN");
+                new($"{ErrorPrefix}.EXPIRED_TOKEN");
 
             public static readonly DomainErrorCode InvalidStatusTransition =
-                new("TOKEN_STATUS.INVALID_STATUS_TRANSITION");
+                new($"{ErrorPrefix}.INVALID_STATUS_TRANSITION");
         }
 
         /// <summary>
@@ -275,14 +299,16 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class RefreshToken
         {
+            private static string ErrorPrefix = "REFRESH_TOKEN";
+
             public static readonly DomainErrorCode Empty =
-                new("REFRESH_TOKEN.EMPTY");
+                new($"{ErrorPrefix}.EMPTY");
 
             public static readonly DomainErrorCode InvalidParseLength =
-                new("REFRESH_TOKEN.INVALID_PERSER_LENGTH");
+                new($"{ErrorPrefix}.INVALID_PERSER_LENGTH");
 
             public static readonly DomainErrorCode InvalidParseFormat =
-                new("REFRESH_TOKEN.INVALID_PERSER_FORMAT");
+                new($"{ErrorPrefix}.INVALID_PERSER_FORMAT");
         }
 
         /// <summary>
@@ -292,26 +318,28 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class DeviceInfo
         {
+            private static string ErrorPrefix = "DEVICE_INFO";
+
             public static readonly DomainErrorCode EmptyOperatingSystem =
-                new("DEVICE_INFO.EMPTY_OPERATING_SYSTEM");
+                new($"{ErrorPrefix}.EMPTY_OPERATING_SYSTEM");
 
             public static readonly DomainErrorCode EmptyBrowser =
-                new("DEVICE_INFO.EMPTY_BROWSER");
+                new($"{ErrorPrefix}.EMPTY_BROWSER");
 
             public static readonly DomainErrorCode EmptyDeviceModel =
-                new("DEVICE_INFO.EMPTY_DEVICE_MODEL");
+                new($"{ErrorPrefix}.EMPTY_DEVICE_MODEL");
 
             public static readonly DomainErrorCode InvalidDeviceType =
-                new("DEVICE_INFO.INVALID_DEVICE_TYPE");
+                new($"{ErrorPrefix}.INVALID_DEVICE_TYPE");
 
             public static readonly DomainErrorCode TooLongOperatingSystem =
-                new("DEVICE_INFO.TOO_LONG_OPERATING_SYSTEM");
+                new($"{ErrorPrefix}.TOO_LONG_OPERATING_SYSTEM");
 
             public static readonly DomainErrorCode TooLongBrowser =
-                new("DEVICE_INFO.TOO_LONG_BROWSER");
+                new($"{ErrorPrefix}.TOO_LONG_BROWSER");
 
             public static readonly DomainErrorCode TooLongDeviceModel =
-                new("DEVICE_INFO.TOO_LONG_DEVICE_MODEL");
+                new($"{ErrorPrefix}.TOO_LONG_DEVICE_MODEL");
         }
 
         /// <summary>
@@ -321,11 +349,13 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class IpAddress
         {
+            private static string ErrorPrefix = "IP_ADDRESS";
+
             public static readonly DomainErrorCode Empty =
-                new("IP_ADDRESS.EMPTY");
+                new($"{ErrorPrefix}.EMPTY");
 
             public static readonly DomainErrorCode InvalidFormat =
-                new("IP_ADDRESS.INVALID_FORMAT");
+                new($"{ErrorPrefix}.INVALID_FORMAT");
         }
 
         /// <summary>
@@ -335,17 +365,19 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class Restriction
         {
+            private static string ErrorPrefix = "RESTRICTION";
+
             public static readonly DomainErrorCode EmptyNameRestriction =
-                new("RESTRICTION.EMPTY_NAME_RESTRICTION");
+                new($"{ErrorPrefix}.EMPTY_NAME_RESTRICTION");
 
             public static readonly DomainErrorCode InvalidNumberMinutes =
-                new("RESTRICTION.INVALID_NUMBER_MINUTES");
+                new($"{ErrorPrefix}.INVALID_NUMBER_MINUTES");
 
             public static readonly DomainErrorCode AlreadyRevoked =
-                new("RESTRICTION.ALREADY_REVOKED");
+                new($"{ErrorPrefix}.ALREADY_REVOKED");
 
             public static readonly DomainErrorCode AlreadyCompleted =
-                new("RESTRICTION.ALREADY_COMPLETED");
+                new($"{ErrorPrefix}.ALREADY_COMPLETED");
         }
 
         /// <summary>
@@ -355,17 +387,19 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class RestrictionUser
         {
+            private static string ErrorPrefix = "RESTRICTION_USER";
+
             public static readonly DomainErrorCode EmptyRestrictionList =
-                new("RESTRICTION_USER.EMPTY_RESTRICTION_LIST");
+                new($"{ErrorPrefix}.EMPTY_RESTRICTION_LIST");
 
             public static readonly DomainErrorCode DuplicateRestrictionIdentifiers =
-                new("RESTRICTION_USER.DUPLICATED_RESTRICTION_IDENTIFIERS");
+                new($"{ErrorPrefix}.DUPLICATED_RESTRICTION_IDENTIFIERS");
 
             public static readonly DomainErrorCode NotFoundSession =
-                new("RESTRICTION_USER.NOT_FOUND_SESSION");
+                new($"{ErrorPrefix}.NOT_FOUND_SESSION");
 
             public static readonly DomainErrorCode NotFoundRestriction =
-                new("RESTRICTION_USER.NOT_FOUND_RESTRICTION");
+                new($"{ErrorPrefix}.NOT_FOUND_RESTRICTION");
         }
 
         /// <summary>
@@ -375,11 +409,13 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class AccessUser
         {
+            private static string ErrorPrefix = "ACCESS_USER";
+
             public static readonly DomainErrorCode UserDeleted =
-                new("ACCESS_USER.USER_DELETED");
+                new($"{ErrorPrefix}.USER_DELETED");
 
             public static readonly DomainErrorCode UserBlocked =
-                new("ACCESS_USER.USER_BLOCKED");
+                new($"{ErrorPrefix}.USER_BLOCKED");
         }
 
         /// <summary>
@@ -389,14 +425,45 @@ namespace Authorization.Domain.Common.Errors
         /// </summary>
         public static class PendingRegistration
         {
+            private static string ErrorPrefix = "PENDING_REGISTRATION";
+
             public static readonly DomainErrorCode InvalidFlowToken =
-                new("PENDING_REGISTRATION.INVALID_FLOW_TOKEN");
+                new($"{ErrorPrefix}.INVALID_FLOW_TOKEN");
 
             public static readonly DomainErrorCode ExpiredRegistration =
-                new("PENDING_REGISTRATION.EXPIRED_REGISTRATION");
+                new($"{ErrorPrefix}.EXPIRED_REGISTRATION");
 
             public static readonly DomainErrorCode InvalidStatusTransition =
-                new("PENDING_REGISTRATION.INVALID_STATUS_TRANSITION");
+                new($"{ErrorPrefix}.INVALID_STATUS_TRANSITION");
+
+            public static readonly DomainErrorCode RegistrationNotExpired =
+                new($"{ErrorPrefix}.REGISTRATION_NOT_EXPIRED");
+        }
+
+        public static class PasswordResetFlowToken
+        {
+            private static string ErrorPrefix = "PASSWORD_RESET_FLOW_TOKEN";
+
+            public static readonly DomainErrorCode Empty =
+                new($"{ErrorPrefix}.EMPTY");
+
+            public static readonly DomainErrorCode InvalidLength =
+                new($"{ErrorPrefix}.INVALID_LENGTH");
+
+            public static readonly DomainErrorCode InvalidFormat =
+                new($"{ErrorPrefix}.INVALID_FORMAT");
+
+            public static readonly DomainErrorCode ResetTokenMismatch =
+                new($"{ErrorPrefix}.RESET_TOKEN_MISMATCH");
+        }
+
+        public static class PasswordReset
+        {
+            private static string ErrorPrefix = "PASSWORD_RESET";
+
+            public static readonly DomainErrorCode ExpiredReset =
+                new($"{ErrorPrefix}.EXPIRED_RESET");
+            new ($"{ErrorPrefix}.EXPIRED_RESET");
         }
     }
 }

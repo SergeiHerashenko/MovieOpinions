@@ -13,12 +13,19 @@ namespace Authorization.Application.Common.Errors.Users
     ///
     /// (Messages contain internal diagnostics without the supplied credentials.)
     /// </remarks>
-    public static class UserErrors
+    public static class UserApplicationErrors
     {
         public static Error UserNotFound<TType>()
             => new(
                 ApplicationErrorCodes.User.NotFoundUser,
                 $"User was not found while processing '{typeof(TType).Name}'.",
+                ErrorType.Forbidden
+            );
+
+        public static Error RefreshTokenNotFound<TType>()
+            => new(
+                ApplicationErrorCodes.RefreshToken.RefreshTokenNotFound,
+                $"RefreshToken was not found while processing '{typeof(TType).Name}'.",
                 ErrorType.Forbidden
             );
 

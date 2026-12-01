@@ -85,5 +85,11 @@ namespace Authorization.Application.Common.Errors
             public static readonly ApplicationErrorCode CredentialsChanged =
                 new("USER.CREDENTALS_CHANGED");
         }
+
+        public static class RefreshToken
+        {
+            public static readonly ApplicationErrorCode RefreshTokenNotFound =
+                new("REFRESH_TOKEN.REFRESH_TOKEN_NOT_FOUND");
+        }
     }
 }

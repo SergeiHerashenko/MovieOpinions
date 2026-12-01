@@ -5,45 +5,55 @@ using Authorization.Domain.UsersPendingRegistration.ValueObjects;
 namespace Authorization.Domain.UsersPendingRegistration.DomainEvents
 {
     /// <summary>
-    /// Доменна подія, яка фіксує запит на реєстрацію користувача.
+    /// Фіксує бізнес-факт запиту реєстрації для нового або оновленого потоку.
     ///
-    /// (Domain event indicating that user registration was requested.)
+    /// (Records the business fact that registration was requested for a new or
+    /// refreshed flow.)
     /// </summary>
+    /// <remarks>
+    /// Містить ідентифікатор незавершеної реєстрації та пов'язаний логін для
+    /// подальшої обробки запиту.
+    ///
+    /// (Contains the pending registration identifier and its associated login for
+    /// subsequent request handling.)
+    /// </remarks>
     public sealed class UserRegistrationRequestedEvent : DomainEvent
     {
         /// <summary>
-        /// Ідентифікатор незавершеної реєстрації.
+        /// Ідентифікатор незавершеної реєстрації, для якої сформовано запит.
         ///
-        /// (Identifier of the pending registration.)
+        /// (The identifier of the pending registration for which the request was raised.)
         /// </summary>
         public UserPendingRegistrationId PendingRegistrationId { get; }
 
         /// <summary>
-        /// Логін, для якого запитано реєстрацію.
+        /// Логін, пов'язаний із запитаною реєстрацією.
         ///
-        /// (Login for which registration was requested.)
+        /// (The login associated with the requested registration.)
         /// </summary>
         public Login Login { get; }
 
         /// <summary>
-        /// Ініціалізує подію запиту на реєстрацію користувача.
+        /// Створює доменну подію запиту реєстрації з ідентифікатором потоку, логіном і
+        /// часом події.
         ///
-        /// (Initializes a user registration request event.)
+        /// (Creates a registration request domain event with the flow identifier, login,
+        /// and event time.)
         /// </summary>
         /// <param name="pendingRegistrationId">
         /// Ідентифікатор незавершеної реєстрації.
         ///
-        /// (Identifier of the pending registration.)
+        /// (The pending registration identifier.)
         /// </param>
         /// <param name="login">
-        /// Логін, для якого запитано реєстрацію.
+        /// Логін запитаної реєстрації.
         ///
-        /// (Login for which registration was requested.)
+        /// (The login of the requested registration.)
         /// </param>
         /// <param name="occurredOn">
-        /// Час настання події.
+        /// Час запиту реєстрації.
         ///
-        /// (Time when the event occurred.)
+        /// (The registration request time.)
         /// </param>
         internal UserRegistrationRequestedEvent(
             UserPendingRegistrationId pendingRegistrationId,

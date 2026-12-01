@@ -795,7 +795,7 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
 
             if (confirmationFlowToken != ConfirmationToken)
             {
-                return Result.Failure(PendingActionErrors.InvalidConfirmationToken<UserPendingAction>());
+                return Result.Failure(ConfirmationFlowTokenErrors.ConfirmationTokenMismatch<UserPendingAction>());
             }
 
             return Result.Success();

@@ -35,5 +35,13 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Errors
                 $"the value is not valid Base64.",
                 ErrorType.Validation
             );
+
+        public static Error ConfirmationTokenMismatch<TType>()
+           => new(
+               DomainErrorCodes.PendingAction.ConfirmationTokenMismatch,
+               $"Pending action confirmation failed for type '{typeof(TType).Name}': " +
+               "the provided confirmation token does not match.",
+               ErrorType.Validation
+           );
     }
 }

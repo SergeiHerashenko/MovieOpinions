@@ -4,10 +4,20 @@ using Authorization.Domain.Common.Errors.Enums;
 namespace Authorization.Domain.UsersPendingRegistration.Errors
 {
     /// <summary>
-    /// Містить очікувані помилки валідації RegistrationFlowToken.
+    /// Створює очікувані помилки валідації зовнішнього значення токена потоку
+    /// реєстрації.
     ///
-    /// (Contains expected validation errors for RegistrationFlowToken.)
+    /// (Creates expected validation errors for an externally supplied registration
+    /// flow token value.)
     /// </summary>
+    /// <remarks>
+    /// Описує порожнє значення, неправильну довжину та непридатний Base64-формат або
+    /// розмір декодованого токена. Повідомлення не містять переданого значення
+    /// токена.
+    ///
+    /// (Describes an empty value, an invalid length, and an invalid Base64 format or
+    /// decoded token size. Messages do not contain the supplied token value.)
+    /// </remarks>
     public static class RegistrationFlowTokenErrors
     {
         public static Error Empty<TType>()

@@ -89,7 +89,7 @@ namespace Authorization.Application.Services.Passwords
             {
                 _passwordHasher.FakeVerifyPassword(plainPasswordResult.Value);
 
-                return UserOperationResult.Failure(UserErrors.UserNotFound<UserPasswordAttemptService>());
+                return UserOperationResult.Failure(UserApplicationErrors.UserNotFound<UserPasswordAttemptService>());
             }
 
             var passwordIsValid = _passwordHasher.VerifyPassword(
@@ -107,7 +107,7 @@ namespace Authorization.Application.Services.Passwords
                 }
 
                 return UserOperationResult.FailureWithChanges(
-                    UserErrors.InvalidPassword<UserPasswordAttemptService>()
+                    UserApplicationErrors.InvalidPassword<UserPasswordAttemptService>()
                 );
             }
 

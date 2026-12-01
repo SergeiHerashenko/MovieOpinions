@@ -19,13 +19,5 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Errors
                 "the action has expired.",
                 ErrorType.Conflict
             );
-
-        public static Error InvalidConfirmationToken<TType>()
-            => new(
-                DomainErrorCodes.PendingAction.InvalidConfirmationToken,
-                $"Pending action confirmation failed for type '{typeof(TType).Name}': " +
-                "the provided confirmation token does not match.",
-                ErrorType.Forbidden
-            );
     }
 }

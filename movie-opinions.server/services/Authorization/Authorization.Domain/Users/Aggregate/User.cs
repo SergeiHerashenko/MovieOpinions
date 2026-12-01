@@ -5,6 +5,7 @@ using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Common.ValueObjects.PasswordUser;
 using Authorization.Domain.Users.DomainEvents;
 using Authorization.Domain.Users.Entities.UsersDeletion;
+using Authorization.Domain.Users.Entities.UsersPasswordReset;
 using Authorization.Domain.Users.Entities.UsersPendingAction;
 using Authorization.Domain.Users.Entities.UsersRefreshToken;
 using Authorization.Domain.Users.Entities.UsersRestriction;
@@ -125,6 +126,10 @@ namespace Authorization.Domain.Users.Aggregate
         /// (Indicates whether the aggregate contains a pending user action.)
         /// </summary>
         public bool IsAction => _action is not null;
+
+        private UserPasswordReset? _resetPassword;
+
+        public bool IsResetPaswword => _resetPassword is not null;
         #endregion
 
         #region Creation
@@ -151,6 +156,7 @@ namespace Authorization.Domain.Users.Aggregate
             _refreshTokens = new();
             _deletion = null;
             _action = null;
+            _resetPassword = null;
         }
 
         /// <summary>

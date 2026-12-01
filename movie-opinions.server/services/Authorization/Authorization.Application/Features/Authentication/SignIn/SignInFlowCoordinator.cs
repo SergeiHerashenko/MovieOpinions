@@ -221,7 +221,7 @@ namespace Authorization.Application.Features.Authentication.SignIn
                 if (currentUser is null)
                 {
                     return Result<SignInTransactionResult>.Failure(
-                        UserErrors.UserNotFound<SignInFlowCoordinator>()
+                        UserApplicationErrors.UserNotFound<SignInFlowCoordinator>()
                     );
                 }
 

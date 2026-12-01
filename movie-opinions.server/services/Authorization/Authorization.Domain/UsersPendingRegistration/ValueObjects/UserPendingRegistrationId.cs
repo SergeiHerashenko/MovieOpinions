@@ -4,15 +4,43 @@ using Authorization.Domain.Common.Models;
 namespace Authorization.Domain.UsersPendingRegistration.ValueObjects
 {
     /// <summary>
-    /// Строго типізований ідентифікатор агрегату UserPendingRegistration.
+    /// Представляє типізований ідентифікатор агрегату незавершеної реєстрації.
     ///
-    /// (Strongly typed identifier of the UserPendingRegistration aggregate.)
+    /// (Represents the typed identifier of a pending registration aggregate.)
     /// </summary>
+    /// <remarks>
+    /// Нові значення створюються як UUIDv7. Під час відновлення допускається
+    /// будь-який непорожній Guid. Рівність визначається значенням ідентифікатора та
+    /// конкретним типом об'єкта-значення.
+    ///
+    /// (New values are generated as UUIDv7. Restoration accepts any non-empty Guid.
+    /// Equality is determined by the identifier value and the concrete value-object
+    /// type.)
+    /// </remarks>
     public sealed class UserPendingRegistrationId : AggregateRootId<Guid>
     {
-        /// <inheritdoc/>
+        /// <summary>
+        /// Незмінне значення ідентифікатора незавершеної реєстрації.
+        ///
+        /// (The immutable pending registration identifier value.)
+        /// </summary>
         public override Guid Value { get; }
 
+        /// <summary>
+        /// Зберігає передане значення ідентифікатора.
+        ///
+        /// (Stores the supplied identifier value.)
+        /// </summary>
+        /// <remarks>
+        /// Коректність значення забезпечується методами Create та Restore.
+        ///
+        /// (The Create and Restore methods ensure the value is valid.)
+        /// </remarks>
+        /// <param name="value">
+        /// Згенероване або перевірене непорожнє значення Guid.
+        ///
+        /// (The generated or validated non-empty Guid value.)
+        /// </param>
         private UserPendingRegistrationId(Guid value)
         {
             Value = value;
@@ -20,10 +48,16 @@ namespace Authorization.Domain.UsersPendingRegistration.ValueObjects
 
         #region Creation
         /// <summary>
-        /// Створює новий ідентифікатор на основі UUID версії 7.
+        /// Створює новий типізований ідентифікатор незавершеної реєстрації на основі
+        /// UUIDv7.
         ///
-        /// (Creates a new identifier based on a version 7 UUID.)
+        /// (Creates a new typed pending registration identifier based on UUIDv7.)
         /// </summary>
+        /// <returns>
+        /// Новий ідентифікатор агрегату.
+        ///
+        /// (A new aggregate identifier.)
+        /// </returns>
         public static UserPendingRegistrationId Create()
         {
             return new(Guid.CreateVersion7());
@@ -32,19 +66,25 @@ namespace Authorization.Domain.UsersPendingRegistration.ValueObjects
 
         #region Restoration
         /// <summary>
-        /// Відновлює ідентифікатор із збереженого скалярного значення.
+        /// Відновлює типізований ідентифікатор незавершеної реєстрації зі збереженого
+        /// Guid.
         ///
-        /// (Restores the identifier from a persisted scalar value.)
+        /// (Restores a typed pending registration identifier from a persisted Guid.)
         /// </summary>
         /// <param name="value">
-        /// Збережене значення ідентифікатора.
+        /// Збережене непорожнє значення ідентифікатора.
         ///
-        /// (The stored identifier value.)
+        /// (The persisted non-empty identifier value.)
         /// </param>
-        /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо збережене значення дорівнює Guid.Empty.
+        /// <returns>
+        /// Ідентифікатор із переданим значенням без генерації нового Guid.
         ///
-        /// (Thrown when the stored value is Guid.Empty.)
+        /// (An identifier containing the supplied value without generating a new Guid.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Передане значення дорівнює Guid.Empty.
+        ///
+        /// (The supplied value is Guid.Empty.)
         /// </exception>
         public static UserPendingRegistrationId Restore(Guid value)
         {
@@ -58,10 +98,25 @@ namespace Authorization.Domain.UsersPendingRegistration.ValueObjects
         #endregion
 
         /// <summary>
-        /// Повертає скалярне значення строго типізованого ідентифікатора.
+        /// Неявно повертає базове значення Guid із типізованого ідентифікатора.
         ///
-        /// (Returns the scalar value of the strongly typed identifier.)
+        /// (Implicitly returns the underlying Guid value from the typed identifier.)
         /// </summary>
+        /// <param name="data">
+        /// Ненульовий типізований ідентифікатор незавершеної реєстрації.
+        ///
+        /// (The non-null typed pending registration identifier.)
+        /// </param>
+        /// <returns>
+        /// Значення Value переданого ідентифікатора.
+        ///
+        /// (The Value of the supplied identifier.)
+        /// </returns>
+        /// <exception cref="NullReferenceException">
+        /// Переданий ідентифікатор дорівнює null.
+        ///
+        /// (The supplied identifier is null.)
+        /// </exception>
         public static implicit operator Guid(UserPendingRegistrationId data)
             => data.Value;
     }

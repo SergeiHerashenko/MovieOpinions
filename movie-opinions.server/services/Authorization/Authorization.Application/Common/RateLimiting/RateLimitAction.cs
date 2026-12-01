@@ -34,5 +34,7 @@ namespace Authorization.Application.Common.RateLimiting
         /// (A user sign-in attempt using a login and password.)
         /// </summary>
         SignIn = 3,
+
+        UpdatedRefrehToken = 4,
     }
 }
