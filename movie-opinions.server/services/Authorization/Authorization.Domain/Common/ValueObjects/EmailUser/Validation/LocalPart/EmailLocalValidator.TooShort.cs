@@ -29,7 +29,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
             public ValidationPriority Priority => ValidationPriority.Length;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(EmailLocalValidationData data)
+            public ValidationResult<ValidationFailure> Validate(EmailLocalValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -46,10 +46,10 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
 
                 if (data.Value.Length >= MIN_LENGTH_EMAIL_LOCAL_PART)
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = EmailLocalErrors.TooShortEmailLocal<EmailLocalPart>(
                         data.Value.Length,
@@ -67,6 +67,8 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
                             }
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

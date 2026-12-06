@@ -29,9 +29,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooLongNationalNumber<TType>(
-            int actualDigitCount,
-            int maximumDigitCount)
+        public static Error TooLongNationalNumber<TType>(int actualDigitCount, int maximumDigitCount)
             => new(
                 DomainErrorCodes.NationalNumber.TooLongNationalNumber,
                 $"National phone number contains too many digits. " +
@@ -41,9 +39,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooShortNationalNumber<TType>(
-            int actualDigitCount,
-            int minimumDigitCount)
+        public static Error TooShortNationalNumber<TType>(int actualDigitCount, int minimumDigitCount)
             => new(
                 DomainErrorCodes.NationalNumber.TooShortNationalNumber,
                 $"National phone number contains too few digits. " +

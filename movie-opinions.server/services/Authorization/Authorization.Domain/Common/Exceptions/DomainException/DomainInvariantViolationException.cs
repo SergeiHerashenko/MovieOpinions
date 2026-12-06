@@ -3,14 +3,50 @@ using Authorization.Domain.Common.Exceptions.Enums;
 namespace Authorization.Domain.Common.Exceptions.DomainException
 {
     /// <summary>
-    /// Виняток, що описує критичне порушення інваріанта доменного об’єкта.
+    /// Внутрішній виняток, що описує порушення інваріанта
+    /// доменного об’єкта та зберігає діагностичні дані його стану.
     ///
-    /// (Exception describing a critical violation of a domain object's invariant.)
+    /// (Internal exception describing a domain object invariant violation
+    /// and storing diagnostic information about its state.)
     /// </summary>
-    public sealed class DomainInvariantViolationException : BaseException
+    public sealed class DomainInvariantViolationException : BaseException<DomainExceptionCode>
     {
+        /// <summary>
+        /// Ініціалізує внутрішній виняток, передаючи типізований код,
+        /// категорію, повідомлення, контекст і початковий виняток
+        /// базовому конструктору.
+        ///
+        /// (Initializes an internal exception by passing the typed code,
+        /// category, message, context, and original exception
+        /// to the base constructor.)
+        /// </summary>
+        /// <param name="exceptionCode">
+        /// Типізований діагностичний код винятку.
+        ///
+        /// (Strongly typed diagnostic exception code.)
+        /// </param>
+        /// <param name="exceptionType">
+        /// Семантична категорія винятку.
+        ///
+        /// (Semantic exception category.)
+        /// </param>
+        /// <param name="message">
+        /// Непорожнє внутрішнє діагностичне повідомлення.
+        ///
+        /// (Non-blank internal diagnostic message.)
+        /// </param>
+        /// <param name="context">
+        /// Підготовлений діагностичний контекст.
+        ///
+        /// (Prepared diagnostic context.)
+        /// </param>
+        /// <param name="innerException">
+        /// Початковий виняток, що спричинив поточний, або null.
+        ///
+        /// (Original exception that caused the current exception, or null.)
+        /// </param>
         private DomainInvariantViolationException(
-            string exceptionCode,
+            DomainExceptionCode exceptionCode,
             ExceptionType exceptionType,
             string message,
             IReadOnlyDictionary<string, object> context,
@@ -34,13 +70,13 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// (A description of the violated invariant.)
         /// </param>
         /// <param name="stateContext">
-        /// Діагностичні дані стану. Ключі додаються до контексту
-        /// з префіксом "State_".
-        /// Значення null зберігаються як рядок "null".
+        /// Ненульовий словник діагностичних даних стану.
+        /// Ключі додаються до контексту з префіксом "State_".
+        /// Окремі значення null замінюються рядком "null".
         ///
-        /// (Diagnostic state data. Keys are added to the context
-        /// with the "State_" prefix.
-        /// Null values are stored as the string "null".)
+        /// (Non-null dictionary of diagnostic state data.
+        /// Keys are added to the context with the "State_" prefix.
+        /// Individual null values are replaced with the string "null".)
         /// </param>
         /// <param name="operationType">
         /// Операція, під час якої виявлено порушення.
@@ -50,9 +86,15 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// Defaults to Restore.)
         /// </param>
         /// <param name="message">
-        /// Діагностичне повідомлення. Якщо null, формується стандартне.
+        /// Непорожнє діагностичне повідомлення.
+        /// Якщо null, формується стандартне повідомлення.
+        /// Порожній рядок або рядок лише з пробільних символів
+        /// відхиляється базовим конструктором.
         ///
-        /// (The diagnostic message. If null, a default message is generated.)
+        /// (A non-blank diagnostic message.
+        /// If null, a default message is generated.
+        /// An empty or whitespace-only string is rejected
+        /// by the base constructor.)
         /// </param>
         /// <param name="innerException">
         /// Початковий виняток, що спричинив проблему, якщо він є.
@@ -64,6 +106,12 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (The created domain invariant violation exception.)
         /// </returns>
+        /// <exception cref="ArgumentException">
+        /// Передане повідомлення порожнє або складається
+        /// лише з пробільних символів.
+        ///
+        /// (The supplied message is empty or whitespace-only.)
+        /// </exception>
         public static DomainInvariantViolationException BrokenState<TType>(
             string ruleDescription,
             IReadOnlyDictionary<string, object?> stateContext,
@@ -96,10 +144,27 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         }
 
         /// <summary>
-        /// Формує опис порушеного доменного інваріанта для заданого типу.
+        /// Формує стандартне повідомлення з назвою доменного типу
+        /// та описом порушеного інваріанта.
         ///
-        /// (Builds a description of the violated domain invariant for the supplied type.)
+        /// (Builds the default message containing the domain type name
+        /// and the description of the violated invariant.)
         /// </summary>
+        /// <typeparam name="TEntity">
+        /// Тип доменного об’єкта, інваріант якого порушено.
+        ///
+        /// (Type of the domain object whose invariant was violated.)
+        /// </typeparam>
+        /// <param name="ruleDescription">
+        /// Опис порушеного інваріанта.
+        ///
+        /// (Description of the violated invariant.)
+        /// </param>
+        /// <returns>
+        /// Сформоване діагностичне повідомлення.
+        ///
+        /// (Generated diagnostic message.)
+        /// </returns>
         private static string BuildBrokenStateMessage<TEntity>(string ruleDescription)
         {
             return $"Critical invariant violation in type '{typeof(TEntity).Name}'. Broken rule: {ruleDescription}.";

@@ -33,7 +33,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
             public ValidationPriority Priority => ValidationPriority.Format;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(EmailValidationData data)
+            public ValidationResult<ValidationFailure> Validate(EmailValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -53,7 +53,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
 
                 if (first <= 0 || first != last || first == data.Value.Length - 1)
                 {
-                    return new ValidationFailure()
+                    var failure = new ValidationFailure()
                     {
                         Error = EmailErrors.InvalidFormatEmail<Email>(),
                         BuildException = operationType =>
@@ -63,9 +63,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
                                 operationType
                             )
                     };
+
+                    return ValidationResult<ValidationFailure>.Invalid(failure);
                 }
 
-                return null;
+                return ValidationResult<ValidationFailure>.Valid();
             }
         }
     }

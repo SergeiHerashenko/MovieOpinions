@@ -29,7 +29,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
             public ValidationPriority Priority => ValidationPriority.Length;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(CountryCodeValidationData data)
+            public ValidationResult<ValidationFailure> Validate(CountryCodeValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -46,10 +46,10 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
 
                 if (data.Value.Length >= MIN_LENGTH_PHONE_COUNTRY_CODE)
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = CountryCodeErrors.TooShortCountryCode<PhoneCountryCode>(
                         data.Value.Length,
@@ -67,6 +67,8 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
                             }
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

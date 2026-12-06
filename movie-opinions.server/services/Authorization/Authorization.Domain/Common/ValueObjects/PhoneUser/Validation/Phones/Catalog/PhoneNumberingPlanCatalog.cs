@@ -1,5 +1,6 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
+using Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.Catalog.Enums;
 
 namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.Catalog
 {
@@ -2094,9 +2095,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
         /// (Entries exist for the supplied calling code,
         /// but their combined set of allowed lengths is empty.)
         /// </exception>
-        internal static PhoneNumberingPlanCheckResult CheckNumberingPlan(
-            string countryCode,
-            int lengthNumber)
+        internal static PhoneNumberingPlanCheckResult CheckNumberingPlan(string countryCode, int lengthNumber)
         {
             var matchingPhones = Catalog.Values
                 .Where(info => info.CountryCodes.Contains(countryCode))

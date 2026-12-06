@@ -38,9 +38,7 @@ namespace Authorization.Domain.Common.Models
         /// (The aggregate creation date and time.
         /// If null, the value is determined by the Entity base class.)
         /// </param>
-        protected AggregateRoot(
-            TId id,
-            DateTimeOffset? createdAt = null)
+        protected AggregateRoot(TId id, DateTimeOffset? createdAt = null)
             : base(id, createdAt)
         { }
     }

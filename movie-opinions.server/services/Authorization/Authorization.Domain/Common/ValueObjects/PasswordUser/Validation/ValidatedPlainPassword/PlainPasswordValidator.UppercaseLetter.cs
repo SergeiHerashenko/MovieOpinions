@@ -25,7 +25,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
             public ValidationPriority Priority => ValidationPriority.Format;
 
             /// <inheritdoc/>
-            public ErrorValidationFailure? Validate(PlainPasswordValidationData data)
+            public ValidationResult<ErrorValidationFailure> Validate(PlainPasswordValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -37,13 +37,15 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
 
                 if (PlainPasswordConstraints.HasUppercase(data.Value))
                 {
-                    return null;
+                    return ValidationResult<ErrorValidationFailure>.Valid();
                 }
 
-                return new ErrorValidationFailure()
+                var feilure = new ErrorValidationFailure()
                 {
                     Error = PlainPasswordErrors.MissingUppercaseLetterPlainPassword<PlainPassword>()
                 };
+
+                return ValidationResult<ErrorValidationFailure>.Invalid(feilure);
             }
         }
     }

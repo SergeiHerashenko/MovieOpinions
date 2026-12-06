@@ -29,9 +29,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooLongCountryCode<TType>(
-            int actualLength,
-            int maximumLength)
+        public static Error TooLongCountryCode<TType>(int actualLength, int maximumLength)
             => new(
                 DomainErrorCodes.CountryCode.TooLongCountryCode,
                 $"Phone country calling code length '{actualLength}' exceeds the maximum " +
@@ -39,9 +37,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooShortCountryCode<TType>(
-            int actualLength,
-            int minimumLength)
+        public static Error TooShortCountryCode<TType>(int actualLength, int minimumLength)
             => new(
                 DomainErrorCodes.CountryCode.TooShortCountryCode,
                 $"Phone country calling code length '{actualLength}' is shorter than the minimum " +

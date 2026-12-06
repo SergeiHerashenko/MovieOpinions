@@ -28,9 +28,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooLongEmail<TType>(
-            int actualLength,
-            int maximumLength)
+        public static Error TooLongEmail<TType>(int actualLength, int maximumLength)
             => new(
                 DomainErrorCodes.Email.TooLongEmail,
                 $"Email address length '{actualLength}' exceeds the maximum " +

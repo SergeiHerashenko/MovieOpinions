@@ -1,22 +1,29 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.PasswordUser.Errors;
 using Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.ValidatedPlainPassword;
-using Authorization.Domain.Results;
 
 namespace Authorization.Domain.Common.ValueObjects.PasswordUser
 {
     /// <summary>
-    /// Представляє перевірений пароль у відкритому вигляді,
-    /// призначений для короткочасного використання під час хешування
-    /// або перевірки пароля.
+    /// Представляє пароль у відкритому вигляді для короткочасного
+    /// використання під час хешування або перевірки відповідності.
+    ///
+    /// Create перевіряє поточні вимоги до нового пароля.
+    /// Parse перевіряє лише, що введений пароль не є null,
+    /// порожнім рядком або рядком лише з пробільних символів.
     ///
     /// Значення не нормалізується, не підтримує відновлення
     /// та не повинно зберігатися або журналюватися.
     ///
-    /// (Represents a validated plaintext password intended for
-    /// short-lived use during hashing or password verification.
+    /// (Represents a plaintext password for short-lived use
+    /// during hashing or password verification.
+    ///
+    /// Create validates the current new-password requirements.
+    /// Parse checks only that the supplied password is not null,
+    /// empty, or whitespace-only.
     ///
     /// The value is not normalized, cannot be restored,
     /// and must not be persisted or logged.)
@@ -24,12 +31,24 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
     public sealed class PlainPassword : ValueObject
     {
         /// <summary>
-        /// Точне перевірене значення пароля без нормалізації.
+        /// Точне передане значення пароля, збережене без нормалізації.
         ///
-        /// (Exact validated password value without normalization.)
+        /// (The exact supplied password value, preserved without normalization.)
         /// </summary>
         public string Value { get; }
 
+        /// <summary>
+        /// Зберігає пароль у відкритому вигляді без нормалізації
+        /// після перевірки, передбаченої відповідною фабрикою.
+        ///
+        /// (Stores the plaintext password without normalization
+        /// after validation by the corresponding factory.)
+        /// </summary>
+        /// <param name="value">
+        /// Значення пароля, перевірене методом Create або Parse.
+        ///
+        /// (The password value validated by Create or Parse.)
+        /// </param>
         private PlainPassword(string value)
         {
             Value = value;
@@ -37,16 +56,20 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
 
         #region Creation
         /// <summary>
-        /// Перевіряє переданий пароль без зміни його початкового значення
-        /// та створює короткочасне доменне представлення для хешування або перевірки пароля.
+        /// Перевіряє новий пароль за поточними правилами довжини
+        /// та складу й створює його доменне представлення.
         ///
-        /// (Validates the supplied password without modifying its original value
-        /// and creates a transient domain representation for hashing or password verification.)
+        /// Початкове значення пароля зберігається без нормалізації.
+        ///
+        /// (Validates a new password against the current length
+        /// and character requirements and creates its domain representation.
+        ///
+        /// The original password value is preserved without normalization.)
         /// </summary>
         /// <param name="rawPassword">
-        /// Пароль у відкритому вигляді.
+        /// Новий пароль у відкритому вигляді.
         ///
-        /// (The plaintext password.)
+        /// (The new plaintext password.)
         /// </param>
         /// <returns>
         /// Успішний результат із PlainPassword або перше
@@ -64,14 +87,11 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         /// </exception>
         public static Result<PlainPassword> Create(string rawPassword)
         {
-            var failure = PlainPasswordValidator.ValidateForError(
-                OperationType.Create,
-                rawPassword
-            );
+            var failure = PlainPasswordValidator.ValidateForError(OperationType.Create, rawPassword);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                return Result<PlainPassword>.Failure(failure.Value);
+                return Result<PlainPassword>.Failure(failure.Failure);
             }
 
             return Result<PlainPassword>.Success(new PlainPassword(rawPassword));
@@ -81,10 +101,20 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         #region Parse
         /// <summary>
         /// Створює представлення введеного пароля для перевірки
-        /// без застосування правил складності нового пароля.
+        /// відповідності збереженому хешу.
         ///
-        /// (Creates a plaintext password for verification
-        /// without applying new-password complexity rules.)
+        /// Перевіряє лише наявність непорожнього значення,
+        /// що не складається виключно з пробільних символів.
+        /// Поточні вимоги до довжини та складу нового пароля
+        /// не застосовуються. Значення зберігається без змін.
+        ///
+        /// (Creates a representation of an input password
+        /// for verification against a stored hash.
+        ///
+        /// Checks only that the value is present, non-empty,
+        /// and not whitespace-only. Current new-password length
+        /// and character requirements are not applied.
+        /// The value is preserved without modification.)
         /// </summary>
         /// <param name="rawPassword">
         /// Пароль у відкритому вигляді.
@@ -102,14 +132,10 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         {
             if (string.IsNullOrWhiteSpace(rawPassword))
             {
-                return Result<PlainPassword>.Failure(
-                    PlainPasswordErrors.EmptyPlainPassword<PlainPassword>()
-                );
+                return Result<PlainPassword>.Failure(PlainPasswordErrors.EmptyPlainPassword<PlainPassword>());
             }
 
-            return Result<PlainPassword>.Success(
-                new PlainPassword(rawPassword)
-            );
+            return Result<PlainPassword>.Success(new PlainPassword(rawPassword));
         }
         #endregion
 

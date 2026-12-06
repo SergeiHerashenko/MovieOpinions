@@ -1,8 +1,8 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPart;
-using Authorization.Domain.Results;
 
 namespace Authorization.Domain.Common.ValueObjects.EmailUser
 {
@@ -28,6 +28,18 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// </summary>
         public string Value { get; }
 
+        /// <summary>
+        /// Ініціалізує локальну частину email-адреси
+        /// попередньо перевіреним канонічним значенням.
+        ///
+        /// (Initializes the email local part
+        /// with a previously validated canonical value.)
+        /// </summary>
+        /// <param name="value">
+        /// Перевірене канонічне значення локальної частини.
+        ///
+        /// (The validated canonical local-part value.)
+        /// </param>
         private EmailLocalPart(string value)
         {
             Value = value;
@@ -62,21 +74,18 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// (Thrown when an internal precondition or the validation-rule
         /// execution order is violated.)
         /// </exception>
-        internal static Result<EmailLocalPart> Create(string rawEmailLocalPart)
+        internal static Result<EmailLocalPart> Create(string? rawEmailLocalPart)
         {
             var normalizedLocalPart = rawEmailLocalPart?
                 .Trim()
                 .ToLowerInvariant()
                 ?? string.Empty;
 
-            var failure = EmailLocalValidator.ValidateForError(
-                OperationType.Create,
-                normalizedLocalPart
-            );
+            var failure = EmailLocalValidator.ValidateForError(OperationType.Create, normalizedLocalPart);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                return Result<EmailLocalPart>.Failure(failure.Value);
+                return Result<EmailLocalPart>.Failure(failure.Failure);
             }
 
             return Result<EmailLocalPart>.Success(new EmailLocalPart(normalizedLocalPart));
@@ -122,14 +131,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// </exception>
         public static EmailLocalPart Restore(string storedEmailLocalPart)
         {
-            var failure = EmailLocalValidator.ValidateForException(
-                OperationType.Restore,
-                storedEmailLocalPart
-            );
+            var failure = EmailLocalValidator.ValidateForException(OperationType.Restore, storedEmailLocalPart);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                throw failure.Value;
+                throw failure.Failure;
             }
 
             var normalizedLocalPart = storedEmailLocalPart.Trim().ToLowerInvariant();

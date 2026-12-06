@@ -45,9 +45,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooLongPlainPassword<TType>(
-            int actualLength,
-            int maximumLength)
+        public static Error TooLongPlainPassword<TType>(int actualLength, int maximumLength)
             => new(
                 DomainErrorCodes.PlainPassword.TooLongPlainPassword,
                 $"Plain password length exceeds the allowed maximum. Actual length: '{actualLength}'. " +
@@ -55,9 +53,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooShortPlainPassword<TType>(
-            int actualLength,
-            int minimumLength)
+        public static Error TooShortPlainPassword<TType>(int actualLength, int minimumLength)
             => new(
                 DomainErrorCodes.PlainPassword.TooShortPlainPassword,
                 $"Plain password length is below the required minimum. Actual length: '{actualLength}'. " +

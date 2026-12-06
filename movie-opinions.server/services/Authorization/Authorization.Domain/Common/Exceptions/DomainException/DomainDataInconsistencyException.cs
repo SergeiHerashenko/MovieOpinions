@@ -7,10 +7,44 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
     ///
     /// (Exception that occurs when data consistency is violated in the domain layer.)
     /// </summary>
-    public sealed class DomainDataInconsistencyException : BaseException
+    public sealed class DomainDataInconsistencyException : BaseException<DomainExceptionCode>
     {
+        /// <summary>
+        /// Ініціалізує внутрішній виняток, передаючи типізований код,
+        /// категорію, повідомлення, контекст і початковий виняток
+        /// базовому конструктору.
+        ///
+        /// (Initializes an internal exception by passing the typed code,
+        /// category, message, context, and original exception
+        /// to the base constructor.)
+        /// </summary>
+        /// <param name="exceptionCode">
+        /// Типізований діагностичний код винятку.
+        ///
+        /// (Strongly typed diagnostic exception code.)
+        /// </param>
+        /// <param name="exceptionType">
+        /// Семантична категорія винятку.
+        ///
+        /// (Semantic exception category.)
+        /// </param>
+        /// <param name="message">
+        /// Непорожнє внутрішнє діагностичне повідомлення.
+        ///
+        /// (Non-blank internal diagnostic message.)
+        /// </param>
+        /// <param name="context">
+        /// Підготовлений діагностичний контекст.
+        ///
+        /// (Prepared diagnostic context.)
+        /// </param>
+        /// <param name="innerException">
+        /// Початковий виняток, що спричинив поточний, або null.
+        ///
+        /// (Original exception that caused the current exception, or null.)
+        /// </param>
         private DomainDataInconsistencyException(
-            string exceptionCode,
+            DomainExceptionCode exceptionCode,
             ExceptionType exceptionType,
             string message,
             IReadOnlyDictionary<string, object> context,
@@ -76,9 +110,15 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// Defaults to Restore.)
         /// </param>
         /// <param name="message">
-        /// Діагностичне повідомлення. Якщо null, формується стандартне.
+        /// Непорожнє діагностичне повідомлення.
+        /// Якщо null, формується стандартне повідомлення.
+        /// Порожній рядок або рядок лише з пробільних символів
+        /// відхиляється базовим конструктором.
         ///
-        /// (The diagnostic message. If null, a default message is generated.)
+        /// (A non-blank diagnostic message.
+        /// If null, a default message is generated.
+        /// An empty or whitespace-only string is rejected
+        /// by the base constructor.)
         /// </param>
         /// <param name="context">
         /// Додаткові дані, ключі яких додаються до контексту
@@ -97,6 +137,12 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (The created domain data inconsistency exception.)
         /// </returns>
+        /// <exception cref="ArgumentException">
+        /// Передане повідомлення порожнє або складається
+        /// лише з пробільних символів.
+        ///
+        /// (The supplied message is empty or whitespace-only.)
+        /// </exception>
         public static DomainDataInconsistencyException Empty<TType>(
             string fieldName,
             OperationType operationType = OperationType.Restore,
@@ -104,16 +150,9 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             IReadOnlyDictionary<string, object>? context = null,
             Exception? innerException = null)
         {
-            var data = BuildContext<TType>(
-                fieldName,
-                operationType,
-                context
-            );
+            var data = BuildContext<TType>(fieldName, operationType, context);
 
-            var errorMessage = message ?? BuildEmptyMessage<TType>(
-                fieldName,
-                operationType
-            );
+            var errorMessage = message ?? BuildEmptyMessage<TType>(fieldName, operationType);
 
             return new(
                 DomainExceptionCodes.DomainDataInconsistency.EmptyValue,
@@ -125,10 +164,32 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         }
 
         /// <summary>
-        /// Формує типовий опис відсутнього значення поля.
+        /// Формує стандартне повідомлення про порожнє значення
+        /// обов’язкового поля доменного об’єкта.
         ///
-        /// (Builds the default description of a missing field value.)
+        /// (Builds the default message describing an empty value
+        /// of a required domain object field.)
         /// </summary>
+        /// <typeparam name="TType">
+        /// Тип доменного об’єкта, в якому виявлено проблему.
+        ///
+        /// (Type of the domain object in which the issue was detected.)
+        /// </typeparam>
+        /// <param name="fieldName">
+        /// Назва поля, з яким пов’язана помилка.
+        ///
+        /// (Name of the field associated with the error.)
+        /// </param>
+        /// <param name="operationType">
+        /// Операція, під час якої виявлено проблему.
+        ///
+        /// (Operation during which the issue was detected.)
+        /// </param>
+        /// <returns>
+        /// Повідомлення з назвою операції, поля та доменного типу.
+        ///
+        /// (Message containing the operation name, field name, and domain type name.)
+        /// </returns>
         private static string BuildEmptyMessage<TType>(string fieldName, OperationType operationType)
         {
             return $"An error occurred during the '{operationType}' operation. The field '{fieldName}' " +
@@ -167,9 +228,15 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// Defaults to Restore.)
         /// </param>
         /// <param name="message">
-        /// Діагностичне повідомлення. Якщо null, формується стандартне.
+        /// Непорожнє діагностичне повідомлення.
+        /// Якщо null, формується стандартне повідомлення.
+        /// Порожній рядок або рядок лише з пробільних символів
+        /// відхиляється базовим конструктором.
         ///
-        /// (The diagnostic message. If null, a default message is generated.)
+        /// (A non-blank diagnostic message.
+        /// If null, a default message is generated.
+        /// An empty or whitespace-only string is rejected
+        /// by the base constructor.)
         /// </param>
         /// <param name="context">
         /// Додаткові дані, ключі яких додаються до контексту
@@ -188,6 +255,12 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (The created domain data inconsistency exception.)
         /// </returns>
+        /// <exception cref="ArgumentException">
+        /// Передане повідомлення порожнє або складається
+        /// лише з пробільних символів.
+        ///
+        /// (The supplied message is empty or whitespace-only.)
+        /// </exception>
         public static DomainDataInconsistencyException InvalidFieldFormat<TType>(
             string fieldName,
             object? value,
@@ -196,18 +269,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             IReadOnlyDictionary<string, object>? context = null,
             Exception? innerException = null)
         {
-            var data = BuildContext<TType>(
-                fieldName,
-                operationType,
-                context
-            );
+            var data = BuildContext<TType>(fieldName, operationType, context);
 
             data["ValueType"] = value?.GetType().Name ?? "null";
 
-            var errorMessage = message ?? BuildInvalidFieldFormatMessage<TType>(
-                fieldName,
-                operationType
-            );
+            var errorMessage = message ?? BuildInvalidFieldFormatMessage<TType>(fieldName, operationType);
 
             return new(
                 DomainExceptionCodes.DomainDataInconsistency.InvalidFormat,
@@ -219,10 +285,32 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         }
 
         /// <summary>
-        /// Формує типовий опис неправильного формату поля.
+        /// Формує стандартне повідомлення про неправильний формат
+        /// значення поля доменного об’єкта.
         ///
-        /// (Builds the default description of an invalid field format.)
+        /// (Builds the default message describing an invalid format
+        /// of a domain object field value.)
         /// </summary>
+        /// <typeparam name="TType">
+        /// Тип доменного об’єкта, в якому виявлено проблему.
+        ///
+        /// (Type of the domain object in which the issue was detected.)
+        /// </typeparam>
+        /// <param name="fieldName">
+        /// Назва поля, з яким пов’язана помилка формату.
+        ///
+        /// (Name of the field associated with the format error.)
+        /// </param>
+        /// <param name="operationType">
+        /// Операція, під час якої виявлено проблему.
+        ///
+        /// (Operation during which the issue was detected.)
+        /// </param>
+        /// <returns>
+        /// Повідомлення з назвою операції, поля та доменного типу.
+        ///
+        /// (Message containing the operation name, field name, and domain type name.)
+        /// </returns>
         private static string BuildInvalidFieldFormatMessage<TType>(string fieldName, OperationType operationType)
         {
             return $"An error occurred during the '{operationType}' operation. The field '{fieldName}' in " +
@@ -262,9 +350,15 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// Defaults to Restore.)
         /// </param>
         /// <param name="message">
-        /// Діагностичне повідомлення. Якщо null, формується стандартне.
+        /// Непорожнє діагностичне повідомлення.
+        /// Якщо null, формується стандартне повідомлення.
+        /// Порожній рядок або рядок лише з пробільних символів
+        /// відхиляється базовим конструктором.
         ///
-        /// (The diagnostic message. If null, a default message is generated.)
+        /// (A non-blank diagnostic message.
+        /// If null, a default message is generated.
+        /// An empty or whitespace-only string is rejected
+        /// by the base constructor.)
         /// </param>
         /// <param name="context">
         /// Додаткові дані, ключі яких додаються до контексту
@@ -283,6 +377,12 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (The created domain data inconsistency exception.)
         /// </returns>
+        /// <exception cref="ArgumentException">
+        /// Передане повідомлення порожнє або складається
+        /// лише з пробільних символів.
+        ///
+        /// (The supplied message is empty or whitespace-only.)
+        /// </exception>
         public static DomainDataInconsistencyException UnsupportedDiscriminator<TType>(
             string fieldName,
             object? discriminatorValue,
@@ -291,11 +391,7 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             IReadOnlyDictionary<string, object>? context = null,
             Exception? innerException = null)
         {
-            var data = BuildContext<TType>(
-                fieldName,
-                operationType,
-                context
-            );
+            var data = BuildContext<TType>(fieldName, operationType, context);
 
             data["Value"] = discriminatorValue ?? "Unknown";
 
@@ -314,10 +410,36 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         }
 
         /// <summary>
-        /// Формує типовий опис непідтримуваного значення дискримінатора.
+        /// Формує стандартне повідомлення про непідтримуване
+        /// значення дискримінатора для доменного типу.
         ///
-        /// (Builds the default description of an unsupported discriminator value.)
+        /// (Builds the default message describing an unsupported
+        /// discriminator value for a domain type.)
         /// </summary>
+        /// <typeparam name="TType">
+        /// Тип доменного об’єкта, в якому виявлено проблему.
+        ///
+        /// (Type of the domain object in which the issue was detected.)
+        /// </typeparam>
+        /// <param name="discriminatorValue">
+        /// Ненульове значення дискримінатора, рядкове представлення
+        /// якого включається до повідомлення.
+        ///
+        /// (Non-null discriminator value whose string representation
+        /// is included in the message.)
+        /// </param>
+        /// <param name="operationType">
+        /// Операція, під час якої виявлено проблему.
+        ///
+        /// (Operation during which the issue was detected.)
+        /// </param>
+        /// <returns>
+        /// Повідомлення з назвою операції, значенням дискримінатора
+        /// та назвою доменного типу.
+        ///
+        /// (Message containing the operation name, discriminator value,
+        /// and domain type name.)
+        /// </returns>
         private static string BuildUnsupportedMessage<TType>(object discriminatorValue, OperationType operationType)
         {
             return $"An error occurred during the '{operationType}' operation. Unsupported discriminator " +
@@ -356,9 +478,15 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// Defaults to Restore.)
         /// </param>
         /// <param name="message">
-        /// Діагностичне повідомлення. Якщо null, формується стандартне.
+        /// Непорожнє діагностичне повідомлення.
+        /// Якщо null, формується стандартне повідомлення.
+        /// Порожній рядок або рядок лише з пробільних символів
+        /// відхиляється базовим конструктором.
         ///
-        /// (The diagnostic message. If null, a default message is generated.)
+        /// (A non-blank diagnostic message.
+        /// If null, a default message is generated.
+        /// An empty or whitespace-only string is rejected
+        /// by the base constructor.)
         /// </param>
         /// <param name="context">
         /// Додаткові дані, ключі яких додаються до контексту
@@ -377,6 +505,12 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (The created domain data inconsistency exception.)
         /// </returns>
+        /// <exception cref="ArgumentException">
+        /// Передане повідомлення порожнє або складається
+        /// лише з пробільних символів.
+        ///
+        /// (The supplied message is empty or whitespace-only.)
+        /// </exception>
         public static DomainDataInconsistencyException ValueOutOfRange<TType>(
             string fieldName,
             object? value = null,
@@ -385,18 +519,11 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
             IReadOnlyDictionary<string, object>? context = null,
             Exception? innerException = null)
         {
-            var data = BuildContext<TType>(
-                fieldName,
-                operationType,
-                context
-            );
+            var data = BuildContext<TType>(fieldName, operationType, context);
 
             data["ValueType"] = value?.GetType().Name ?? "null";
 
-            var errorMessage = message ?? BuildValueOutOfRangeMessage<TType>(
-                fieldName,
-                operationType
-            );
+            var errorMessage = message ?? BuildValueOutOfRangeMessage<TType>(fieldName, operationType);
 
             return new(
                 DomainExceptionCodes.DomainDataInconsistency.OutOfRange,
@@ -408,10 +535,32 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         }
 
         /// <summary>
-        /// Формує типовий опис виходу значення поля за допустимі межі.
+        /// Формує стандартне повідомлення про вихід значення поля
+        /// доменного об’єкта за допустимі межі.
         ///
-        /// (Builds the default description of a field value outside the permitted range.)
+        /// (Builds the default message describing a domain object field value
+        /// outside the permitted range.)
         /// </summary>
+        /// <typeparam name="TType">
+        /// Тип доменного об’єкта, в якому виявлено проблему.
+        ///
+        /// (Type of the domain object in which the issue was detected.)
+        /// </typeparam>
+        /// <param name="fieldName">
+        /// Назва поля, значення якого виходить за допустимі межі.
+        ///
+        /// (Name of the field whose value is outside the permitted range.)
+        /// </param>
+        /// <param name="operationType">
+        /// Операція, під час якої виявлено проблему.
+        ///
+        /// (Operation during which the issue was detected.)
+        /// </param>
+        /// <returns>
+        /// Повідомлення з назвою операції, поля та доменного типу.
+        ///
+        /// (Message containing the operation name, field name, and domain type name.)
+        /// </returns>
         private static string BuildValueOutOfRangeMessage<TType>(string fieldName, OperationType operationType)
         {
             return $"An error occurred during the '{operationType}' operation. The field '{fieldName}' " +

@@ -39,11 +39,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         );
 
         /// <summary>
-        /// Перевіряє значення та повертає очікувану доменну помилку
-        /// для операції створення.
+        /// Перевіряє локальну частину email-адреси та формує результат
+        /// із доменною помилкою, якщо виявлено порушення.
         ///
-        /// (Validates the value and returns an expected domain error
-        /// for a creation operation.)
+        /// (Validates the email local part and produces a result
+        /// containing a domain error if a violation is detected.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, під час якої виконується валідація.
@@ -56,11 +56,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// (The normalized email local-part value.)
         /// </param>
         /// <returns>
-        /// Обгортка з першою виявленою помилкою або null,
-        /// якщо всі правила виконані.
+        /// Успішний результат, якщо всі правила виконані,
+        /// або невдалий результат із доменною помилкою першого порушення.
         ///
-        /// (A wrapper containing the first detected error,
-        /// or null if all rules succeed.)
+        /// (A successful result when all rules succeed,
+        /// or a failed result containing the domain error for the first violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -69,19 +69,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// (Thrown when an internal precondition or the
         /// validation-rule execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Error>? ValidateForError(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Error> ValidateForError(OperationType operationType, string value)
         {
-            var data = BuildData(
-                operationType,
-                value
-            );
+            var data = BuildData(operationType, value);
 
-            return DomainValidationExecutor.ValidateForError(
-                _validation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForError(_validation, data);
         }
 
         /// <summary>
@@ -109,11 +101,13 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// (The persisted email local-part value.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним винятком або null,
-        /// якщо всі правила виконані.
+        /// Успішний результат, якщо всі правила виконані,
+        /// або невдалий результат зі створеним об’єктом винятку
+        /// для першого виявленого порушення.
         ///
-        /// (A wrapper containing the constructed exception,
-        /// or null if all rules succeed.)
+        /// (A successful result when all rules succeed,
+        /// or a failed result containing the exception object
+        /// created for the first detected violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -122,19 +116,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// (Thrown when an internal precondition or the
         /// validation-rule execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Exception>? ValidateForException(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Exception> ValidateForException(OperationType operationType, string value)
         {
-            var data = BuildData(
-                operationType,
-                value
-            );
+            var data = BuildData(operationType, value);
 
-            return DomainValidationExecutor.ValidateForException(
-                _validation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForException(_validation, data);
         }
 
         /// <summary>
@@ -144,9 +130,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// (Combines the incoming email local part values and operation type
         /// into the data used by validation rules.)
         /// </summary>
-        private static EmailLocalValidationData BuildData(
-            OperationType operationType,
-            string value)
+        private static EmailLocalValidationData BuildData(OperationType operationType, string value)
         {
             return new EmailLocalValidationData()
             {

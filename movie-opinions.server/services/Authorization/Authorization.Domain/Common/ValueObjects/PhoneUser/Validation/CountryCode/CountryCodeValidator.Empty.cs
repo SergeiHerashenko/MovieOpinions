@@ -27,14 +27,14 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
             public ValidationPriority Priority => ValidationPriority.Presence;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(CountryCodeValidationData data)
+            public ValidationResult<ValidationFailure> Validate(CountryCodeValidationData data)
             {
                 if (!string.IsNullOrWhiteSpace(data.Value))
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = CountryCodeErrors.EmptyCountryCode<PhoneCountryCode>(),
                     BuildException = operationType =>
@@ -43,6 +43,8 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
                             operationType
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

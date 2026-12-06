@@ -12,7 +12,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
         /// (Contains the national-number representation and domain-operation
         /// context supplied to the validation rules.)
         /// </summary>
-        private sealed class NationalNumberValidationData : IHasOperationType
+        private sealed class NationalNumberValidationData : IHasOperationType, IValidationData
         {
             /// <inheritdoc/>
             public required OperationType OperationType { get; init; }

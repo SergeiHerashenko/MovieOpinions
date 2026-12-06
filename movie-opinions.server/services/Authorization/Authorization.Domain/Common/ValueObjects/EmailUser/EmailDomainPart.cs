@@ -1,8 +1,8 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPart;
-using Authorization.Domain.Results;
 
 namespace Authorization.Domain.Common.ValueObjects.EmailUser
 {
@@ -23,6 +23,18 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// </summary>
         public string Value { get; }
 
+        /// <summary>
+        /// Ініціалізує доменну частину email-адреси
+        /// попередньо перевіреним канонічним значенням.
+        ///
+        /// (Initializes the email domain part
+        /// with a previously validated canonical value.)
+        /// </summary>
+        /// <param name="value">
+        /// Перевірене канонічне значення доменної частини.
+        ///
+        /// (The validated canonical domain-part value.)
+        /// </param>
         private EmailDomainPart(string value)
         {
             Value = value;
@@ -38,8 +50,10 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// </summary>
         /// <param name="rawEmailDomain">
         /// Зовнішнє значення доменної частини email-адреси.
+        /// null перетворюється на порожній рядок перед валідацією.
         ///
-        /// (The external email domain-part value.)
+        /// (The external email domain-part value.
+        /// null is converted to an empty string before validation.)
         /// </param>
         /// <returns>
         /// Успішний результат із доменною частиною або перша
@@ -55,19 +69,16 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// (Thrown when an internal precondition or the validation-rule
         /// execution order is violated.)
         /// </exception>
-        internal static Result<EmailDomainPart> Create(string rawEmailDomain)
+        internal static Result<EmailDomainPart> Create(string? rawEmailDomain)
         {
             var normalizedDomain = rawEmailDomain?.Trim().ToLowerInvariant()
                 ?? string.Empty;
 
-            var failure = EmailDomainValidator.ValidateForError(
-                OperationType.Create,
-                normalizedDomain
-            );
+            var failure = EmailDomainValidator.ValidateForError(OperationType.Create, normalizedDomain);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                return Result<EmailDomainPart>.Failure(failure.Value);
+                return Result<EmailDomainPart>.Failure(failure.Failure);
             }
 
             return Result<EmailDomainPart>.Success(new EmailDomainPart(normalizedDomain));
@@ -115,14 +126,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// </exception>
         public static EmailDomainPart Restore(string storedEmailDomain)
         {
-            var failure = EmailDomainValidator.ValidateForException(
-                OperationType.Restore,
-                storedEmailDomain
-            );
+            var failure = EmailDomainValidator.ValidateForException(OperationType.Restore, storedEmailDomain);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                throw failure.Value;
+                throw failure.Failure;
             }
 
             var normalizedDomain = storedEmailDomain.Trim().ToLowerInvariant();

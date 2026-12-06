@@ -33,9 +33,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooLongEmailDomain<TType>(
-            int actualLength,
-            int maximumLength)
+        public static Error TooLongEmailDomain<TType>(int actualLength, int maximumLength)
             => new(
                 DomainErrorCodes.EmailDomain.TooLongEmailDomain,
                 $"Email domain length '{actualLength}' exceeds the maximum allowed " +
@@ -43,9 +41,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooShortEmailDomain<TType>(
-            int actualLength,
-            int minimumLength)
+        public static Error TooShortEmailDomain<TType>(int actualLength, int minimumLength)
             => new(
                 DomainErrorCodes.EmailDomain.TooShortEmailDomain,
                 $"Email domain length '{actualLength}' is below the minimum required " +

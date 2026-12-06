@@ -12,7 +12,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
         /// (Contains telephone-number components and domain-operation
         /// context supplied to the validation rules.)
         /// </summary>
-        private sealed class PhoneValidationData : IHasOperationType
+        private sealed class PhoneValidationData : IHasOperationType, IValidationData
         {
             /// <inheritdoc/>
             public required OperationType OperationType { get; init; }

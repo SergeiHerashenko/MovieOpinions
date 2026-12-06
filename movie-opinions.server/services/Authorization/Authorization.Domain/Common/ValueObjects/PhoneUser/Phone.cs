@@ -2,8 +2,8 @@ using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones;
-using Authorization.Domain.Results;
 
 namespace Authorization.Domain.Common.ValueObjects.PhoneUser
 {
@@ -36,6 +36,23 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         /// </summary>
         public PhoneNationalNumber PhoneNationalNumber { get; }
 
+        /// <summary>
+        /// Ініціалізує повний телефонний номер із попередньо
+        /// перевірених канонічних складових.
+        ///
+        /// (Initializes a complete telephone number from previously
+        /// validated canonical components.)
+        /// </summary>
+        /// <param name="phoneCountryCode">
+        /// Перевірений канонічний міжнародний код країни.
+        ///
+        /// (The validated canonical international country code.)
+        /// </param>
+        /// <param name="phoneNationalNumber">
+        /// Перевірена канонічна національна частина номера.
+        ///
+        /// (The validated canonical national part of the number.)
+        /// </param>
         private Phone(
             PhoneCountryCode phoneCountryCode,
             PhoneNationalNumber phoneNationalNumber)
@@ -96,9 +113,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         ///
         /// This indicates an internal consistency violation in the catalog.)
         /// </exception>
-        public static Result<Phone> Create(
-            PhoneCountryCode phoneCountryCode,
-            PhoneNationalNumber phoneNationalNumber)
+        public static Result<Phone> Create(PhoneCountryCode phoneCountryCode, PhoneNationalNumber phoneNationalNumber)
         {
             DomainGuard.AgainstNull<Phone>(
                 OperationType.Create,
@@ -112,9 +127,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
                 phoneNationalNumber.Value
             );
 
-            if (validationPhone is not null)
+            if (validationPhone.IsInvalid)
             {
-                return Result<Phone>.Failure(validationPhone.Value);
+                return Result<Phone>.Failure(validationPhone.Failure);
             }
 
             return Result<Phone>.Success(new Phone(phoneCountryCode, phoneNationalNumber));
@@ -176,9 +191,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         ///
         /// This indicates an internal consistency violation in the catalog.)
         /// </exception>
-        public static Phone Restore(
-            PhoneCountryCode phoneCountryCode,
-            PhoneNationalNumber phoneNationalNumber)
+        public static Phone Restore(PhoneCountryCode phoneCountryCode, PhoneNationalNumber phoneNationalNumber)
         {
             DomainGuard.AgainstNull<Phone>(
                 OperationType.Restore,
@@ -192,9 +205,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
                 phoneNationalNumber.Value
             );
 
-            if (validationPhone is not null)
+            if (validationPhone.IsInvalid)
             {
-                throw validationPhone.Value;
+                throw validationPhone.Failure;
             }
 
             return new Phone(phoneCountryCode, phoneNationalNumber);

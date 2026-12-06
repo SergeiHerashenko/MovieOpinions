@@ -1,3 +1,4 @@
+using Authorization.Domain.Common.Errors.Interfaces;
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 

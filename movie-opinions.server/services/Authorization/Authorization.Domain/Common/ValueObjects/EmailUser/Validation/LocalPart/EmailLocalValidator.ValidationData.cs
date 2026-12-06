@@ -13,7 +13,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// (Contains the email local-part value and domain-operation
         /// context supplied to the validation rules.)
         /// </summary>
-        private sealed class EmailLocalValidationData : IHasOperationType
+        private sealed class EmailLocalValidationData : IHasOperationType, IValidationData
         {
             /// <inheritdoc/>
             public required OperationType OperationType { get; init; }

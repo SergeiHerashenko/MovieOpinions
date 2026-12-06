@@ -30,20 +30,23 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
             public ValidationPriority Priority => ValidationPriority.BusinessRule;
 
             /// <summary>
-            /// Перевіряє поєднання коду країни та довжини національного номера.
+            /// Перевіряє відповідність поєднання міжнародного коду країни
+            /// та довжини національного номера даним каталогу.
             ///
-            /// У разі невідповідності каталогу повертає опис порушення
-            /// з очікуваною доменною помилкою та фабрикою відповідного винятку.
-            /// Конкретна причина відмови включається у внутрішнє повідомлення
-            /// помилки та діагностичний контекст винятку.
+            /// У разі невідповідності формує невдалий результат
+            /// із доменною помилкою та фабрикою відповідного винятку.
             ///
-            /// (Validates the combination of a country calling code
-            /// and national number length.
+            /// Статус перевірки передається фабриці доменної помилки
+            /// та додається до діагностичного контексту винятку.
             ///
-            /// If the combination does not match the catalog, returns a violation
-            /// containing an expected domain error and a corresponding exception
-            /// factory. The specific failure reason is included in the internal
-            /// error message and the exception's diagnostic context.)
+            /// (Checks whether the country calling code and national
+            /// number length match the catalog data.
+            ///
+            /// On mismatch, produces a failed result containing
+            /// a domain error and the corresponding exception factory.
+            ///
+            /// The check status is passed to the domain error factory
+            /// and included in the exception's diagnostic context.)
             /// </summary>
             /// <param name="data">
             /// Канонічні складові телефонного номера та контекст операції.
@@ -51,9 +54,13 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
             /// (The canonical telephone-number components and operation context.)
             /// </param>
             /// <returns>
-            /// Опис порушення або null, якщо поєднання відповідає каталогу.
+            /// Успішний результат, якщо поєднання коду та довжини
+            /// підтримується каталогом, або невдалий результат
+            /// з описом виявленого порушення.
             ///
-            /// (A violation description, or null if the combination matches the catalog.)
+            /// (A successful result if the calling code and length
+            /// combination is supported by the catalog, or a failed result
+            /// describing the detected violation.)
             /// </returns>
             /// <exception cref="DomainInvalidOperationException">
             /// Код країни або національна частина відсутні, що порушує
@@ -69,7 +76,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
             /// (Catalog entries exist for the supplied calling code,
             /// but their combined set of allowed lengths is empty.)
             /// </exception>
-            public ValidationFailure? Validate(PhoneValidationData data)
+            public ValidationResult<ValidationFailure> Validate(PhoneValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.NationalNumber) || string.IsNullOrWhiteSpace(data.CountryCode))
                 {
@@ -91,14 +98,14 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
 
                 if (checkedResult.IsSuccess)
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
                 var reason = checkedResult.Status.ToString();
 
                 var error = PhoneErrors.InvalidNumberingPlan<Phone>(reason);
 
-                return new ValidationFailure
+                var failure = new ValidationFailure
                 {
                     Error = error,
                     BuildException = operationType =>
@@ -117,6 +124,8 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
                             }
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

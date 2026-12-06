@@ -11,7 +11,7 @@ namespace Authorization.Domain.Common.Validation
     /// (Contains both possible representations of a violated rule:
     /// an expected error and a domain-exception factory.)
     /// </summary>
-    internal class ValidationFailure : IExceptionValidationFailure
+    internal sealed class ValidationFailure : IExceptionValidationFailure
     {
         /// <summary>
         /// Доменна помилка, яка описує причину невдалої перевірки.
@@ -21,11 +21,11 @@ namespace Authorization.Domain.Common.Validation
         public required Error Error { get; init; }
 
         /// <summary>
-        /// Фабрика, яка відкладено створює exception для виявленої
-        /// неузгодженості відновлених даних.
+        /// Фабрика, що створює доменний виняток для виявленого
+        /// порушення з урахуванням переданого типу операції.
         ///
-        /// (Factory that lazily creates an exception for the detected
-        /// inconsistency in restored data.)
+        /// (Factory that creates a domain exception for the detected
+        /// violation using the supplied operation type.)
         /// </summary>
         public required Func<OperationType, Exception> BuildException { get; init; }
     }

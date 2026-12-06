@@ -1,4 +1,5 @@
 using Authorization.Domain.Common.Errors.Enums;
+using Authorization.Domain.Common.Errors.Interfaces;
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
@@ -14,6 +15,7 @@ namespace Authorization.Domain.Common.Errors
     /// </summary>
     public sealed class Error
     {
+        #region Properties
         /// <summary>
         /// Типізований код, рядкове значення якого доступне через Code.
         ///
@@ -45,6 +47,7 @@ namespace Authorization.Domain.Common.Errors
         /// (Semantic category of the expected error.)
         /// </summary>
         public ErrorType ErrorType { get; }
+        #endregion
 
         /// <summary>
         /// Створює опис очікуваної помилки з типізованим кодом,
@@ -77,10 +80,7 @@ namespace Authorization.Domain.Common.Errors
         /// empty, or whitespace-only; or the error category
         /// is not a defined ErrorType value.)
         /// </exception>
-        public Error(
-            IErrorCode code,
-            string message,
-            ErrorType errorType)
+        public Error(IErrorCode code, string message, ErrorType errorType)
         {
             if (code is null || string.IsNullOrWhiteSpace(code.Value))
             {

@@ -75,9 +75,7 @@ namespace Authorization.Domain.Common.Models
         ///
         /// (true if the objects are equal or both are null; otherwise, false.)
         /// </returns>
-        public static bool operator ==(
-            ValueObject? left,
-            ValueObject? right)
+        public static bool operator ==(ValueObject? left, ValueObject? right)
             => Equals(left, right);
 
         /// <summary>
@@ -100,9 +98,7 @@ namespace Authorization.Domain.Common.Models
         ///
         /// (true if the objects are unequal; otherwise, false.)
         /// </returns>
-        public static bool operator !=(
-            ValueObject? left,
-            ValueObject? right)
+        public static bool operator !=(ValueObject? left, ValueObject? right)
             => !Equals(left, right);
 
         /// <inheritdoc/>

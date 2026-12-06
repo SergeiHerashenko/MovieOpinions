@@ -32,7 +32,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
             public ValidationPriority Priority => ValidationPriority.Length;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(NationalNumberValidationData data)
+            public ValidationResult<ValidationFailure> Validate(NationalNumberValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -51,10 +51,10 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
 
                 if (digitsCount >= MIN_LENGTH_PHONE_NATIONAL_NUMBER)
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = NationalNumberErrors.TooShortNationalNumber<PhoneNationalNumber>(
                         digitsCount,
@@ -72,6 +72,8 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
                             }
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

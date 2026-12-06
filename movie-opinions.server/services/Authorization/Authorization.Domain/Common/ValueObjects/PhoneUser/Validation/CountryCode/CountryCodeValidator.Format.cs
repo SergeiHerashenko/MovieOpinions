@@ -35,7 +35,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
             public ValidationPriority Priority => ValidationPriority.Format;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(CountryCodeValidationData data)
+            public ValidationResult<ValidationFailure> Validate(CountryCodeValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -52,18 +52,24 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
 
                 if (HasValidFormat(data.Value))
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
                 return CreateFailure(data.Value);
             }
 
             /// <summary>
-            /// Визначає, чи відповідає значення синтаксичному формату
-            /// міжнародного телефонного коду.
+            /// Перевіряє початковий символ '+', допустимість ASCII-цифр
+            /// після нього та відсутність початкового нуля у цифровій частині.
             ///
-            /// (Determines whether the value conforms to the syntactic format
-            /// of an international telephone country code.)
+            /// Наявність цифр і допустима довжина перевіряються
+            /// окремими правилами довжини.
+            ///
+            /// (Checks the leading '+' character, permits only ASCII digits
+            /// after it, and rejects a leading zero in the digit portion.
+            ///
+            /// The presence of digits and the permitted length are checked
+            /// by separate length rules.)
             /// </summary>
             /// <param name="value">
             /// Значення, що перевіряється.
@@ -71,9 +77,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
             /// (The value to validate.)
             /// </param>
             /// <returns>
-            /// true, якщо формат коректний; інакше false.
+            /// true, якщо значення відповідає вимогам правила формату
+            /// без урахування довжини; інакше false.
             ///
-            /// (true if the value satisfies the format rule; otherwise, false.)
+            /// (true if the value satisfies the format rule
+            /// regardless of length; otherwise, false.)
             /// </returns>
             private static bool HasValidFormat(string value)
             {
@@ -98,11 +106,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
             }
 
             /// <summary>
-            /// Створює результат порушення правила формату
-            /// міжнародного телефонного коду.
+            /// Створює невдалий результат валідації для порушення
+            /// правила формату міжнародного телефонного коду.
             ///
-            /// (Creates a validation failure for an invalid international
-            /// telephone country-code format.)
+            /// (Creates a failed validation result for a violation
+            /// of the international telephone country-code format rule.)
             /// </summary>
             /// <param name="value">
             /// Некоректне значення телефонного коду.
@@ -110,13 +118,15 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
             /// (The invalid country calling code.)
             /// </param>
             /// <returns>
-            /// Опис виявленого порушення.
+            /// Невдалий результат з описом порушення, що містить
+            /// доменну помилку та фабрику відповідного винятку.
             ///
-            /// (The description of the detected validation failure.)
+            /// (A failed result containing a violation description
+            /// with a domain error and the corresponding exception factory.)
             /// </returns>
-            private static ValidationFailure CreateFailure(string value)
+            private static ValidationResult<ValidationFailure> CreateFailure(string value)
             {
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = CountryCodeErrors.InvalidFormatCountryCode<PhoneCountryCode>(),
                     BuildException = operationType =>
@@ -126,6 +136,8 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
                             operationType
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

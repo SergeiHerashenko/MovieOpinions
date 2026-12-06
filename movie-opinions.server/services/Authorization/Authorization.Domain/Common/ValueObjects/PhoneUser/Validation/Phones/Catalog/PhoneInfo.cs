@@ -7,7 +7,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
     /// (Describes the international calling codes and allowed
     /// national number lengths for a single catalog entry.)
     /// </summary>
-    internal class PhoneInfo
+    internal sealed class PhoneInfo
     {
         /// <summary>
         /// Міжнародні телефонні коди, пов’язані із записом.

@@ -78,10 +78,13 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
         /// (The canonical national part of the telephone number.)
         /// </param>
         /// <returns>
-        /// Обгортка з першою виявленою помилкою або null,
-        /// якщо всі правила виконані.
+        /// Успішний результат, якщо структурні правила та політики
+        /// створення виконані, або невдалий результат
+        /// із першою виявленою доменною помилкою.
         ///
-        /// (A wrapper containing the first detected error, or null if all rules succeed.)
+        /// (A successful result when structural rules and creation
+        /// policies succeed, or a failed result containing
+        /// the first detected domain error.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -102,31 +105,21 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
         ///
         /// This indicates an internal consistency violation in the catalog.)
         /// </exception>
-        internal static ValidationRulesFailure<Error>? ValidateForError(
+        internal static ValidationResult<Error> ValidateForError(
             OperationType operationType,
             string countryCode,
             string nationalNumber)
         {
-            var data = BuildData(
-                operationType,
-                countryCode,
-                nationalNumber
-            );
+            var data = BuildData(operationType, countryCode, nationalNumber);
 
-            var structuralFailure = DomainValidationExecutor.ValidateForError(
-                _structuralValidation,
-                data
-            );
+            var structuralFailure = DomainValidationExecutor.ValidateForError(_structuralValidation, data);
 
-            if (structuralFailure is not null)
+            if (structuralFailure.IsInvalid)
             {
                 return structuralFailure;
             }
 
-            return DomainValidationExecutor.ValidateForError(
-                _creationPolicyValidation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForError(_creationPolicyValidation, data);
         }
 
         /// <summary>
@@ -160,11 +153,13 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
         /// (The persisted national part of the number.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним винятком або null,
-        /// якщо структурні правила виконані.
+        /// Успішний результат, якщо структурні правила виконані,
+        /// або невдалий результат зі створеним об’єктом винятку
+        /// для першого виявленого порушення.
         ///
-        /// (A wrapper containing the constructed exception,
-        /// or null if all structural rules succeed.)
+        /// (A successful result when structural rules succeed,
+        /// or a failed result containing the exception object
+        /// created for the first detected violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -186,29 +181,22 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
         ///
         /// This indicates an internal consistency violation in the catalog.)
         /// </exception>
-        internal static ValidationRulesFailure<Exception>? ValidateForException(
+        internal static ValidationResult<Exception> ValidateForException(
             OperationType operationType,
             string countryCode,
             string nationalNumber)
         {
-            var data = BuildData(
-                operationType,
-                countryCode,
-                nationalNumber
-            );
+            var data = BuildData(operationType, countryCode, nationalNumber);
 
-            return DomainValidationExecutor.ValidateForException(
-                _structuralValidation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForException(_structuralValidation, data);
         }
 
         /// <summary>
-        /// Об’єднує вхідні значення поєднання коду країни та національного номера та тип операції
-        /// у дані для виконання правил валідації.
+        /// Об’єднує міжнародний код країни, національну частину номера
+        /// та тип доменної операції у дані для виконання правил валідації.
         ///
-        /// (Combines the incoming country-code and national-number combination values and operation type
-        /// into the data used by validation rules.)
+        /// (Combines the international country code, national number,
+        /// and domain operation type into the data used by validation rules.)
         /// </summary>
         private static PhoneValidationData BuildData(
             OperationType operationType,

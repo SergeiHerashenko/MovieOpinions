@@ -16,17 +16,19 @@ namespace Authorization.Domain.Common.Exceptions
         /// </summary>
         public static class DomainDataInconsistency
         {
-            public const string EmptyValue =
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE";
+            private static string ErrorPrefix = "DOMAIN.DATA_INCONSISTENCY";
 
-            public const string InvalidFormat
-                = "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT";
+            public static readonly DomainExceptionCode EmptyValue =
+                new($"{ErrorPrefix}.EMPTY_VALUE");
 
-            public const string UnsupportedType =
-                "DOMAIN.DATA_INCONSISTENCY.UNSUPPORTED_TYPE";
+            public static readonly DomainExceptionCode InvalidFormat =
+                new($"{ErrorPrefix}.INVALID_FORMAT");
 
-            public const string OutOfRange =
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE";
+            public static readonly DomainExceptionCode UnsupportedType =
+                new($"{ErrorPrefix}.UNSUPPORTED_TYPE");
+
+            public static readonly DomainExceptionCode OutOfRange =
+                new($"{ErrorPrefix}.OUT_OF_RANGE");
         }
 
         /// <summary>
@@ -36,14 +38,16 @@ namespace Authorization.Domain.Common.Exceptions
         /// </summary>
         public static class DomainInvalidOperation
         {
-            public const string ValueAccessOnFailure =
-                "DOMAIN.INVALID_OPERATION.VALUE_ACCESS_ON_FAILURE";
+            private static string ErrorPrefix = "DOMAIN.INVALID_OPERATION";
 
-            public const string NullCallback =
-                "DOMAIN.INVALID_OPERATION.NULL_CALLBACK";
+            public static readonly DomainExceptionCode ValueAccessOnFailure =
+                new($"{ErrorPrefix}.VALUE_ACCESS_ON_FAILURE");
 
-            public const string PreconditionFailed =
-                "DOMAIN.INVALID_OPERATION.PRECONDITION_FAILED";
+            public static readonly DomainExceptionCode NullCallback =
+                new($"{ErrorPrefix}.NULL_CALLBACK");
+
+            public static readonly DomainExceptionCode PreconditionFailed =
+                new($"{ErrorPrefix}.PRECONDITION_FAILED");
         }
 
         /// <summary>
@@ -53,8 +57,10 @@ namespace Authorization.Domain.Common.Exceptions
         /// </summary>
         public static class DomainInvariantViolation
         {
-            public const string InvalidState =
-                "DOMAIN.INVARIANT_VIOLATION.INVALID_STATE";
+            private static string ErrorPrefix = "DOMAIN.INVARIANT_VIOLATION";
+
+            public static readonly DomainExceptionCode InvalidState =
+                new($"{ErrorPrefix}.INVALID_STATE");
         }
     }
 }

@@ -1,80 +1,147 @@
 using Authorization.Domain.Common.Exceptions.Enums;
+using Authorization.Domain.Common.Exceptions.Interfaces;
+using System.Collections.ObjectModel;
 
 namespace Authorization.Domain.Common.Exceptions
 {
     /// <summary>
-    /// Базовий клас структурованих внутрішніх винятків.
-    /// Зберігає діагностичний код, категорію та контекст винятку.
+    /// Базовий клас структурованих внутрішніх винятків
+    /// із типізованим діагностичним кодом.
     ///
-    /// (Base class for structured internal exceptions.
-    /// Stores the diagnostic code, category, and exception context.)
+    /// Зберігає код, категорію, повідомлення, діагностичний контекст
+    /// та початковий виняток, якщо він переданий.
+    ///
+    /// (Base class for structured internal exceptions
+    /// with a strongly typed diagnostic code.
+    ///
+    /// Stores the code, category, message, diagnostic context,
+    /// and the original exception when supplied.)
     /// </summary>
-    public abstract class BaseException : Exception
+    /// <typeparam name="TExceptionCode">
+    /// Тип діагностичного коду, що реалізує IExceptionCode.
+    ///
+    /// (Diagnostic code type implementing IExceptionCode.)
+    /// </typeparam>
+    public abstract class BaseException<TExceptionCode> : Exception
+        where TExceptionCode : IExceptionCode
     {
         #region Properties
         /// <summary>
-        /// Стабільний діагностичний код виду винятку.
+        /// Типізований діагностичний код винятку.
         ///
-        /// (Stable diagnostic code identifying the exception kind.)
+        /// (Strongly typed diagnostic exception code.)
         /// </summary>
-        public string ExceptionCode { get; }
+        public TExceptionCode ExceptionCode { get; }
 
         /// <summary>
-        /// Категорія винятку, що визначає спосіб його обробки.
+        /// Семантична категорія винятку для централізованої обробки.
         ///
-        /// (The category of the exception, which determines how it should be handled.)
+        /// (Semantic exception category for centralized handling.)
         /// </summary>
         public ExceptionType ExceptionType { get; }
 
         /// <summary>
-        /// Додаткові дані про стан системи під час виникнення винятку для полегшення дебагу.
+        /// Діагностичний контекст, скопійований під час створення винятку.
         ///
-        /// (Additional data about the system state when an exception occurs to facilitate debugging.)
+        /// (Diagnostic context copied when the exception is created.)
         /// </summary>
+        /// <remarks>
+        /// Склад словника захищений від зовнішніх змін.
+        /// Об’єкти, що зберігаються як значення, глибоко не копіюються.
+        ///
+        /// (The dictionary contents are protected against external modification.
+        /// Objects stored as values are not deep-copied.)
+        /// </remarks>
         public IReadOnlyDictionary<string, object> Context { get; }
         #endregion
 
         /// <summary>
-        /// Конструктор для ініціалізації базового винятку.
+        /// Перевіряє аргументи та ініціалізує структурований внутрішній виняток.
         ///
-        /// (Constructor for initializing the base exception.)
+        /// (Validates the arguments and initializes a structured internal exception.)
         /// </summary>
         /// <param name="exceptionCode">
-        /// Діагностичний код винятку.
+        /// Типізований код із непорожнім рядковим представленням.
         ///
-        /// (Diagnostic exception code.)
+        /// (Strongly typed code with a non-blank string representation.)
         /// </param>
         /// <param name="exceptionType">
-        /// Категорія винятку.
+        /// Визначене значення категорії винятку.
         ///
-        /// (Exception category.)
+        /// (Defined exception category value.)
         /// </param>
         /// <param name="message">
-        /// Опис винятку для розробників або логів.
+        /// Непорожній внутрішній опис для діагностики.
         ///
-        /// (A description of the exception for developers or logs.)
+        /// (Non-blank internal diagnostic description.)
         /// </param>
         /// <param name="context">
-        /// Словник з додатковими даними (опціонально).
+        /// Додатковий діагностичний контекст для копіювання.
+        /// Якщо передано null, створюється порожній контекст.
         ///
-        /// (A dictionary with additional data (optional).)
+        /// (Additional diagnostic context to copy.
+        /// An empty context is created when null is supplied.)
         /// </param>
         /// <param name="innerException">
-        /// Оригінальний виняток, що спричинив цей виняток (опціонально).
+        /// Початковий виняток, що спричинив поточний, або null.
         ///
-        /// (The original exception that caused this exception (optional).)
+        /// (Original exception that caused the current exception, or null.)
         /// </param>
+        /// <exception cref="ArgumentNullException">
+        /// Код винятку або повідомлення дорівнює null.
+        ///
+        /// (The exception code or message is null.)
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        /// Рядкове представлення коду відсутнє, порожнє
+        /// чи складається лише з пробілів, або повідомлення порожнє
+        /// чи складається лише з пробілів.
+        ///
+        /// (The code's string representation is null, empty,
+        /// or whitespace-only, or the message is empty or whitespace-only.)
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// Категорія не є визначеним значенням ExceptionType.
+        ///
+        /// (The category is not a defined ExceptionType value.)
+        /// </exception>
         protected BaseException(
-            string exceptionCode,
+            TExceptionCode exceptionCode,
             ExceptionType exceptionType,
             string message,
             IReadOnlyDictionary<string, object>? context = null,
             Exception? innerException = null)
             : base(message, innerException)
         {
+            ArgumentNullException.ThrowIfNull(exceptionCode);
+
+            if (string.IsNullOrWhiteSpace(exceptionCode.Code))
+            {
+                throw new ArgumentException(
+                    "The exception code must contain a non-blank value.",
+                    nameof(exceptionCode)
+                );
+            }
+
+            if (!Enum.IsDefined(exceptionType))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(exceptionType),
+                    exceptionType,
+                    "The exception category must be a defined ExceptionType value."
+                );
+            }
+
+            ArgumentException.ThrowIfNullOrWhiteSpace(message);
+
             ExceptionCode = exceptionCode;
             ExceptionType = exceptionType;
-            Context = context ?? new Dictionary<string, object>();
+
+            var contextSnapshot = context is null
+                ? new Dictionary<string, object>()
+                : new Dictionary<string, object>(context);
+
+            Context = new ReadOnlyDictionary<string, object>(contextSnapshot);
         }
     }
 }

@@ -125,9 +125,7 @@ namespace Authorization.Domain.Common.Models
         ///
         /// (true if the objects are equal or both are null; otherwise, false.)
         /// </returns>
-        public static bool operator ==(
-            Entity<TId>? left,
-            Entity<TId>? right)
+        public static bool operator ==(Entity<TId>? left, Entity<TId>? right)
             => object.Equals(left, right);
 
         /// <summary>
@@ -150,9 +148,7 @@ namespace Authorization.Domain.Common.Models
         ///
         /// (true if the objects are unequal; otherwise, false.)
         /// </returns>
-        public static bool operator !=(
-            Entity<TId>? left,
-            Entity<TId>? right)
+        public static bool operator !=(Entity<TId>? left, Entity<TId>? right)
             => !object.Equals(left, right);
 
         /// <inheritdoc/>

@@ -31,7 +31,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         private sealed class RegexEmailLocalRule : IValidationRule<EmailLocalValidationData, ValidationFailure>
         {
             private static readonly Regex EmailLocalRegex = new(
-                @"^[a-zA-Z0-9]+(?:[._-][a-zA-Z0-9]+)*$",
+                @"\A[a-zA-Z0-9]+(?:[._-][a-zA-Z0-9]+)*\z",
                 RegexOptions.Compiled
             );
 
@@ -39,7 +39,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
             public ValidationPriority Priority => ValidationPriority.Format;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(EmailLocalValidationData data)
+            public ValidationResult<ValidationFailure> Validate(EmailLocalValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -56,10 +56,10 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
 
                 if (EmailLocalRegex.IsMatch(data.Value))
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = EmailLocalErrors.InvalidFormatEmailLocal<EmailLocalPart>(),
                     BuildException = operationType =>
@@ -69,6 +69,8 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
                             operationType
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

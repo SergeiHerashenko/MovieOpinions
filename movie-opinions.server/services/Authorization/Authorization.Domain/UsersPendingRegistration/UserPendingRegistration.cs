@@ -2,9 +2,9 @@ using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Common.ValueObjects.PasswordUser;
-using Authorization.Domain.Results;
 using Authorization.Domain.UsersPendingRegistration.AggregateChanges;
 using Authorization.Domain.UsersPendingRegistration.DomainEvents;
 using Authorization.Domain.UsersPendingRegistration.Enums;
@@ -210,10 +210,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         /// (Adding the registration lifetime to now exceeds the supported DateTimeOffset
         /// range.)
         /// </exception>
-        public static UserPendingRegistration Create(
-            Login login,
-            Password password,
-            DateTimeOffset now)
+        public static UserPendingRegistration Create(Login login, Password password, DateTimeOffset now)
         {
             DomainGuard.AgainstNull<UserPendingRegistration>(
                 OperationType.Create,
@@ -232,10 +229,7 @@ namespace Authorization.Domain.UsersPendingRegistration
             userPendingRegistration.AddRegistrationRequestedEvent(now);
 
             userPendingRegistration.AddAggregateChange(
-                new UserPendingRegistrationCreated(
-                    userPendingRegistration,
-                    now
-                )
+                new UserPendingRegistrationCreated(userPendingRegistration, now)
             );
 
             return userPendingRegistration;
@@ -408,12 +402,7 @@ namespace Authorization.Domain.UsersPendingRegistration
                 (registrationFlowToken, nameof(registrationFlowToken))
             );
 
-            ValidateRestoredState(
-                createdAt,
-                expiresAt,
-                confirmationTime,
-                status
-            );
+            ValidateRestoredState(createdAt, expiresAt, confirmationTime, status);
 
             return new UserPendingRegistration(
                 userPendingRegistrationId,
@@ -597,10 +586,7 @@ namespace Authorization.Domain.UsersPendingRegistration
             Password password,
             DateTimeOffset now)
         {
-            EnsureValidUpdateArguments(
-                registrationFlowToken,
-                now
-            );
+            EnsureValidUpdateArguments(registrationFlowToken, now);
 
             DomainGuard.AgainstNull<UserPendingRegistration>(
                 OperationType.Update,
@@ -627,12 +613,7 @@ namespace Authorization.Domain.UsersPendingRegistration
 
             if (Status == PendingRegistrationStatus.Expired || IsExpired(now))
             {
-                return Result<UserPendingRegistration>.Success(
-                    ReplaceExpiredRegistration(
-                        password,
-                        now
-                    )
-                );
+                return Result<UserPendingRegistration>.Success(ReplaceExpiredRegistration(password, now));
             }
 
             Password = password;
@@ -687,9 +668,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         ///
         /// (The token is null or now precedes CreatedAt.)
         /// </exception>
-        public Result StartProcessing(
-            RegistrationFlowToken registrationFlowToken,
-            DateTimeOffset now)
+        public Result StartProcessing(RegistrationFlowToken registrationFlowToken, DateTimeOffset now)
         {
             var validateStatus = ValidateStatusTransition(
                 registrationFlowToken,
@@ -757,9 +736,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         ///
         /// (The token is null or now precedes CreatedAt.)
         /// </exception>
-        public Result ReturnToActive(
-            RegistrationFlowToken registrationFlowToken,
-            DateTimeOffset now)
+        public Result ReturnToActive(RegistrationFlowToken registrationFlowToken, DateTimeOffset now)
         {
             var validateStatus = ValidateStatusTransition(
                 registrationFlowToken,
@@ -824,9 +801,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         ///
         /// (The token is null or now precedes CreatedAt.)
         /// </exception>
-        public Result Complete(
-            RegistrationFlowToken registrationFlowToken,
-            DateTimeOffset now)
+        public Result Complete(RegistrationFlowToken registrationFlowToken, DateTimeOffset now)
         {
             var validateStatus = ValidateStatusTransition(
                 registrationFlowToken,
@@ -850,10 +825,7 @@ namespace Authorization.Domain.UsersPendingRegistration
             Status = PendingRegistrationStatus.Completed;
             CompletedTime = now;
 
-            AddDeletionChange(
-                Id,
-                now
-            );
+            AddDeletionChange(Id, now);
 
             return Result.Success();
         }
@@ -898,9 +870,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         ///
         /// (The token is null or now precedes CreatedAt.)
         /// </exception>
-        public Result Expire(
-            RegistrationFlowToken registrationFlowToken,
-            DateTimeOffset now)
+        public Result Expire(RegistrationFlowToken registrationFlowToken, DateTimeOffset now)
         {
             var validateStatus = ValidateStatusTransition(
                 registrationFlowToken,
@@ -921,10 +891,7 @@ namespace Authorization.Domain.UsersPendingRegistration
 
             Status = PendingRegistrationStatus.Expired;
 
-            AddDeletionChange(
-                Id,
-                now
-            );
+            AddDeletionChange(Id, now);
 
             return Result.Success();
         }
@@ -988,9 +955,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         ///
         /// (The token is null or now precedes CreatedAt.)
         /// </exception>
-        private void EnsureValidUpdateArguments(
-            RegistrationFlowToken registrationFlowToken,
-            DateTimeOffset now)
+        private void EnsureValidUpdateArguments(RegistrationFlowToken registrationFlowToken, DateTimeOffset now)
         {
             DomainGuard.AgainstNull<UserPendingRegistration>(
                 OperationType.Update,
@@ -1033,9 +998,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         {
             if (!RegistrationFlowToken.Equals(registrationFlowToken))
             {
-                return Result.Failure(
-                    PendingRegistrationErrors.InvalidFlowToken<UserPendingRegistration>()
-                );
+                return Result.Failure(PendingRegistrationErrors.InvalidFlowToken<UserPendingRegistration>());
             }
 
             return Result.Success();
@@ -1068,9 +1031,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         {
             if (IsExpired(now))
             {
-                return Result.Failure(
-                    PendingRegistrationErrors.ExpiredRegistration<UserPendingRegistration>()
-                );
+                return Result.Failure(PendingRegistrationErrors.ExpiredRegistration<UserPendingRegistration>());
             }
 
             return Result.Success();
@@ -1137,16 +1098,9 @@ namespace Authorization.Domain.UsersPendingRegistration
         ///
         /// (The time of the operation that caused the deletion.)
         /// </param>
-        private void AddDeletionChange(
-            UserPendingRegistrationId userPendingRegistrationId,
-            DateTimeOffset now)
+        private void AddDeletionChange(UserPendingRegistrationId userPendingRegistrationId, DateTimeOffset now)
         {
-            AddAggregateChange(
-                new UserPendingRegistrationDeleted(
-                    userPendingRegistrationId,
-                    now
-                )
-            );
+            AddAggregateChange(new UserPendingRegistrationDeleted(userPendingRegistrationId, now));
         }
 
         /// <summary>
@@ -1170,13 +1124,7 @@ namespace Authorization.Domain.UsersPendingRegistration
         /// </param>
         private void AddRegistrationRequestedEvent(DateTimeOffset now)
         {
-            AddDomainEvent(
-                new UserRegistrationRequestedEvent(
-                    Id,
-                    Login,
-                    now
-                )
-            );
+            AddDomainEvent(new UserRegistrationRequestedEvent(Id, Login, now));
         }
 
         /// <summary>
@@ -1223,22 +1171,13 @@ namespace Authorization.Domain.UsersPendingRegistration
         /// (Adding the registration lifetime to now exceeds the supported DateTimeOffset
         /// range.)
         /// </exception>
-        private UserPendingRegistration ReplaceExpiredRegistration(
-            Password password,
-            DateTimeOffset now)
+        private UserPendingRegistration ReplaceExpiredRegistration(Password password, DateTimeOffset now)
         {
-            var newPendingRegistration = Create(
-                    Login,
-                    password,
-                    now
-                );
+            var newPendingRegistration = Create(Login, password, now);
 
             Status = PendingRegistrationStatus.Expired;
 
-            newPendingRegistration.AddDeletionChange(
-                Id,
-                now
-            );
+            newPendingRegistration.AddDeletionChange(Id, now);
 
             return newPendingRegistration;
         }
@@ -1298,10 +1237,7 @@ namespace Authorization.Domain.UsersPendingRegistration
             PendingRegistrationStatus targetStatus,
             DateTimeOffset now)
         {
-            EnsureValidUpdateArguments(
-                registrationFlowToken,
-                now
-            );
+            EnsureValidUpdateArguments(registrationFlowToken, now);
 
             var validationToken = ValidateFlowToken(registrationFlowToken);
 
@@ -1313,10 +1249,7 @@ namespace Authorization.Domain.UsersPendingRegistration
             if (Status != expectedStatus)
             {
                 return Result.Failure(
-                    PendingRegistrationErrors.InvalidStatusTransition<UserPendingRegistration>(
-                        Status,
-                        targetStatus
-                    )
+                    PendingRegistrationErrors.InvalidStatusTransition<UserPendingRegistration>(Status, targetStatus)
                 );
             }
 

@@ -27,9 +27,7 @@ namespace Authorization.Domain.UsersPendingRegistration.Errors
                 ErrorType.Validation
             );
 
-        public static Error InvalidLength<TType>(
-            int actualLength,
-            int expectedLength)
+        public static Error InvalidLength<TType>(int actualLength, int expectedLength)
             => new(
                 DomainErrorCodes.RegistrationFlowToken.InvalidLength,
                 $"Registration flow token validation failed for type '{typeof(TType).Name}': " +

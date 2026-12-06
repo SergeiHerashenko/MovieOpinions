@@ -4,12 +4,12 @@ namespace Authorization.Domain.Common.Validation.Interfaces
 {
     /// <summary>
     /// Контракт окремого доменного правила валідації.
-    /// Повертає опис виявленого порушення або null,
-    /// якщо правило виконано.
+    /// Повертає успішний результат перевірки
+    /// або невдалий результат з описом виявленого порушення.
     ///
     /// (Contract for an individual domain validation rule.
-    /// Returns a description of a detected violation,
-    /// or null when the rule succeeds.)
+    /// Returns a successful validation result
+    /// or a failed result describing the detected violation.)
     /// </summary>
     /// <typeparam name="TData">
     /// Тип даних, які перевіряються.
@@ -43,12 +43,12 @@ namespace Authorization.Domain.Common.Validation.Interfaces
         /// (The data to validate.)
         /// </param>
         /// <returns>
-        /// Опис виявленого порушення або null,
-        /// якщо правило виконано.
+        /// Успішний результат, якщо порушення не виявлено,
+        /// або невдалий результат з описом порушення.
         ///
-        /// (A description of the detected violation,
-        /// or null when the rule succeeds.)
+        /// (A successful result if no violation was detected,
+        /// or a failed result describing the violation.)
         /// </returns>
-        TFailure? Validate(TData data);
+        ValidationResult<TFailure> Validate(TData data);
     }
 }

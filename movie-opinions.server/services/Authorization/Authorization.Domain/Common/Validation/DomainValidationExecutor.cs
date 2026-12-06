@@ -4,26 +4,28 @@ using Authorization.Domain.Common.Validation.Interfaces;
 namespace Authorization.Domain.Common.Validation
 {
     /// <summary>
-    /// Виконує доменну валідацію через переданий оркестратор
-    /// і перетворює виявлене порушення на потрібний тип результату:
-    /// очікувану доменну помилку або об’єкт винятку.
+    /// Виконує доменну валідацію через переданий оркестратор.
+    /// Повертає успішний результат або невдалий результат,
+    /// що містить очікувану доменну помилку чи об’єкт винятку.
     ///
-    /// Винятки, безпосередньо кинуті правилами через порушення
-    /// внутрішніх передумов, не перехоплюються.
+    /// Винятки, безпосередньо кинуті правилами або фабрикою
+    /// винятку, не перехоплюються.
     ///
-    /// (Executes domain validation through the supplied orchestrator
-    /// and converts a detected violation into the required result type:
+    /// (Executes domain validation through the supplied orchestrator.
+    /// Returns a successful result or a failed result containing
     /// an expected domain error or an exception object.
     ///
-    /// Exceptions thrown directly by rules because of violated internal
-    /// preconditions are not intercepted.)
+    /// Exceptions thrown directly by rules or by the exception
+    /// factory are not intercepted.)
     /// </summary>
     internal static class DomainValidationExecutor
     {
         /// <summary>
-        /// Виконує валідацію та повертає очікувану доменну помилку.
+        /// Виконує валідацію та перетворює виявлене порушення
+        /// на очікувану доменну помилку всередині результату.
         ///
-        /// (Executes validation and returns an expected domain error.)
+        /// (Executes validation and converts a detected violation
+        /// into an expected domain error within the result.)
         /// </summary>
         /// <typeparam name="TData">
         /// Тип даних, що перевіряються.
@@ -46,26 +48,26 @@ namespace Authorization.Domain.Common.Validation
         /// (The data to validate.)
         /// </param>
         /// <returns>
-        /// Обгортка з доменною помилкою виявленого порушення
-        /// або null, якщо порушень не виявлено.
+        /// Успішний результат, якщо порушень не виявлено,
+        /// або невдалий результат з доменною помилкою першого порушення.
         ///
-        /// (A wrapper containing the domain error for the detected violation,
-        /// or null if no violation was detected.)
+        /// (A successful result if no violations were detected,
+        /// or a failed result containing the domain error for the first violation.)
         /// </returns>
-        internal static ValidationRulesFailure<Error>? ValidateForError<TData, TFailure>(
+        internal static ValidationResult<Error> ValidateForError<TData, TFailure>(
             ValidationOrchestrator<TData, TFailure> validator,
             TData data)
             where TData : class, IValidationData
             where TFailure : class, IValidationFailure
         {
-            var failure = validator.Validate(data);
+            var validationResult = validator.Validate(data);
 
-            if (failure is null)
+            if (validationResult.IsValid)
             {
-                return null;
+                return ValidationResult<Error>.Valid();
             }
 
-            return new ValidationRulesFailure<Error>(failure.Error);
+            return ValidationResult<Error>.Invalid(validationResult.Failure.Error);
         }
 
         /// <summary>
@@ -96,28 +98,28 @@ namespace Authorization.Domain.Common.Validation
         /// (The data to validate, including the operation type.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним об’єктом винятку
-        /// або null, якщо порушень не виявлено.
+        /// Успішний результат, якщо порушень не виявлено,
+        /// або невдалий результат з об’єктом винятку для першого порушення.
         ///
-        /// (A wrapper containing the created exception object,
-        /// or null if no violation was detected.)
+        /// (A successful result if no violations were detected,
+        /// or a failed result containing an exception object for the first violation.)
         /// </returns>
-        internal static ValidationRulesFailure<Exception>? ValidateForException<TData, TFailure>(
+        internal static ValidationResult<Exception> ValidateForException<TData, TFailure>(
             ValidationOrchestrator<TData, TFailure> validator,
             TData data)
-            where TData : class, IHasOperationType
+            where TData : class, IValidationData, IHasOperationType
             where TFailure : class, IExceptionValidationFailure
         {
-            var failure = validator.Validate(data);
+            var validationResult = validator.Validate(data);
 
-            if (failure is null)
+            if (validationResult.IsValid)
             {
-                return null;
+                return ValidationResult<Exception>.Valid();
             }
 
-            var exception = failure.BuildException(data.OperationType);
+            var exception = validationResult.Failure.BuildException(data.OperationType);
 
-            return new ValidationRulesFailure<Exception>(exception);
+            return ValidationResult<Exception>.Invalid(exception);
         }
     }
 }

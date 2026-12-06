@@ -38,11 +38,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
         );
 
         /// <summary>
-        /// Перевіряє email-адресу та повертає очікувану
-        /// доменну помилку для операції створення.
+        /// Перевіряє загальну структуру email-адреси та формує
+        /// результат із доменною помилкою, якщо виявлено порушення.
         ///
-        /// (Validates an email address and returns an expected
-        /// domain error for a creation operation.)
+        /// (Validates the overall email-address structure and produces
+        /// a result containing a domain error if a violation is detected.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, під час якої виконується валідація.
@@ -50,16 +50,18 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
         /// (The operation during which validation is performed.)
         /// </param>
         /// <param name="value">
-        /// Нормалізоване значення email-адреси.
+        /// Значення email-адреси після видалення зовнішніх пробілів.
+        /// Нормалізацію регістру виконують value objects складових.
         ///
-        /// (The normalized email-address value.)
+        /// (The email-address value with surrounding whitespace removed.
+        /// Letter-case normalization is performed by the component value objects.)
         /// </param>
         /// <returns>
-        /// Обгортка з першою виявленою помилкою або null,
-        /// якщо всі правила виконані.
+        /// Успішний результат, якщо правила загальної структури виконані,
+        /// або невдалий результат із доменною помилкою першого порушення.
         ///
-        /// (A wrapper containing the first detected error,
-        /// or null if all rules succeed.)
+        /// (A successful result when the overall structural rules succeed,
+        /// or a failed result containing the domain error for the first violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -68,19 +70,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
         /// (Thrown when an internal precondition or the
         /// validation-rule execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Error>? ValidateForError(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Error> ValidateForError(OperationType operationType, string value)
         {
-            var data = BuildData(
-                operationType,
-                value
-            );
+            var data = BuildData(operationType, value);
 
-            return DomainValidationExecutor.ValidateForError(
-                _validation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForError(_validation, data);
         }
 
         /// <summary>
@@ -108,11 +102,13 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
         /// (The persisted email-address value.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним винятком або null,
-        /// якщо всі правила виконані.
+        /// Успішний результат, якщо правила загальної структури виконані,
+        /// або невдалий результат зі створеним об’єктом винятку
+        /// для першого виявленого порушення.
         ///
-        /// (A wrapper containing the constructed exception,
-        /// or null if all rules succeed.)
+        /// (A successful result when the overall structural rules succeed,
+        /// or a failed result containing the exception object
+        /// created for the first detected violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -121,26 +117,18 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
         /// (Thrown when an internal precondition or the
         /// validation-rule execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Exception>? ValidateForException(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Exception> ValidateForException(OperationType operationType, string value)
         {
-            var data = BuildData(
-                operationType,
-                value
-            );
+            var data = BuildData(operationType, value);
 
-            return DomainValidationExecutor.ValidateForException(
-                _validation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForException(_validation, data);
         }
 
         /// <summary>
-        /// Об’єднує вхідні значення email-адреси та тип операції
+        /// Об’єднує повне значення email-адреси та тип доменної операції
         /// у дані для виконання правил валідації.
         ///
-        /// (Combines the incoming email address values and operation type
+        /// (Combines the complete email-address value and domain operation type
         /// into the data used by validation rules.)
         /// </summary>
         private static EmailValidationData BuildData(

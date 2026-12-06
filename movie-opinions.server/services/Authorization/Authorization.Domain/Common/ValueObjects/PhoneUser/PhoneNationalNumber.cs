@@ -1,8 +1,8 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.NationalNumber;
-using Authorization.Domain.Results;
 
 namespace Authorization.Domain.Common.ValueObjects.PhoneUser
 {
@@ -31,6 +31,18 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         /// </summary>
         public string Value { get; }
 
+        /// <summary>
+        /// Ініціалізує національний телефонний номер
+        /// попередньо перевіреним канонічним значенням.
+        ///
+        /// (Initializes a national telephone number
+        /// with a previously validated canonical value.)
+        /// </summary>
+        /// <param name="value">
+        /// Перевірена канонічна послідовність ASCII-цифр.
+        ///
+        /// (The validated canonical sequence of ASCII digits.)
+        /// </param>
         private PhoneNationalNumber(string value)
         {
             Value = value;
@@ -67,16 +79,15 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         /// (Thrown when an internal precondition or the validation-rule
         /// execution order is violated.)
         /// </exception>
-        public static Result<PhoneNationalNumber> Create(string rawNationalNumber)
+        public static Result<PhoneNationalNumber> Create(string? rawNationalNumber)
         {
-            var failure = NationalNumberValidator.ValidateForError(
-                OperationType.Create,
-                rawNationalNumber
-            );
+            rawNationalNumber ??= string.Empty;
 
-            if (failure is not null)
+            var failure = NationalNumberValidator.ValidateForError(OperationType.Create, rawNationalNumber);
+
+            if (failure.IsInvalid)
             {
-                return Result<PhoneNationalNumber>.Failure(failure.Value);
+                return Result<PhoneNationalNumber>.Failure(failure.Failure);
             }
 
             var normalizedNationalNumber = Normalize(rawNationalNumber);
@@ -124,14 +135,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         /// </exception>
         public static PhoneNationalNumber Restore(string storedNationalNumber)
         {
-            var failure = NationalNumberValidator.ValidateForException(
-                OperationType.Restore,
-                storedNationalNumber
-            );
+            var failure = NationalNumberValidator.ValidateForException(OperationType.Restore, storedNationalNumber);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                throw failure.Value;
+                throw failure.Failure;
             }
 
             var normalizedNationalNumber = Normalize(storedNationalNumber);

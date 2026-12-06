@@ -1,6 +1,8 @@
 using Authorization.Domain.Common.Enums;
-using Authorization.Domain.Common.ValueObjects.PhoneUser;
 using Authorization.Domain.Common.Exceptions.DomainException;
+using Authorization.Domain.Common.Exceptions.Enums;
+using Authorization.Domain.Common.Guard;
+using Authorization.Domain.Common.ValueObjects.PhoneUser;
 
 namespace Authorization.Domain.Common.ValueObjects.LoginUser
 {
@@ -30,6 +32,11 @@ namespace Authorization.Domain.Common.ValueObjects.LoginUser
         /// </param>
         internal PhoneLogin(Phone phone)
         {
+            DomainGuard.AgainstNull<PhoneLogin>(
+                OperationType.Create,
+                (phone, nameof(phone))
+            );
+
             Phone = phone;
         }
 
@@ -76,9 +83,7 @@ namespace Authorization.Domain.Common.ValueObjects.LoginUser
         /// (Thrown when an internal precondition of the
         /// telephone-number validation rules is violated.)
         /// </exception>
-        public static PhoneLogin Restore(
-            string storedCountryCode,
-            string storedNationalNumber)
+        public static PhoneLogin Restore(string storedCountryCode, string storedNationalNumber)
         {
             var code = PhoneCountryCode.Restore(storedCountryCode);
             var number = PhoneNationalNumber.Restore(storedNationalNumber);

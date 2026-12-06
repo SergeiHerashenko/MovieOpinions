@@ -26,14 +26,14 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
             public ValidationPriority Priority => ValidationPriority.Presence;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(EmailLocalValidationData data)
+            public ValidationResult<ValidationFailure> Validate(EmailLocalValidationData data)
             {
                 if (!string.IsNullOrWhiteSpace(data.Value))
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = EmailLocalErrors.EmptyEmailLocal<EmailLocalPart>(),
                     BuildException = operationType =>
@@ -42,6 +42,8 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
                             operationType
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

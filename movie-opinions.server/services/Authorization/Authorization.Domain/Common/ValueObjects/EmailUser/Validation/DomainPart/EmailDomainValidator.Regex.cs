@@ -27,14 +27,16 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         private sealed class RegexEmailDomainRule : IValidationRule<EmailDomainValidationData, ValidationFailure>
         {
             private static readonly Regex EmailDomainRegex =
-                new(@"^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$",
-                RegexOptions.Compiled | RegexOptions.IgnoreCase);
+                new(
+                    @"\A(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}\z",
+                    RegexOptions.Compiled | RegexOptions.IgnoreCase
+                );
 
             /// <inheritdoc/>
             public ValidationPriority Priority => ValidationPriority.Format;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(EmailDomainValidationData data)
+            public ValidationResult<ValidationFailure> Validate(EmailDomainValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -51,10 +53,10 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
 
                 if (EmailDomainRegex.IsMatch(data.Value))
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = EmailDomainErrors.InvalidFormatEmailDomain<EmailDomainPart>(),
                     BuildException = operationType =>
@@ -64,6 +66,8 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
                             operationType
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

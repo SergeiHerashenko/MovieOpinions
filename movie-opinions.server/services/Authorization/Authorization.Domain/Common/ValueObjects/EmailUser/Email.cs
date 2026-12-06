@@ -1,8 +1,8 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails;
-using Authorization.Domain.Results;
 
 namespace Authorization.Domain.Common.ValueObjects.EmailUser
 {
@@ -29,6 +29,23 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// </summary>
         public EmailDomainPart EmailDomainPart { get; }
 
+        /// <summary>
+        /// Ініціалізує email-адресу з попередньо перевірених
+        /// локальної та доменної частин.
+        ///
+        /// (Initializes an email address from previously validated
+        /// local and domain parts.)
+        /// </summary>
+        /// <param name="emailLocalPart">
+        /// Перевірена канонічна локальна частина.
+        ///
+        /// (The validated canonical local part.)
+        /// </param>
+        /// <param name="emailDomainPart">
+        /// Перевірена канонічна доменна частина.
+        ///
+        /// (The validated canonical domain part.)
+        /// </param>
         private Email(
             EmailLocalPart emailLocalPart,
             EmailDomainPart emailDomainPart)
@@ -76,14 +93,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         {
             var normalizedEmail = rawEmail?.Trim() ?? string.Empty;
 
-            var failure = EmailValidator.ValidateForError(
-                OperationType.Create,
-                normalizedEmail
-            );
+            var failure = EmailValidator.ValidateForError(OperationType.Create, normalizedEmail);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                return Result<Email>.Failure(failure.Value);
+                return Result<Email>.Failure(failure.Failure);
             }
 
             var (localPart, domainPart) = Split(normalizedEmail);
@@ -146,14 +160,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         /// </exception>
         public static Email Restore(string storedEmail)
         {
-            var failure = EmailValidator.ValidateForException(
-                OperationType.Restore,
-                storedEmail
-            );
+            var failure = EmailValidator.ValidateForException(OperationType.Restore, storedEmail);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                throw failure.Value;
+                throw failure.Failure;
             }
 
             var (localPart, domainPart) = Split(storedEmail);
@@ -194,10 +205,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         {
             var separatorIndex = email.IndexOf('@');
 
-            return (
-                email[..separatorIndex],
-                email[(separatorIndex + 1)..]
-            );
+            return (email[..separatorIndex], email[(separatorIndex + 1)..]);
         }
 
         /// <summary>

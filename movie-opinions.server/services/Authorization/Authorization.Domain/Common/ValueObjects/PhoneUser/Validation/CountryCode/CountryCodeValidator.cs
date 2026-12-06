@@ -39,11 +39,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
         );
 
         /// <summary>
-        /// Перевіряє телефонний код і повертає очікувану
-        /// доменну помилку.
+        /// Перевіряє телефонний код країни та формує результат
+        /// із доменною помилкою, якщо виявлено порушення.
         ///
-        /// (Validates a telephone country code and returns
-        /// an expected domain error.)
+        /// (Validates the telephone country code and produces a result
+        /// containing a domain error if a violation is detected.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, під час якої виконується валідація.
@@ -56,10 +56,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
         /// (The normalized country calling code.)
         /// </param>
         /// <returns>
-        /// Обгортка з першою виявленою помилкою або null,
-        /// якщо всі правила виконані.
+        /// Успішний результат, якщо всі правила виконані,
+        /// або невдалий результат із доменною помилкою першого порушення.
         ///
-        /// (A wrapper containing the first detected error, or null if all rules succeed.)
+        /// (A successful result when all rules succeed,
+        /// or a failed result containing the domain error for the first violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -67,19 +68,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
         ///
         /// (Thrown when an internal precondition or the validation-rule execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Error>? ValidateForError(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Error> ValidateForError(OperationType operationType, string value)
         {
-            var data = BuildData(
-                operationType,
-                value
-            );
+            var data = BuildData(operationType, value);
 
-            return DomainValidationExecutor.ValidateForError(
-                _validation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForError(_validation, data);
         }
 
         /// <summary>
@@ -107,10 +100,13 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
         /// (The persisted country calling code.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним винятком або null,
-        /// якщо всі правила виконані.
+        /// Успішний результат, якщо всі правила виконані,
+        /// або невдалий результат зі створеним об’єктом винятку
+        /// для першого виявленого порушення.
         ///
-        /// (A wrapper containing the constructed exception, or null if all rules succeed.)
+        /// (A successful result when all rules succeed,
+        /// or a failed result containing the exception object
+        /// created for the first detected violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -118,31 +114,21 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
         ///
         /// (Thrown when an internal precondition or the validation-rule execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Exception>? ValidateForException(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Exception> ValidateForException(OperationType operationType, string value)
         {
-            var data = BuildData(
-                operationType,
-                value
-            );
+            var data = BuildData(operationType, value);
 
-            return DomainValidationExecutor.ValidateForException(
-                _validation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForException(_validation, data);
         }
 
         /// <summary>
-        /// Об’єднує вхідні значення телефонного коду країни та тип операції
-        /// у дані для виконання правил валідації.
+        /// Об’єднує значення телефонного коду країни та тип доменної
+        /// операції у дані для виконання правил валідації.
         ///
-        /// (Combines the incoming phone country code values and operation type
+        /// (Combines the country calling code and domain operation type
         /// into the data used by validation rules.)
         /// </summary>
-        private static CountryCodeValidationData BuildData(
-            OperationType operationType,
-            string value)
+        private static CountryCodeValidationData BuildData(OperationType operationType, string value)
         {
             return new CountryCodeValidationData()
             {

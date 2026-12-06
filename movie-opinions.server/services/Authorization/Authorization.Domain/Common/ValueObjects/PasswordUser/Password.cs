@@ -26,6 +26,18 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         /// </summary>
         public PasswordHash Hash => _hash;
 
+        /// <summary>
+        /// Ініціалізує доменне представлення пароля
+        /// попередньо перевіреним ненульовим об’єктом хешу.
+        ///
+        /// (Initializes the domain password representation
+        /// with a previously checked, non-null hash object.)
+        /// </summary>
+        /// <param name="hash">
+        /// Об’єкт хешу пароля.
+        ///
+        /// (The password-hash object.)
+        /// </param>
         private Password(PasswordHash hash)
         {
             _hash = hash;
@@ -119,9 +131,11 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         /// the stored hash using the provided verification function.)
         /// </summary>
         /// <param name="plainPassword">
-        /// Пароль у відкритому вигляді, перевірений доменними правилами.
+        /// Пароль у відкритому вигляді для порівняння зі збереженим хешем.
+        /// Для сценарію входу створюється через PlainPassword.Parse.
         ///
-        /// (The plaintext password validated against domain rules.)
+        /// (The plaintext password to compare against the stored hash.
+        /// For sign-in, it is created through PlainPassword.Parse.)
         /// </param>
         /// <param name="verifier">
         /// Функція, яка перевіряє відповідність пароля переданому хешу.

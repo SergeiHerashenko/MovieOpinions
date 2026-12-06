@@ -6,17 +6,21 @@ using Authorization.Domain.Common.Validation;
 namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.ValidatedPlainPassword
 {
     /// <summary>
-    /// Координує правила перевірки пароля у відкритому вигляді
-    /// та повертає очікувану доменну помилку.
+    /// Координує перевірку поточних вимог до нового пароля
+    /// та повертає успішний результат або результат
+    /// із першою виявленою доменною помилкою.
     ///
-    /// Валідатор використовується лише під час створення PlainPassword
-    /// і не підтримує відновлення значення.
+    /// Використовується методом PlainPassword.Create.
+    /// Перевірка введеного пароля через PlainPassword.Parse
+    /// виконується окремо без застосування цих правил.
     ///
-    /// (Coordinates plaintext-password validation rules
-    /// and returns an expected domain error.
+    /// (Coordinates validation of the current new-password requirements
+    /// and returns either a successful result or a result
+    /// containing the first detected domain error.
     ///
-    /// The validator is used only when creating PlainPassword
-    /// and does not support value restoration.)
+    /// Used by PlainPassword.Create.
+    /// Input-password validation through PlainPassword.Parse
+    /// is performed separately without applying these rules.)
     /// </summary>
     internal static partial class PlainPasswordValidator
     {
@@ -39,12 +43,12 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
             );
 
         /// <summary>
-        /// Перевіряє пароль та повертає перше виявлене порушення.
+        /// Перевіряє новий пароль і формує результат перевірки.
         ///
         /// Тип операції використовується як діагностичний контекст,
         /// якщо порушено внутрішню передумову правила.
         ///
-        /// (Validates the password and returns the first detected violation.
+        /// (Validates a new password and produces a validation result.
         ///
         /// The operation type is used as diagnostic context
         /// when an internal rule precondition is violated.)
@@ -60,11 +64,11 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
         /// (The plaintext password.)
         /// </param>
         /// <returns>
-        /// Обгортка з очікуваною доменною помилкою
-        /// або null, якщо всі правила виконані.
+        /// Успішний результат, якщо всі правила виконані,
+        /// або невдалий результат із доменною помилкою першого порушення.
         ///
-        /// (A wrapper containing the expected domain error,
-        /// or null if all rules succeed.)
+        /// (A successful result when all rules succeed,
+        /// or a failed result containing the domain error for the first violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -73,9 +77,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
         /// (Thrown when an internal precondition or the validation-rule
         /// execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Error>? ValidateForError(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Error> ValidateForError(OperationType operationType, string value)
         {
             var data = new PlainPasswordValidationData()
             {
@@ -83,10 +85,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                 Value = value
             };
 
-            return DomainValidationExecutor.ValidateForError(
-                _validation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForError(_validation, data);
         }
 
         /// <summary>

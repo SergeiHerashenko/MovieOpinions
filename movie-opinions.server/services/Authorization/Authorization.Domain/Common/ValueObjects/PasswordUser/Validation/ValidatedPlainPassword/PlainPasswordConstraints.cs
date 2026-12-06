@@ -10,16 +10,20 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
     public static class PlainPasswordConstraints
     {
         /// <summary>
-        /// Максимальна кількість символів нового пароля.
+        /// Максимальна довжина нового пароля в кодових одиницях UTF-16,
+        /// визначена через string.Length.
         ///
-        /// (The maximum new-password character count.)
+        /// (The maximum new-password length in UTF-16 code units,
+        /// measured using string.Length.)
         /// </summary>
         public const int MAX_LENGTH_PLAIN_PASSWORD = 64;
 
         /// <summary>
-        /// Мінімальна кількість символів нового пароля.
+        /// Мінімальна довжина нового пароля в кодових одиницях UTF-16,
+        /// визначена через string.Length.
         ///
-        /// (The minimum new-password character count.)
+        /// (The minimum new-password length in UTF-16 code units,
+        /// measured using string.Length.)
         /// </summary>
         public const int MIN_LENGTH_PLAIN_PASSWORD = 8;
 

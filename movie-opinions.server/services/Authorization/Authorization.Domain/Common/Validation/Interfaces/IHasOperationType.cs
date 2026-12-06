@@ -9,7 +9,7 @@ namespace Authorization.Domain.Common.Validation.Interfaces
     /// (Marks validation data containing the domain-operation context
     /// in which validation is performed.)
     /// </summary>
-    internal interface IHasOperationType : IValidationData
+    internal interface IHasOperationType
     {
         /// <summary>
         /// Операція, у контексті якої виконується валідація.

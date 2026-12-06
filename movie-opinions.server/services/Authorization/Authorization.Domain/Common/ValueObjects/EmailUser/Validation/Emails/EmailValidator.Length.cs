@@ -29,7 +29,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
             public ValidationPriority Priority => ValidationPriority.Length;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(EmailValidationData data)
+            public ValidationResult<ValidationFailure> Validate(EmailValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -46,10 +46,10 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
 
                 if (data.Value.Length <= MAX_LENGTH_EMAIL)
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = EmailErrors.TooLongEmail<Email>(
                         data.Value.Length,
@@ -67,6 +67,8 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
                             }
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

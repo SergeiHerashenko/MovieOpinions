@@ -76,11 +76,13 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         /// (The normalized email domain-part value.)
         /// </param>
         /// <returns>
-        /// Обгортка з першою виявленою доменною помилкою
-        /// або null, якщо всі правила виконані.
+        /// Успішний результат, якщо структурні правила та політики
+        /// створення виконані, або невдалий результат
+        /// із першою виявленою доменною помилкою.
         ///
-        /// (A wrapper containing the first detected domain error,
-        /// or null if all rules succeed.)
+        /// (A successful result when structural rules and creation
+        /// policies succeed, or a failed result containing
+        /// the first detected domain error.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -89,29 +91,18 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         /// (Thrown when an internal precondition or the
         /// validation-rule execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Error>? ValidateForError(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Error> ValidateForError(OperationType operationType, string value)
         {
-            var data = BuildData(
-                operationType,
-                value
-            );
+            var data = BuildData(operationType, value);
 
-            var structuralFailure = DomainValidationExecutor.ValidateForError(
-                _structuralValidation,
-                data
-            );
+            var structuralResult = DomainValidationExecutor.ValidateForError(_structuralValidation, data);
 
-            if (structuralFailure is not null)
+            if (structuralResult.IsInvalid)
             {
-                return structuralFailure;
+                return structuralResult;
             }
 
-            return DomainValidationExecutor.ValidateForError(
-                _creationPolicyValidation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForError(_creationPolicyValidation, data);
         }
 
         /// <summary>
@@ -146,11 +137,13 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         /// (The persisted email domain-part value.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним винятком або null,
-        /// якщо структурні правила виконані.
+        /// Успішний результат, якщо структурні правила виконані,
+        /// або невдалий результат зі створеним об’єктом винятку
+        /// для першого виявленого порушення.
         ///
-        /// (A wrapper containing the constructed exception,
-        /// or null if all structural rules succeed.)
+        /// (A successful result when structural rules succeed,
+        /// or a failed result containing the exception object
+        /// created for the first detected violation.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -159,19 +152,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         /// (Thrown when an internal precondition or the
         /// validation-rule execution order is violated.)
         /// </exception>
-        internal static ValidationRulesFailure<Exception>? ValidateForException(
-            OperationType operationType,
-            string value)
+        internal static ValidationResult<Exception> ValidateForException(OperationType operationType, string value)
         {
-            var data = BuildData(
-                operationType,
-                value
-            );
+            var data = BuildData(operationType, value);
 
-            return DomainValidationExecutor.ValidateForException(
-                _structuralValidation,
-                data
-            );
+            return DomainValidationExecutor.ValidateForException(_structuralValidation, data);
         }
 
         /// <summary>
@@ -179,9 +164,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         ///
         /// (Builds an immutable data set used by the validation rules.)
         /// </summary>
-        private static EmailDomainValidationData BuildData(
-            OperationType operationType,
-            string value)
+        private static EmailDomainValidationData BuildData(OperationType operationType, string value)
         {
             return new EmailDomainValidationData()
             {

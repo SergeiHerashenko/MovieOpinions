@@ -52,7 +52,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
             public ValidationPriority Priority => ValidationPriority.BusinessRule;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(PhoneValidationData data)
+            public ValidationResult<ValidationFailure> Validate(PhoneValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.NationalNumber) || string.IsNullOrWhiteSpace(data.CountryCode))
                 {
@@ -75,7 +75,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
                     {
                         var fullPhone = data.CountryCode + data.NationalNumber;
 
-                        return new ValidationFailure()
+                        var failure = new ValidationFailure()
                         {
                             Error = PhoneErrors.NotAllowedPhone<Phone>(),
                             BuildException = operationType =>
@@ -85,10 +85,12 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
                                     operationType
                                 )
                         };
+
+                        return ValidationResult<ValidationFailure>.Invalid(failure);
                     }
                 }
 
-                return null;
+                return ValidationResult<ValidationFailure>.Valid();
             }
         }
     }

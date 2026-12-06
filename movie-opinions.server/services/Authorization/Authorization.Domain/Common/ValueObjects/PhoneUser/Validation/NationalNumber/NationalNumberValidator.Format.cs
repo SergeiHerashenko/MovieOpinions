@@ -46,7 +46,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
             public ValidationPriority Priority => ValidationPriority.Format;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(NationalNumberValidationData data)
+            public ValidationResult<ValidationFailure> Validate(NationalNumberValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.Value))
                 {
@@ -63,7 +63,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
 
                 if (!AllowedSymbolsRegex.IsMatch(data.Value))
                 {
-                    return new ValidationFailure()
+                    var failure = new ValidationFailure()
                     {
                         Error = NationalNumberErrors.InvalidFormatNationalNumber<PhoneNationalNumber>(),
                         BuildException = operationType =>
@@ -73,9 +73,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
                                 operationType
                             )
                     };
+
+                    return ValidationResult<ValidationFailure>.Invalid(failure);
                 }
 
-                return null;
+                return ValidationResult<ValidationFailure>.Valid();
             }
         }
     }

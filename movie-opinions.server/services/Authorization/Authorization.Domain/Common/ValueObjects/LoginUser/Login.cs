@@ -1,8 +1,8 @@
 using Authorization.Domain.Common.Enums;
+using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Models;
-using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.ValueObjects.EmailUser;
 using Authorization.Domain.Common.ValueObjects.PhoneUser;
 

@@ -26,14 +26,14 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
             public ValidationPriority Priority => ValidationPriority.Presence;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(EmailDomainValidationData data)
+            public ValidationResult<ValidationFailure> Validate(EmailDomainValidationData data)
             {
                 if (!string.IsNullOrWhiteSpace(data.Value))
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = EmailDomainErrors.EmptyEmailDomain<EmailDomainPart>(),
                     BuildException = operationType =>
@@ -42,6 +42,8 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
                             operationType
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

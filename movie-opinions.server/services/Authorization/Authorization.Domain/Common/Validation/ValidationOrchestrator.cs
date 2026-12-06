@@ -5,11 +5,13 @@ using Authorization.Domain.Common.Validation.Interfaces;
 namespace Authorization.Domain.Common.Validation
 {
     /// <summary>
-    /// Виконує доменні правила за пріоритетом
-    /// і повертає перше виявлене порушення.
+    /// Виконує доменні правила за зростанням пріоритету.
+    /// Повертає невдалий результат із першим виявленим порушенням
+    /// або успішний результат, якщо всі правила виконані.
     ///
-    /// (Executes domain rules in priority order
-    /// and returns the first detected violation.)
+    /// (Executes domain rules in ascending priority order.
+    /// Returns a failed result containing the first detected violation,
+    /// or a successful result when all rules succeed.)
     /// </summary>
     internal sealed class ValidationOrchestrator<TData, TFailure>
         where TData : class, IValidationData
@@ -25,24 +27,22 @@ namespace Authorization.Domain.Common.Validation
         /// by ascending priority.)
         /// </summary>
         /// <param name="rules">
-        /// Непорожня колекція правил для виконання.
+        /// Ненульова й непорожня колекція правил без елементів null.
         ///
-        /// (A non-empty collection of rules to execute.)
+        /// (A non-null, non-empty rule collection containing no null entries.)
         /// </param>
         /// <exception cref="DomainInvalidOperationException">
-        /// Виникає, якщо колекція правил відсутня або не містить
-        /// жодного правила.
+        /// Колекція правил відсутня, порожня або містить елементи null.
         ///
-        /// (Thrown when the rule collection is missing or contains
-        /// no validation rules.)
+        /// (The rule collection is null, empty, or contains null entries.)
         /// </exception>
         public ValidationOrchestrator(IReadOnlyCollection<IValidationRule<TData, TFailure>> rules)
         {
-            if (rules is null || rules.Count == 0)
+            if (rules is null || rules.Count == 0 || rules.Any(rule => rule is null))
             {
                 throw DomainInvalidOperationException.PreconditionFailed<ValidationOrchestrator<TData, TFailure>>(
                     nameof(ValidationOrchestrator<TData, TFailure>),
-                    "A non-empty validation rule collection.",
+                    "A non-empty validation rule collection containing no null entries.",
                     OperationType.Create,
                     context: new Dictionary<string, object>
                     {
@@ -69,25 +69,25 @@ namespace Authorization.Domain.Common.Validation
         /// (The data to validate.)
         /// </param>
         /// <returns>
-        /// Перше виявлене порушення або null,
-        /// якщо всі правила виконані.
+        /// Невдалий результат із першим виявленим порушенням
+        /// або успішний результат, якщо всі правила виконані.
         ///
-        /// (The first detected violation, or null
-        /// when all rules succeed.)
+        /// (A failed result containing the first detected violation,
+        /// or a successful result when all rules succeed.)
         /// </returns>
-        public TFailure? Validate(TData value)
+        public ValidationResult<TFailure> Validate(TData value)
         {
             foreach (var rule in _rules)
             {
-                var failure = rule.Validate(value);
+                var validationResult = rule.Validate(value);
 
-                if (failure is not null)
+                if (validationResult.IsInvalid)
                 {
-                    return failure;
+                    return validationResult;
                 }
             }
 
-            return null;
+            return ValidationResult<TFailure>.Valid();
         }
     }
 }

@@ -1,6 +1,6 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects;
-using Authorization.Domain.Results;
 using Authorization.Domain.UsersPendingRegistration.Errors;
 
 namespace Authorization.Domain.UsersPendingRegistration.ValueObjects
@@ -165,9 +165,7 @@ namespace Authorization.Domain.UsersPendingRegistration.ValueObjects
                 );
             }
 
-            return Result<RegistrationFlowToken>.Success(
-                new RegistrationFlowToken(rawRegistrationFlowToken)
-            );
+            return Result<RegistrationFlowToken>.Success(new RegistrationFlowToken(rawRegistrationFlowToken));
         }
         #endregion
     }

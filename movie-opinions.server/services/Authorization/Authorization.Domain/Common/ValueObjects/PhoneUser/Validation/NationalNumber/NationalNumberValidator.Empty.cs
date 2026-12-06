@@ -27,14 +27,14 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
             public ValidationPriority Priority => ValidationPriority.Presence;
 
             /// <inheritdoc/>
-            public ValidationFailure? Validate(NationalNumberValidationData data)
+            public ValidationResult<ValidationFailure> Validate(NationalNumberValidationData data)
             {
                 if (!string.IsNullOrWhiteSpace(data.Value))
                 {
-                    return null;
+                    return ValidationResult<ValidationFailure>.Valid();
                 }
 
-                return new ValidationFailure()
+                var failure = new ValidationFailure()
                 {
                     Error = NationalNumberErrors.EmptyNationalNumber<PhoneNationalNumber>(),
                     BuildException = operationType =>
@@ -43,6 +43,8 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
                             operationType
                         )
                 };
+
+                return ValidationResult<ValidationFailure>.Invalid(failure);
             }
         }
     }

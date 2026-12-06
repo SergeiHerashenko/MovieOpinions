@@ -1,3 +1,5 @@
+using Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.Catalog.Enums;
+
 namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.Catalog
 {
     /// <summary>

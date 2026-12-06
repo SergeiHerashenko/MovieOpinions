@@ -18,6 +18,18 @@ namespace Authorization.Domain.Users.ValueObjects
         /// </summary>
         public override Guid Value { get; }
 
+        /// <summary>
+        /// Ініціалізує ідентифікатор кореня агрегату User
+        /// переданим значенням Guid.
+        ///
+        /// (Initializes the User aggregate root identifier
+        /// with the supplied Guid value.)
+        /// </summary>
+        /// <param name="value">
+        /// Непорожнє значення ідентифікатора.
+        ///
+        /// (The non-empty identifier value.)
+        /// </param>
         private UserId(Guid value)
         {
             Value = value;

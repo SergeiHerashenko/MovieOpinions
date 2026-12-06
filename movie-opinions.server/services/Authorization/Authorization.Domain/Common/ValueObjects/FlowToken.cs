@@ -49,7 +49,9 @@ namespace Authorization.Domain.Common.ValueObjects
         /// </summary>
         protected static string GenerateValue()
         {
-            return Convert.ToBase64String(RandomNumberGenerator.GetBytes(TOKEN_SIZE_IN_BYTES));
+            return Convert.ToBase64String(
+                RandomNumberGenerator.GetBytes(TOKEN_SIZE_IN_BYTES)
+            );
         }
 
         /// <summary>

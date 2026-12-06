@@ -3,14 +3,25 @@ using Authorization.Domain.Common.Exceptions.Enums;
 namespace Authorization.Domain.Common.Exceptions.DomainException
 {
     /// <summary>
-    /// Виняток, що виникає при спробі виконати недопустиму операцію у доменному шарі.
+    /// Внутрішній виняток некоректного використання доменної операції:
+    /// доступу до недоступного значення, відсутнього колбеку
+    /// або порушення передумови.
     ///
-    /// (Exception that occurs when an attempt is made to perform an invalid operation in the domain layer.)
+    /// (Internal exception for invalid use of a domain operation:
+    /// access to an unavailable value, a missing callback,
+    /// or a violated precondition.)
     /// </summary>
-    public sealed class DomainInvalidOperationException : BaseException
+    public sealed class DomainInvalidOperationException : BaseException<DomainExceptionCode>
     {
+        /// <summary>
+        /// Передає типізований код, категорію, повідомлення,
+        /// діагностичний контекст і початковий виняток базовому конструктору.
+        ///
+        /// (Passes the typed code, category, message,
+        /// diagnostic context, and original exception to the base constructor.)
+        /// </summary>
         private DomainInvalidOperationException(
-            string exceptionCode,
+            DomainExceptionCode exceptionCode,
             ExceptionType exceptionType,
             string message,
             IReadOnlyDictionary<string, object> context,
@@ -43,9 +54,15 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// Defaults to Read.)
         /// </param>
         /// <param name="message">
-        /// Діагностичне повідомлення. Якщо null, формується стандартне.
+        /// Непорожнє діагностичне повідомлення.
+        /// Якщо null, формується стандартне повідомлення.
+        /// Порожній рядок або рядок лише з пробільних символів
+        /// відхиляється базовим конструктором.
         ///
-        /// (The diagnostic message. If null, a default message is generated.)
+        /// (A non-blank diagnostic message.
+        /// If null, a default message is generated.
+        /// An empty or whitespace-only string is rejected
+        /// by the base constructor.)
         /// </param>
         /// <param name="context">
         /// Додаткові дані, ключі яких додаються до контексту
@@ -64,6 +81,12 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (The created invalid operation exception.)
         /// </returns>
+        /// <exception cref="ArgumentException">
+        /// Передане повідомлення порожнє або складається
+        /// лише з пробільних символів.
+        ///
+        /// (The supplied message is empty or whitespace-only.)
+        /// </exception>
         public static DomainInvalidOperationException ValueAccessOnFailure<TType>(
             string valueName,
             OperationType operationType = OperationType.Read,
@@ -133,9 +156,15 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// Defaults to Read.)
         /// </param>
         /// <param name="message">
-        /// Діагностичне повідомлення. Якщо null, формується стандартне.
+        /// Непорожнє діагностичне повідомлення.
+        /// Якщо null, формується стандартне повідомлення.
+        /// Порожній рядок або рядок лише з пробільних символів
+        /// відхиляється базовим конструктором.
         ///
-        /// (The diagnostic message. If null, a default message is generated.)
+        /// (A non-blank diagnostic message.
+        /// If null, a default message is generated.
+        /// An empty or whitespace-only string is rejected
+        /// by the base constructor.)
         /// </param>
         /// <param name="context">
         /// Додаткові дані, ключі яких додаються до контексту
@@ -154,6 +183,12 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (The created invalid operation exception.)
         /// </returns>
+        /// <exception cref="ArgumentException">
+        /// Передане повідомлення порожнє або складається
+        /// лише з пробільних символів.
+        ///
+        /// (The supplied message is empty or whitespace-only.)
+        /// </exception>
         public static DomainInvalidOperationException NullCallback<TType>(
             string callbackName,
             OperationType operationType = OperationType.Read,
@@ -177,10 +212,7 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
                 }
             }
 
-            var errorMessage = message ?? BuildNullCallbackMessage<TType>(
-                callbackName,
-                operationType
-            );
+            var errorMessage = message ?? BuildNullCallbackMessage<TType>(callbackName, operationType);
 
             return new(
                 DomainExceptionCodes.DomainInvalidOperation.NullCallback,
@@ -196,9 +228,7 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (Builds the default description of a missing callback for a domain operation.)
         /// </summary>
-        private static string BuildNullCallbackMessage<TType>(
-            string callbackName,
-            OperationType operationType)
+        private static string BuildNullCallbackMessage<TType>(string callbackName, OperationType operationType)
         {
             return $"The callback '{callbackName}' is null during {operationType} for type '{typeof(TType).Name}'!";
         }
@@ -238,9 +268,15 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// Defaults to Read.)
         /// </param>
         /// <param name="message">
-        /// Діагностичне повідомлення. Якщо null, формується стандартне.
+        /// Непорожнє діагностичне повідомлення.
+        /// Якщо null, формується стандартне повідомлення.
+        /// Порожній рядок або рядок лише з пробільних символів
+        /// відхиляється базовим конструктором.
         ///
-        /// (The diagnostic message. If null, a default message is generated.)
+        /// (A non-blank diagnostic message.
+        /// If null, a default message is generated.
+        /// An empty or whitespace-only string is rejected
+        /// by the base constructor.)
         /// </param>
         /// <param name="context">
         /// Додаткові дані, ключі яких додаються до контексту
@@ -259,6 +295,12 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (The created invalid operation exception.)
         /// </returns>
+        /// <exception cref="ArgumentException">
+        /// Передане повідомлення порожнє або складається
+        /// лише з пробільних символів.
+        ///
+        /// (The supplied message is empty or whitespace-only.)
+        /// </exception>
         public static DomainInvalidOperationException PreconditionFailed<TType>(
             string sourceContext,
             string prerequisite,
@@ -284,10 +326,7 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
                 }
             }
 
-            var errorMessage = message ?? BuildPreconditionFailedMessage<TType>(
-                sourceContext,
-                prerequisite
-            );
+            var errorMessage = message ?? BuildPreconditionFailedMessage<TType>(sourceContext, prerequisite);
 
             return new(
                 DomainExceptionCodes.DomainInvalidOperation.PreconditionFailed,
@@ -303,9 +342,7 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (Builds a description of a violated precondition and its calling context.)
         /// </summary>
-        private static string BuildPreconditionFailedMessage<TType>(
-            string sourceContext,
-            string prerequisite)
+        private static string BuildPreconditionFailedMessage<TType>(string sourceContext, string prerequisite)
         {
             return $"Precondition failed in '{sourceContext}' for type '{typeof(TType).Name}'. " +
                 $"Required prerequisite '{prerequisite}' was not satisfied.";

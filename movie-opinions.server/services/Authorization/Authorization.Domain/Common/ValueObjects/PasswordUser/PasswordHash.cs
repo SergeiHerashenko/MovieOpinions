@@ -25,6 +25,20 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         /// </summary>
         public string Value { get; }
 
+        /// <summary>
+        /// Ініціалізує значення хешу попередньо перевіреним
+        /// непорожнім рядком, зберігаючи його без змін.
+        ///
+        /// (Initializes the hash value with a previously validated
+        /// non-blank string, preserving it without modification.)
+        /// </summary>
+        /// <param name="value">
+        /// Текстове значення хешу, що містить
+        /// щонайменше один непробільний символ.
+        ///
+        /// (The textual hash value containing
+        /// at least one non-whitespace character.)
+        /// </param>
         private PasswordHash(string value)
         {
             Value = value;

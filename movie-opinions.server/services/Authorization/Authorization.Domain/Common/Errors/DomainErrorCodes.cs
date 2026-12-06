@@ -23,6 +23,72 @@ namespace Authorization.Domain.Common.Errors
     public static class DomainErrorCodes
     {
         /// <summary>
+        /// Коди помилок валідації локальної частини електронної адреси.
+        ///
+        /// (Validation error codes for the local part of an email address.)
+        /// </summary>
+        public static class EmailLocal
+        {
+            private static string ErrorPrefix = "EMAIL_LOCAL";
+
+            public static readonly DomainErrorCode EmptyEmailLocal =
+                new($"{ErrorPrefix}.EMPTY_EMAIL_LOCAL");
+
+            public static readonly DomainErrorCode InvalidFormatEmailLocal =
+                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL_LOCAL");
+
+            public static readonly DomainErrorCode TooLongEmailLocal =
+                new($"{ErrorPrefix}.TOO_LONG_EMAIL_LOCAL");
+
+            public static readonly DomainErrorCode TooShortEmailLocal =
+                new($"{ErrorPrefix}.TOO_SHORT_EMAIL_LOCAL");
+        }
+
+        /// <summary>
+        /// Коди помилок валідації доменної частини електронної адреси.
+        ///
+        /// (Validation error codes for the domain part of an email address.)
+        /// </summary>
+        public static class EmailDomain
+        {
+            private static string ErrorPrefix = "EMAIL_DOMAIN";
+
+            public static readonly DomainErrorCode EmptyDomainPart =
+                new($"{ErrorPrefix}.EMPTY_DOMAIN_PART");
+
+            public static readonly DomainErrorCode NotAllowedDomainPart =
+                new($"{ErrorPrefix}.NOT_ALLOWED_DOMAIN_PART");
+
+            public static readonly DomainErrorCode InvalidFormatEmailDomain =
+                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL_DOMAIN");
+
+            public static readonly DomainErrorCode TooLongEmailDomain =
+                new($"{ErrorPrefix}.TOO_LONG_EMAIL_DOMAIN");
+
+            public static readonly DomainErrorCode TooShortEmailDomain =
+                new($"{ErrorPrefix}.TOO_SHORT_EMAIL_DOMAIN");
+        }
+
+        /// <summary>
+        /// Коди помилок валідації електронної адреси.
+        ///
+        /// (Validation error codes for an email address.)
+        /// </summary>
+        public static class Email
+        {
+            private static string ErrorPrefix = "EMAIL";
+
+            public static readonly DomainErrorCode EmptyEmail =
+                new($"{ErrorPrefix}.EMPTY_EMAIL");
+
+            public static readonly DomainErrorCode InvalidFormatEmail =
+                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL");
+
+            public static readonly DomainErrorCode TooLongEmail =
+                new($"{ErrorPrefix}.TOO_LONG_EMAIL");
+        }
+
+        /// <summary>
         /// Коди помилок валідації телефонного коду країни.
         ///
         /// (Validation error codes for a telephone country code.)
@@ -86,72 +152,6 @@ namespace Authorization.Domain.Common.Errors
         }
 
         /// <summary>
-        /// Коди помилок валідації доменної частини електронної адреси.
-        ///
-        /// (Validation error codes for the domain part of an email address.)
-        /// </summary>
-        public static class EmailDomain
-        {
-            private static string ErrorPrefix = "EMAIL_DOMAIN";
-
-            public static readonly DomainErrorCode EmptyDomainPart =
-                new($"{ErrorPrefix}.EMPTY_DOMAIN_PART");
-
-            public static readonly DomainErrorCode NotAllowedDomainPart =
-                new($"{ErrorPrefix}.NOT_ALLOWED_DOMAIN_PART");
-
-            public static readonly DomainErrorCode InvalidFormatEmailDomain =
-                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL_DOMAIN");
-
-            public static readonly DomainErrorCode TooLongEmailDomain =
-                new($"{ErrorPrefix}.TOO_LONG_EMAIL_DOMAIN");
-
-            public static readonly DomainErrorCode TooShortEmailDomain =
-                new($"{ErrorPrefix}.TOO_SHORT_EMAIL_DOMAIN");
-        }
-
-        /// <summary>
-        /// Коди помилок валідації локальної частини електронної адреси.
-        ///
-        /// (Validation error codes for the local part of an email address.)
-        /// </summary>
-        public static class EmailLocal
-        {
-            private static string ErrorPrefix = "EMAIL_LOCAL";
-
-            public static readonly DomainErrorCode EmptyEmailLocal =
-                new($"{ErrorPrefix}.EMPTY_EMAIL_LOCAL");
-
-            public static readonly DomainErrorCode InvalidFormatEmailLocal =
-                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL_LOCAL");
-
-            public static readonly DomainErrorCode TooLongEmailLocal =
-                new($"{ErrorPrefix}.TOO_LONG_EMAIL_LOCAL");
-
-            public static readonly DomainErrorCode TooShortEmailLocal =
-                new($"{ErrorPrefix}.TOO_SHORT_EMAIL_LOCAL");
-        }
-
-        /// <summary>
-        /// Коди помилок валідації електронної адреси.
-        ///
-        /// (Validation error codes for an email address.)
-        /// </summary>
-        public static class Email
-        {
-            private static string ErrorPrefix = "EMAIL";
-
-            public static readonly DomainErrorCode EmptyEmail =
-                new($"{ErrorPrefix}.EMPTY_EMAIL");
-
-            public static readonly DomainErrorCode InvalidFormatEmail =
-                new($"{ErrorPrefix}.INVALID_FORMAT_EMAIL");
-
-            public static readonly DomainErrorCode TooLongEmail =
-                new($"{ErrorPrefix}.TOO_LONG_EMAIL");
-        }
-
-        /// <summary>
         /// Коди помилок валідації незахешованого пароля.
         ///
         /// (Validation error codes for a plain password.)
@@ -199,226 +199,6 @@ namespace Authorization.Domain.Common.Errors
         }
 
         /// <summary>
-        /// Коди помилок видалення та відновлення користувача.
-        ///
-        /// (Error codes for user deletion and restoration.)
-        /// </summary>
-        public static class UserDeletion
-        {
-            private static string ErrorPrefix = "USER_DELETION";
-
-            public static readonly DomainErrorCode UserNotDeleted =
-                new($"{ErrorPrefix}.USER_NOT_DELETED");
-
-            public static readonly DomainErrorCode TooLongReason =
-                new($"{ErrorPrefix}.TOO_LONG_REASON");
-
-            public static readonly DomainErrorCode UserAlreadyRestored =
-                new($"{ErrorPrefix}.USER_ALREADY_RESTORED");
-
-            public static readonly DomainErrorCode RestorationPeriodExpired =
-                new($"{ErrorPrefix}.RESTORATION_PERIOD_EXPIRED");
-
-            public static readonly DomainErrorCode UserAlreadyDeleted =
-                new($"{ErrorPrefix}.USER_ALREADY_DELETED");
-        }
-
-        /// <summary>
-        /// Коди помилок валідації токена процесу підтвердження.
-        ///
-        /// (Validation error codes for a confirmation flow token.)
-        /// </summary>
-        public static class ConfirmationFlowToken
-        {
-            private static string ErrorPrefix = "CONFIRMATION_FLOW_TOKEN";
-
-            public static readonly DomainErrorCode Empty =
-                new($"{ErrorPrefix}.EMPTY");
-
-            public static readonly DomainErrorCode InvalidLength =
-                new($"{ErrorPrefix}.INVALID_LENGTH");
-
-            public static readonly DomainErrorCode InvalidFormat =
-                new($"{ErrorPrefix}.INVALID_FORMAT");
-        }
-
-        /// <summary>
-        /// Коди помилок операцій із відкладеними діями.
-        ///
-        /// (Error codes for operations on pending actions.)
-        /// </summary>
-        public static class PendingAction
-        {
-            private static string ErrorPrefix = "PENDING_ACTION";
-
-            public static readonly DomainErrorCode EmptyAction =
-                new($"{ErrorPrefix}.EMPTY_ACTION");
-
-            public static readonly DomainErrorCode NotFoundAction =
-                new($"{ErrorPrefix}.NOT_FOUND_ACTION");
-
-            public static readonly DomainErrorCode InvalidActionType =
-                new($"{ErrorPrefix}.INVALID_ACTION_TYPE");
-
-            public static readonly DomainErrorCode ExpiredAction =
-                new($"{ErrorPrefix}.EXPIRED_ACTION");
-
-            public static readonly DomainErrorCode ConfirmationTokenMismatch =
-                new($"{ErrorPrefix}.CONFIRMATION_TOKEN_MISMATCH");
-
-            public static readonly DomainErrorCode NoUpdateNeeded =
-                new($"{ErrorPrefix}.NO_UPDATE_NEEDED");
-
-            public static readonly DomainErrorCode ActionAlreadyExists =
-                new($"{ErrorPrefix}.ACTION_ALREADY_EXISTS");
-        }
-
-        /// <summary>
-        /// Коди помилок пошуку токена, його строку дії та переходів між статусами.
-        ///
-        /// (Error codes for token lookup, expiration, and status transitions.)
-        /// </summary>
-        public static class TokenStatus
-        {
-            private static string ErrorPrefix = "TOKEN_STATUS";
-
-            public static readonly DomainErrorCode NotFoundToken =
-                new($"{ErrorPrefix}.NOT_FOUND_TOKEN");
-
-            public static readonly DomainErrorCode ExpiredToken =
-                new($"{ErrorPrefix}.EXPIRED_TOKEN");
-
-            public static readonly DomainErrorCode InvalidStatusTransition =
-                new($"{ErrorPrefix}.INVALID_STATUS_TRANSITION");
-        }
-
-        /// <summary>
-        /// Коди помилок перетворення вхідного refresh-токена.
-        ///
-        /// (Error codes for parsing an incoming refresh token.)
-        /// </summary>
-        public static class RefreshToken
-        {
-            private static string ErrorPrefix = "REFRESH_TOKEN";
-
-            public static readonly DomainErrorCode Empty =
-                new($"{ErrorPrefix}.EMPTY");
-
-            public static readonly DomainErrorCode InvalidParseLength =
-                new($"{ErrorPrefix}.INVALID_PERSER_LENGTH");
-
-            public static readonly DomainErrorCode InvalidParseFormat =
-                new($"{ErrorPrefix}.INVALID_PERSER_FORMAT");
-        }
-
-        /// <summary>
-        /// Коди помилок валідації інформації про пристрій.
-        ///
-        /// (Validation error codes for device information.)
-        /// </summary>
-        public static class DeviceInfo
-        {
-            private static string ErrorPrefix = "DEVICE_INFO";
-
-            public static readonly DomainErrorCode EmptyOperatingSystem =
-                new($"{ErrorPrefix}.EMPTY_OPERATING_SYSTEM");
-
-            public static readonly DomainErrorCode EmptyBrowser =
-                new($"{ErrorPrefix}.EMPTY_BROWSER");
-
-            public static readonly DomainErrorCode EmptyDeviceModel =
-                new($"{ErrorPrefix}.EMPTY_DEVICE_MODEL");
-
-            public static readonly DomainErrorCode InvalidDeviceType =
-                new($"{ErrorPrefix}.INVALID_DEVICE_TYPE");
-
-            public static readonly DomainErrorCode TooLongOperatingSystem =
-                new($"{ErrorPrefix}.TOO_LONG_OPERATING_SYSTEM");
-
-            public static readonly DomainErrorCode TooLongBrowser =
-                new($"{ErrorPrefix}.TOO_LONG_BROWSER");
-
-            public static readonly DomainErrorCode TooLongDeviceModel =
-                new($"{ErrorPrefix}.TOO_LONG_DEVICE_MODEL");
-        }
-
-        /// <summary>
-        /// Коди помилок валідації IP-адреси.
-        ///
-        /// (Validation error codes for an IP address.)
-        /// </summary>
-        public static class IpAddress
-        {
-            private static string ErrorPrefix = "IP_ADDRESS";
-
-            public static readonly DomainErrorCode Empty =
-                new($"{ErrorPrefix}.EMPTY");
-
-            public static readonly DomainErrorCode InvalidFormat =
-                new($"{ErrorPrefix}.INVALID_FORMAT");
-        }
-
-        /// <summary>
-        /// Коди помилок валідації та зміни стану обмеження.
-        ///
-        /// (Error codes for restriction validation and state changes.)
-        /// </summary>
-        public static class Restriction
-        {
-            private static string ErrorPrefix = "RESTRICTION";
-
-            public static readonly DomainErrorCode EmptyNameRestriction =
-                new($"{ErrorPrefix}.EMPTY_NAME_RESTRICTION");
-
-            public static readonly DomainErrorCode InvalidNumberMinutes =
-                new($"{ErrorPrefix}.INVALID_NUMBER_MINUTES");
-
-            public static readonly DomainErrorCode AlreadyRevoked =
-                new($"{ErrorPrefix}.ALREADY_REVOKED");
-
-            public static readonly DomainErrorCode AlreadyCompleted =
-                new($"{ErrorPrefix}.ALREADY_COMPLETED");
-        }
-
-        /// <summary>
-        /// Коди помилок роботи з обмеженнями користувача та сесією обмежень.
-        ///
-        /// (Error codes for user restrictions and restriction sessions.)
-        /// </summary>
-        public static class RestrictionUser
-        {
-            private static string ErrorPrefix = "RESTRICTION_USER";
-
-            public static readonly DomainErrorCode EmptyRestrictionList =
-                new($"{ErrorPrefix}.EMPTY_RESTRICTION_LIST");
-
-            public static readonly DomainErrorCode DuplicateRestrictionIdentifiers =
-                new($"{ErrorPrefix}.DUPLICATED_RESTRICTION_IDENTIFIERS");
-
-            public static readonly DomainErrorCode NotFoundSession =
-                new($"{ErrorPrefix}.NOT_FOUND_SESSION");
-
-            public static readonly DomainErrorCode NotFoundRestriction =
-                new($"{ErrorPrefix}.NOT_FOUND_RESTRICTION");
-        }
-
-        /// <summary>
-        /// Коди помилок доступу користувача відповідно до стану облікового запису.
-        ///
-        /// (Error codes for user access based on account state.)
-        /// </summary>
-        public static class AccessUser
-        {
-            private static string ErrorPrefix = "ACCESS_USER";
-
-            public static readonly DomainErrorCode UserDeleted =
-                new($"{ErrorPrefix}.USER_DELETED");
-
-            public static readonly DomainErrorCode UserBlocked =
-                new($"{ErrorPrefix}.USER_BLOCKED");
-        }
-
-        /// <summary>
         /// Коди помилок підтвердження та переходів стану незавершеної реєстрації.
         ///
         /// (Error codes for pending registration confirmation and status transitions.)
@@ -438,32 +218,6 @@ namespace Authorization.Domain.Common.Errors
 
             public static readonly DomainErrorCode RegistrationNotExpired =
                 new($"{ErrorPrefix}.REGISTRATION_NOT_EXPIRED");
-        }
-
-        public static class PasswordResetFlowToken
-        {
-            private static string ErrorPrefix = "PASSWORD_RESET_FLOW_TOKEN";
-
-            public static readonly DomainErrorCode Empty =
-                new($"{ErrorPrefix}.EMPTY");
-
-            public static readonly DomainErrorCode InvalidLength =
-                new($"{ErrorPrefix}.INVALID_LENGTH");
-
-            public static readonly DomainErrorCode InvalidFormat =
-                new($"{ErrorPrefix}.INVALID_FORMAT");
-
-            public static readonly DomainErrorCode ResetTokenMismatch =
-                new($"{ErrorPrefix}.RESET_TOKEN_MISMATCH");
-        }
-
-        public static class PasswordReset
-        {
-            private static string ErrorPrefix = "PASSWORD_RESET";
-
-            public static readonly DomainErrorCode ExpiredReset =
-                new($"{ErrorPrefix}.EXPIRED_RESET");
-            new ($"{ErrorPrefix}.EXPIRED_RESET");
         }
     }
 }

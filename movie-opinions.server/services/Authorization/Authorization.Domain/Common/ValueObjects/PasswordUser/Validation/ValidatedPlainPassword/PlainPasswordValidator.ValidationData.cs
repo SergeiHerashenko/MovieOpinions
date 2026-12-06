@@ -12,7 +12,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
         /// (Contains the plaintext password and operation context
         /// required by the PlainPassword validation rules.)
         /// </summary>
-        private sealed class PlainPasswordValidationData : IHasOperationType
+        private sealed class PlainPasswordValidationData : IHasOperationType, IValidationData
         {
             /// <inheritdoc/>
             public required OperationType OperationType { get; init; }

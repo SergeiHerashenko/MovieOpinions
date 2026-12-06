@@ -1,8 +1,8 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Models;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryCode;
-using Authorization.Domain.Results;
 
 namespace Authorization.Domain.Common.ValueObjects.PhoneUser
 {
@@ -30,6 +30,18 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         /// </summary>
         public string Value { get; }
 
+        /// <summary>
+        /// Ініціалізує міжнародний телефонний код
+        /// попередньо перевіреним нормалізованим значенням.
+        ///
+        /// (Initializes an international telephone country code
+        /// with a previously validated normalized value.)
+        /// </summary>
+        /// <param name="value">
+        /// Перевірене нормалізоване значення телефонного коду.
+        ///
+        /// (The validated normalized country-code value.)
+        /// </param>
         private PhoneCountryCode(string value)
         {
             Value = value;
@@ -66,19 +78,16 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         /// (Thrown when an internal precondition or the validation-rule
         /// execution order is violated.)
         /// </exception>
-        public static Result<PhoneCountryCode> Create(string rawCountryCode)
+        public static Result<PhoneCountryCode> Create(string? rawCountryCode)
         {
             var normalizedCountryCode = rawCountryCode?.Trim()
                 ?? string.Empty;
 
-            var failure = CountryCodeValidator.ValidateForError(
-                OperationType.Create,
-                normalizedCountryCode
-            );
+            var failure = CountryCodeValidator.ValidateForError(OperationType.Create, normalizedCountryCode);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                return Result<PhoneCountryCode>.Failure(failure.Value);
+                return Result<PhoneCountryCode>.Failure(failure.Failure);
             }
 
             return Result<PhoneCountryCode>.Success(new PhoneCountryCode(normalizedCountryCode));
@@ -119,14 +128,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         /// </exception>
         public static PhoneCountryCode Restore(string storedCountryCode)
         {
-            var failure = CountryCodeValidator.ValidateForException(
-                OperationType.Restore,
-                storedCountryCode
-            );
+            var failure = CountryCodeValidator.ValidateForException(OperationType.Restore, storedCountryCode);
 
-            if (failure is not null)
+            if (failure.IsInvalid)
             {
-                throw failure.Value;
+                throw failure.Failure;
             }
 
             return new PhoneCountryCode(storedCountryCode);

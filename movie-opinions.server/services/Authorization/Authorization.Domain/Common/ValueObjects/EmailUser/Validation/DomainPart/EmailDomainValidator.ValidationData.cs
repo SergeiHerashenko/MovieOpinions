@@ -13,7 +13,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         /// (Contains the email domain value and domain-operation
         /// context supplied to the validation rules.)
         /// </summary>
-        private sealed class EmailDomainValidationData : IHasOperationType
+        private sealed class EmailDomainValidationData : IHasOperationType, IValidationData
         {
             /// <inheritdoc/>
             public required OperationType OperationType { get; init; }

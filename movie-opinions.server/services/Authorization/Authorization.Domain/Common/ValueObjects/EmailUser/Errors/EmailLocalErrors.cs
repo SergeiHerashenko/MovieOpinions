@@ -26,9 +26,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooLongEmailLocal<TType>(
-            int actualLength,
-            int maximumLength)
+        public static Error TooLongEmailLocal<TType>(int actualLength, int maximumLength)
             => new(
                 DomainErrorCodes.EmailLocal.TooLongEmailLocal,
                 $"Email local part length '{actualLength}' exceeds the maximum " +
@@ -36,9 +34,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Errors
                 ErrorType.Validation
             );
 
-        public static Error TooShortEmailLocal<TType>(
-            int actualLength,
-            int minimumLength)
+        public static Error TooShortEmailLocal<TType>(int actualLength, int minimumLength)
             => new(
                 DomainErrorCodes.EmailLocal.TooShortEmailLocal,
                 $"Email local part length '{actualLength}' is shorter than the minimum " +
