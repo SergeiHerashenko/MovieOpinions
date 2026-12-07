@@ -21,21 +21,22 @@ namespace Authorization.Domain.Users.Entities.UsersPasswordReset.Errors
         public static Error AlreadyExistsReset<TType>()
             => new(
                 DomainErrorCodes.PasswordReset.ResetAlreadyExists,
-                "",
+                $"An active password reset request already exists. Owner: '{typeof(TType).Name}'.",
                 ErrorType.Forbidden
             );
 
         public static Error EmptyReset<TType>()
             => new(
                 DomainErrorCodes.PasswordReset.EmptyReset,
-                "",
+                $"The user has no current password reset request. Owner: '{typeof(TType).Name}'.",
                 ErrorType.Validation
             );
 
         public static Error NotFoundReset<TType>()
             => new(
                 DomainErrorCodes.PasswordReset.NotFoundReset,
-                "",
+                $"The requested password reset does not match the user's current request. " +
+                $"Owner: '{typeof(TType).Name}'.",
                 ErrorType.NotFound
             );
     }

@@ -238,7 +238,25 @@ namespace Authorization.Domain.Users.Aggregate
 
             ValidatePasswordReset(userId, createdAt, userPasswordReset);
 
+            ValidateDeletedUserConsistency(
+                userId,
+                login,
+                lastLoginAt,
+                refreshTokenData,
+                pendingAction,
+                deletion,
+                userPasswordReset
+            );
+
             ValidateRefreshTokensAgainstBan(userId, restrictionSessionData, refreshTokenData);
+
+            ValidateActivitiesAgainstCurrentBan(
+                userId,
+                lastLoginAt,
+                restrictionSessionData,
+                pendingAction,
+                userPasswordReset
+            );
 
             ValidateAggregateUpdateConsistency(
                 userId,
@@ -1233,6 +1251,47 @@ namespace Authorization.Domain.Users.Aggregate
                 }
             }
         }
+
+        private static void ValidateDeletedUserConsistency(
+            UserId userId,
+            Login login,
+            DateTimeOffset? lastLoginAt,
+            IReadOnlyCollection<UserRefreshToken> refreshTokens,
+            UserPendingAction? pendingAction,
+            UserDeletion? deletion,
+            UserPasswordReset? passwordReset)
+        {
+            if (deletion is null)
+            {
+                return;
+            }
+
+            var hasActivityAfterDeletion =
+                (lastLoginAt is not null && lastLoginAt.Value > deletion.CreatedAt) ||
+                (pendingAction is not null && pendingAction.CreatedAt > deletion.CreatedAt) ||
+                (passwordReset is not null && passwordReset.CreatedAt > deletion.CreatedAt);
+
+            if (refreshTokens.Count == 0 && deletion.Login == login && !hasActivityAfterDeletion)
+            {
+                return;
+            }
+
+            throw DomainInvariantViolationException.BrokenState<User>(
+                "The current deletion must be consistent with the user's login, sessions, and activity timestamps.",
+                new Dictionary<string, object?>
+                {
+                    ["UserId"] = userId.Value,
+                    ["DeletionId"] = deletion.Id.Value,
+                    ["DeletionCreatedAt"] = deletion.CreatedAt,
+                    ["RefreshTokenCount"] = refreshTokens.Count,
+                    ["LoginMatchesDeletionSnapshot"] = deletion.Login == login,
+                    ["LastLoginAt"] = lastLoginAt,
+                    ["PendingActionCreatedAt"] = pendingAction?.CreatedAt,
+                    ["PasswordResetCreatedAt"] = passwordReset?.CreatedAt
+                },
+                OperationType.Restore
+            );
+        }
         #endregion
 
         #region Shared Validation Helpers
@@ -1578,6 +1637,49 @@ namespace Authorization.Domain.Users.Aggregate
                     (userPasswordReset.CreatedAt, nameof(userPasswordReset.CreatedAt))
                 );
             }
+        }
+
+        private static void ValidateActivitiesAgainstCurrentBan(
+            UserId userId,
+            DateTimeOffset? lastLoginAt,
+            IReadOnlyCollection<UserRestrictionSession> restrictionSessions,
+            UserPendingAction? pendingAction,
+            UserPasswordReset? passwordReset)
+        {
+            var ban = restrictionSessions
+                .FirstOrDefault(x => x.RestrictionType == RestrictionType.Ban);
+
+            if (ban is null)
+            {
+                return;
+            }
+
+            var banEnd = ban.GetExpirationDate();
+
+            bool OccurredInsideBan(DateTimeOffset? timestamp) =>
+                timestamp is not null && timestamp.Value > ban.CreatedAt && timestamp.Value < banEnd;
+
+            if (!OccurredInsideBan(lastLoginAt) &&
+                !OccurredInsideBan(pendingAction?.CreatedAt) &&
+                !OccurredInsideBan(passwordReset?.CreatedAt))
+            {
+                return;
+            }
+
+            throw DomainInvariantViolationException.BrokenState<User>(
+                "Successful login and new user requests cannot occur inside a ban interval.",
+                new Dictionary<string, object?>
+                {
+                    ["UserId"] = userId.Value,
+                    ["BanSessionId"] = ban.Id.Value,
+                    ["BanCreatedAt"] = ban.CreatedAt,
+                    ["BanExpiresAt"] = banEnd,
+                    ["LastLoginAt"] = lastLoginAt,
+                    ["PendingActionCreatedAt"] = pendingAction?.CreatedAt,
+                    ["PasswordResetCreatedAt"] = passwordReset?.CreatedAt
+                },
+                OperationType.Restore
+            );
         }
         #endregion
     }

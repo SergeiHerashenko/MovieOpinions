@@ -26,11 +26,10 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         /// </summary>
         private sealed class RegexEmailDomainRule : IValidationRule<EmailDomainValidationData, ValidationFailure>
         {
-            private static readonly Regex EmailDomainRegex =
-                new(
-                    @"\A(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}\z",
-                    RegexOptions.Compiled | RegexOptions.IgnoreCase
-                );
+            private static readonly Regex EmailDomainRegex = new(
+                @"\A(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}\z",
+                RegexOptions.Compiled
+            );
 
             /// <inheritdoc/>
             public ValidationPriority Priority => ValidationPriority.Format;

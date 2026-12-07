@@ -3,7 +3,6 @@ using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.AggregateChanges.SessionRestriction;
-using Authorization.Domain.Users.AggregateChanges.Users;
 using Authorization.Domain.Users.DomainEvents.SessionRestriction;
 using Authorization.Domain.Users.Entities.UsersRestriction;
 using Authorization.Domain.Users.Entities.UsersRestriction.Errors;
@@ -163,10 +162,6 @@ namespace Authorization.Domain.Users.Aggregate
             ApplyRestrictionRemovalPlans(removalPlansResult.Value, now);
 
             RecordRestrictionRemovalEventsAndChanges(removalPlansResult.Value, now);
-
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result.Success();
         }

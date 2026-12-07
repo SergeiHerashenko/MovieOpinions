@@ -2,7 +2,6 @@ using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.AggregateChanges.Deletion;
-using Authorization.Domain.Users.AggregateChanges.Users;
 using Authorization.Domain.Users.DomainEvents.Deletion;
 using Authorization.Domain.Users.Entities.UsersDeletion;
 using Authorization.Domain.Users.Entities.UsersDeletion.Errors;
@@ -76,10 +75,6 @@ namespace Authorization.Domain.Users.Aggregate
 
             AddAggregateChange(new UserDeletionCreated(deletion, now));
 
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
-
             return Result.Success();
         }
 
@@ -134,13 +129,10 @@ namespace Authorization.Domain.Users.Aggregate
             }
 
             _deletion = null;
-            UpdatedAt = now;
 
             AddDomainEvent(new UserAccountRestoredEvent(Id, deletion.Id, deletion.Login, now));
 
             AddAggregateChange(new UserDeletionUpdated(deletion, now));
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result.Success();
         }
@@ -199,10 +191,6 @@ namespace Authorization.Domain.Users.Aggregate
             AddDomainEvent(new UserAccountDeletionFinalizedEvent(Id, deletion.Id, deletion.Login, now));
 
             AddAggregateChange(new UserDeletionUpdated(deletion, now));
-
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return true;
         }

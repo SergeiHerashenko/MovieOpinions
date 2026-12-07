@@ -3,7 +3,6 @@ using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.AggregateChanges.Action;
-using Authorization.Domain.Users.AggregateChanges.Users;
 using Authorization.Domain.Users.Entities.UsersPendingAction.Errors;
 using Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects;
 
@@ -140,13 +139,9 @@ namespace Authorization.Domain.Users.Aggregate
 
             currentAction.MarkAsCancelled(confirmationToken, now);
 
-            UpdatedAt = now;
-
             _action = null;
 
             AddAggregateChange(new UserPendingActionUpdated(currentAction, now));
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result.Success();
         }

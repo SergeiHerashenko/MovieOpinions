@@ -323,10 +323,6 @@ namespace Authorization.Domain.Users.Aggregate
                 now)
             );
 
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
-
             return Result<UserPendingAction>.Success(pendingAction);
         }
         #endregion

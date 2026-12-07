@@ -24,9 +24,21 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
             /// <inheritdoc/>
             public ValidationResult<ValidationFailure> Validate(DeviceInfoValidationData data)
             {
-                return ValidateOperatingSystem(data.OperatingSystem)
-                    ?? ValidateBrowser(data.Browser)
-                    ?? ValidateDeviceModel(data.DeviceModel);
+                var operatingSystemResult = ValidateOperatingSystem(data.OperatingSystem);
+
+                if (operatingSystemResult.IsInvalid)
+                {
+                    return operatingSystemResult;
+                }
+
+                var browserResult = ValidateBrowser(data.Browser);
+
+                if (browserResult.IsInvalid)
+                {
+                    return browserResult;
+                }
+
+                return ValidateDeviceModel(data.DeviceModel);
             }
 
             /// <summary>

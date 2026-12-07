@@ -4,7 +4,6 @@ using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.AggregateChanges.Restriction;
 using Authorization.Domain.Users.AggregateChanges.SessionRestriction;
-using Authorization.Domain.Users.AggregateChanges.Users;
 using Authorization.Domain.Users.Contracts;
 using Authorization.Domain.Users.DomainEvents.SessionRestriction;
 using Authorization.Domain.Users.Entities.UsersRestriction;
@@ -160,10 +159,6 @@ namespace Authorization.Domain.Users.Aggregate
             {
                 TerminateAllRefreshToken(now);
             }
-
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result.Success();
         }

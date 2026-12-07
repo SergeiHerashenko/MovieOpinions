@@ -92,7 +92,11 @@ namespace Authorization.Domain.Users.Aggregate
                 return result;
             }
 
+            UpdatedAt = now;
+
             AddDomainEvent(new UserLoginChangeConfirmedEvent(Id, actionId, previousLogin, Login, now));
+
+            AddAggregateChange(new UserUpdated(this, now));
 
             return Result.Success();
         }
@@ -175,7 +179,11 @@ namespace Authorization.Domain.Users.Aggregate
                 return result;
             }
 
+            UpdatedAt = now;
+
             AddDomainEvent(new UserPasswordChangeConfirmedEvent(Id, actionId, Login, now));
+
+            AddAggregateChange(new UserUpdated(this, now));
 
             return Result.Success();
         }
@@ -420,13 +428,9 @@ namespace Authorization.Domain.Users.Aggregate
 
             currentAction.MarkAsConfirmed(confirmationToken, now);
 
-            UpdatedAt = now;
-
             _action = null;
 
             AddAggregateChange(new UserPendingActionUpdated(currentAction, now));
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result.Success();
         }

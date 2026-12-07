@@ -3,7 +3,6 @@ using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.AggregateChanges.RefreshTokens;
-using Authorization.Domain.Users.AggregateChanges.Users;
 using Authorization.Domain.Users.Entities.UsersRefreshToken;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.Enums;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.Errors;
@@ -123,10 +122,6 @@ namespace Authorization.Domain.Users.Aggregate
             _refreshTokens.Add(refreshToken);
 
             AddAggregateChange(new UserRefreshTokenCreated(refreshToken, now));
-
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result<UserRefreshToken>.Success(refreshToken);
         }
@@ -335,10 +330,6 @@ namespace Authorization.Domain.Users.Aggregate
                     now)
                 );
             }
-
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
         }
 
         /// <summary>
@@ -434,10 +425,6 @@ namespace Authorization.Domain.Users.Aggregate
                     refreshToken.RevokedAt,
                     now)
                 );
-
-                UpdatedAt = now;
-
-                AddAggregateChange(new UserUpdated(this, now));
             }
 
             return operationResult;

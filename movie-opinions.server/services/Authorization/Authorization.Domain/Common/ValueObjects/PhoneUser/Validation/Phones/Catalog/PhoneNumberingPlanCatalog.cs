@@ -477,7 +477,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Guinea-Bissau", new PhoneInfo
                 {
                     CountryCodes = ["+245"],
-                    NationalNumberLengths = [7]
+                    NationalNumberLengths = [7, 9]
                 }
             },
 
@@ -533,7 +533,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Somalia", new PhoneInfo
                 {
                     CountryCodes = ["+252"],
-                    NationalNumberLengths = [9]
+                    NationalNumberLengths = [8, 9]
                 }
             },
 
@@ -853,7 +853,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Bulgaria", new PhoneInfo
                 {
                     CountryCodes = ["+359"],
-                    NationalNumberLengths = [9]
+                    NationalNumberLengths = [8, 9]
                 }
             },
 
@@ -1093,7 +1093,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Austria", new PhoneInfo
                 {
                     CountryCodes = ["+43"],
-                    NationalNumberLengths = [10, 11, 12, 13]
+                    NationalNumberLengths = [7, 8, 9, 10, 11, 12, 13]
                 }
             },
 
@@ -1605,7 +1605,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Niue", new PhoneInfo
                 {
                     CountryCodes = ["+683"],
-                    NationalNumberLengths = [4]
+                    NationalNumberLengths = [4, 7]
                 }
             },
 
@@ -1637,7 +1637,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Tuvalu", new PhoneInfo
                 {
                     CountryCodes = ["+688"],
-                    NationalNumberLengths = [7]
+                    NationalNumberLengths = [6, 7]
                 }
             },
 
