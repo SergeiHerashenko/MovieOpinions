@@ -258,17 +258,7 @@ namespace Authorization.Domain.Users.Aggregate
                 userPasswordReset
             );
 
-            ValidateAggregateUpdateConsistency(
-                userId,
-                updatedAt,
-                failedPasswordAttempts,
-                restrictionData,
-                restrictionSessionData,
-                refreshTokenData,
-                pendingAction,
-                deletion,
-                userPasswordReset
-            );
+            ValidateAggregateUpdateConsistency(userId, updatedAt, failedPasswordAttempts);
 
             return new User(
                 userId,
@@ -1434,207 +1424,22 @@ namespace Authorization.Domain.Users.Aggregate
         #endregion
 
         #region Validate Aggregate Update Consistency
-        /// <summary>
-        /// Перевіряє узгодженість загального часу оновлення User
-        /// зі станом лічильника невдалих спроб та відомими датами
-        /// пов’язаних сутностей.
-        ///
-        /// За наявності поточних дочірніх сутностей або ненульового
-        /// лічильника загальний час оновлення повинен бути заданий.
-        /// Він не може передувати датам створення дітей
-        /// та власному часу оновлення поточного запису видалення.
-        ///
-        /// (Validates the aggregate-wide User update timestamp against
-        /// the failed password attempt count and known timestamps
-        /// of related entities.
-        ///
-        /// When current child entities are present or the attempt count
-        /// is nonzero, the aggregate-wide update timestamp must be set.
-        /// It must not precede child creation timestamps or the current
-        /// deletion record's own update timestamp.)
-        /// </summary>
-        /// <remarks>
-        /// Виконується після перевірки базового стану користувача,
-        /// складу колекцій, належності та допустимих станів дітей.
-        ///
-        /// Строки дії та інші майбутні дедлайни не порівнюються
-        /// із загальним часом оновлення.
-        ///
-        /// (Runs after the user's core state, collection contents,
-        /// entity ownership, and permitted child states are validated.
-        ///
-        /// Expiration times and other future deadlines are not compared
-        /// against the aggregate-wide update timestamp.)
-        /// </remarks>
-        /// <param name="userId">
-        /// Ідентифікатор відновлюваного користувача.
-        ///
-        /// (Identifier of the user being restored.)
-        /// </param>
-        /// <param name="userUpdatedAt">
-        /// Час останньої фактичної зміни всього агрегату User.
-        ///
-        /// (Time of the last actual change to the entire User aggregate.)
-        /// </param>
-        /// <param name="failedPasswordAttempts">
-        /// Попередньо перевірений лічильник невдалих спроб введення пароля.
-        ///
-        /// (Previously validated failed password attempt count.)
-        /// </param>
-        /// <param name="restrictions">
-        /// Попередньо перевірені поточні обмеження.
-        ///
-        /// (Previously validated current restrictions.)
-        /// </param>
-        /// <param name="restrictionSessions">
-        /// Попередньо перевірені поточні сесії обмежень.
-        ///
-        /// (Previously validated current restriction sessions.)
-        /// </param>
-        /// <param name="refreshTokens">
-        /// Попередньо перевірені поточні refresh-токени.
-        ///
-        /// (Previously validated current refresh tokens.)
-        /// </param>
-        /// <param name="pendingAction">
-        /// Попередньо перевірена поточна незавершена дія або null.
-        ///
-        /// (Previously validated current pending action, or null.)
-        /// </param>
-        /// <param name="deletion">
-        /// Попередньо перевірений поточний запис видалення або null.
-        ///
-        /// (Previously validated current deletion record, or null.)
-        /// </param>
-        /// <param name="userPasswordReset">
-        /// Попередньо перевірений поточний запис скидання пароля
-        /// або null.
-        ///
-        /// (Previously validated current password reset record,
-        /// or null.)
-        /// </param>
-        /// <exception cref="DomainInvariantViolationException">
-        /// Виникає, якщо стан агрегату свідчить про виконану зміну,
-        /// але загальний час оновлення відсутній.
-        ///
-        /// (Thrown when the aggregate state indicates a completed change,
-        /// but the aggregate-wide update timestamp is missing.)
-        /// </exception>
-        /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо загальний час оновлення передує відомій
-        /// даті створення або оновлення пов’язаної сутності.
-        ///
-        /// (Thrown when the aggregate-wide update timestamp precedes
-        /// a known creation or update timestamp of a related entity.)
-        /// </exception>
         private static void ValidateAggregateUpdateConsistency(
             UserId userId,
             DateTimeOffset? userUpdatedAt,
-            int failedPasswordAttempts,
-            IReadOnlyCollection<UserRestriction> restrictions,
-            IReadOnlyCollection<UserRestrictionSession> restrictionSessions,
-            IReadOnlyCollection<UserRefreshToken> refreshTokens,
-            UserPendingAction? pendingAction,
-            UserDeletion? deletion,
-            UserPasswordReset? userPasswordReset)
+            int failedPasswordAttempts)
         {
-            var requiresUpdateAt =
-                failedPasswordAttempts > 0 ||
-                restrictions.Count > 0 ||
-                restrictionSessions.Count > 0 ||
-                refreshTokens.Count > 0 ||
-                pendingAction is not null ||
-                deletion is not null ||
-                userPasswordReset is not null;
-
-            if (!requiresUpdateAt)
-            {
-                return;
-            }
-
-            if (userUpdatedAt is null)
+            if (failedPasswordAttempts > 0 && userUpdatedAt is null)
             {
                 throw DomainInvariantViolationException.BrokenState<User>(
-                    "User.UpdatedAt must be set when the aggregate contains " +
-                    "related state or recorded failed password attempts.",
+                    "User.UpdatedAt must be set when failed password attempts are recorded.",
                     new Dictionary<string, object?>
                     {
                         ["UserId"] = userId.Value,
                         ["UserUpdatedAt"] = userUpdatedAt,
-                        ["FailedPasswordAttempts"] = failedPasswordAttempts,
-                        ["RestrictionCount"] = restrictions.Count,
-                        ["RestrictionSessionCount"] = restrictionSessions.Count,
-                        ["RefreshTokenCount"] = refreshTokens.Count,
-                        ["PendingActionId"] = pendingAction?.Id.Value,
-                        ["DeletionId"] = deletion?.Id.Value,
-                        ["PasswordResetId"] = userPasswordReset?.Id.Value
+                        ["FailedPasswordAttempts"] = failedPasswordAttempts
                     },
                     OperationType.Restore
-                );
-            }
-
-            var aggregateUpdatedAt = userUpdatedAt.Value;
-
-            foreach (var restriction in restrictions)
-            {
-                DomainGuard.AgainstEarlierThan<User>(
-                    OperationType.Restore,
-                    (aggregateUpdatedAt, nameof(aggregateUpdatedAt)),
-                    (restriction.CreatedAt, nameof(restriction.CreatedAt))
-                );
-            }
-
-            foreach (var session in restrictionSessions)
-            {
-                DomainGuard.AgainstEarlierThan<User>(
-                    OperationType.Restore,
-                    (aggregateUpdatedAt, nameof(aggregateUpdatedAt)),
-                    (session.CreatedAt, nameof(session.CreatedAt))
-                );
-            }
-
-            foreach (var refreshToken in refreshTokens)
-            {
-                DomainGuard.AgainstEarlierThan<User>(
-                    OperationType.Restore,
-                    (aggregateUpdatedAt, nameof(aggregateUpdatedAt)),
-                    (refreshToken.CreatedAt, nameof(refreshToken.CreatedAt))
-                );
-            }
-
-            if (pendingAction is not null)
-            {
-                DomainGuard.AgainstEarlierThan<User>(
-                    OperationType.Restore,
-                    (aggregateUpdatedAt, nameof(aggregateUpdatedAt)),
-                    (pendingAction.CreatedAt, nameof(pendingAction.CreatedAt))
-                );
-            }
-
-            if (deletion is not null)
-            {
-                DomainGuard.AgainstEarlierThan<User>(
-                    OperationType.Restore,
-                    (aggregateUpdatedAt, nameof(aggregateUpdatedAt)),
-                    (deletion.CreatedAt, nameof(deletion.CreatedAt))
-                );
-
-                if (deletion.UpdatedAt is not null)
-                {
-                    DomainGuard.AgainstEarlierThan<User>(
-                        OperationType.Restore,
-                        (aggregateUpdatedAt, nameof(aggregateUpdatedAt)),
-                        (deletion.UpdatedAt.Value, nameof(deletion.UpdatedAt))
-                    );
-                }
-            }
-
-            if (userPasswordReset is not null)
-            {
-                DomainGuard.AgainstEarlierThan<User>(
-                    OperationType.Restore,
-                    (aggregateUpdatedAt, nameof(aggregateUpdatedAt)),
-                    (userPasswordReset.CreatedAt, nameof(userPasswordReset.CreatedAt))
                 );
             }
         }

@@ -249,76 +249,13 @@ namespace Authorization.Domain.Users.Aggregate
             );
         }
 
-        /// <summary>
-        /// Завершує дію всіх refresh-токенів із поточної колекції агрегату.
-        ///
-        /// Для кожного токена визначається кінцевий статус: Expired,
-        /// якщо строк дії вже минув, або Revoked в іншому випадку.
-        /// Після переходу токен вилучається з поточної колекції,
-        /// а його оновлення записується до змін агрегату.
-        ///
-        /// (Terminates all refresh tokens in the aggregate's current collection.
-        ///
-        /// Each token receives its final status: Expired if its lifetime
-        /// has elapsed, or Revoked otherwise. After the transition, the token
-        /// is removed from the current collection and its update is recorded
-        /// among the aggregate changes.)
-        /// </summary>
-        /// <remarks>
-        /// Поточна колекція повинна містити лише токени зі збереженим
-        /// статусом Active, зокрема ті, строк дії яких уже минув.
-        ///
-        /// UpdatedAt оновлюється, якщо було завершено хоча б один токен.
-        /// Порожня колекція не спричиняє зміни дати.
-        ///
-        /// Метод змінює стан агрегату в пам’яті та реєструє зміни
-        /// для подальшого збереження. У разі винятку вже виконані
-        /// зміни в пам’яті автоматично не відкочуються.
-        ///
-        /// (The current collection must contain only tokens whose stored
-        /// status is Active, including tokens whose lifetime has elapsed.
-        ///
-        /// UpdatedAt is updated if at least one token is terminated.
-        /// An empty collection does not change the timestamp.
-        ///
-        /// The method changes the aggregate's in-memory state and records
-        /// changes for subsequent persistence. If an exception occurs,
-        /// in-memory changes already applied are not automatically reverted.)
-        /// </remarks>
-        /// <param name="now">
-        /// Єдиний час операції для завершення всіх токенів.
-        ///
-        /// (The operation timestamp used to terminate every token.)
-        /// </param>
-        /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо час операції порушує часові вимоги
-        /// агрегату або передує часу створення одного з токенів.
-        ///
-        /// (Thrown when the operation time violates the aggregate's timestamp
-        /// requirements or precedes the creation time of a token.)
-        /// </exception>
-        /// <exception cref="DomainInvalidOperationException">
-        /// Виникає, якщо токен із поточної колекції
-        /// не має статусу Active.
-        ///
-        /// (Thrown when a token in the current collection
-        /// does not have Active status.)
-        /// </exception>
         public void TerminateAllRefreshToken(DateTimeOffset now)
         {
-            EnsureValidOperationTimestamp(now);
-
-            var refreshTokens = _refreshTokens.ToArray();
-
-            if (refreshTokens.Length == 0)
-            {
-                return;
-            }
+            var refreshTokens = PrepareRefreshTokenTermination(now);
 
             foreach (var refreshToken in refreshTokens)
             {
                 refreshToken.Terminate(now);
-
                 _refreshTokens.Remove(refreshToken);
 
                 AddAggregateChange(new UserRefreshTokenUpdated(
@@ -330,6 +267,20 @@ namespace Authorization.Domain.Users.Aggregate
                     now)
                 );
             }
+        }
+
+        private UserRefreshToken[] PrepareRefreshTokenTermination(DateTimeOffset now)
+        {
+            EnsureValidOperationTimestamp(now);
+
+            var refreshTokens = _refreshTokens.ToArray();
+
+            foreach (var refreshToken in refreshTokens)
+            {
+                refreshToken.ValidateCanTerminate(now);
+            }
+
+            return refreshTokens;
         }
 
         /// <summary>

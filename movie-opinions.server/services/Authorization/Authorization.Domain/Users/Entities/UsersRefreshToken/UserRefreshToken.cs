@@ -616,47 +616,7 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
             );
         }
 
-        /// <summary>
-        /// Завершує дію активного refresh-токена.
-        /// Якщо строк дії вже минув, переводить токен у стан Expired.
-        /// Інакше переводить токен у стан Revoked та встановлює RevokedAt.
-        ///
-        /// (Terminates an active refresh token.
-        /// If its lifetime has elapsed, transitions it to Expired.
-        /// Otherwise, transitions it to Revoked and assigns RevokedAt.)
-        /// </summary>
-        /// <remarks>
-        /// Метод призначений для токенів зі збереженим статусом Active.
-        /// Завершення строку дії такого токена є звичайним сценарієм
-        /// і не спричиняє відмови.
-        ///
-        /// Метод змінює лише стан самої сутності. Вилучення токена
-        /// з поточної колекції та реєстрацію зміни виконує агрегат.
-        ///
-        /// (The method is intended for tokens whose stored status is Active.
-        /// An elapsed lifetime is a normal scenario and does not cause
-        /// the operation to fail.
-        ///
-        /// The method changes only the entity's own state. Removing the token
-        /// from the current collection and recording its change are handled
-        /// by the aggregate.)
-        /// </remarks>
-        /// <param name="now">
-        /// Час завершення дії токена.
-        ///
-        /// (The token termination time.)
-        /// </param>
-        /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо час операції передує часу створення токена.
-        ///
-        /// (Thrown when the operation time precedes the token creation time.)
-        /// </exception>
-        /// <exception cref="DomainInvalidOperationException">
-        /// Виникає, якщо токен не має статусу Active.
-        ///
-        /// (Thrown when the token does not have Active status.)
-        /// </exception>
-        internal void Terminate(DateTimeOffset now)
+        internal void ValidateCanTerminate(DateTimeOffset now)
         {
             DomainGuard.AgainstEarlierThan<UserRefreshToken>(
                 OperationType.Update,
@@ -678,6 +638,11 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
                     }
                 );
             }
+        }
+
+        internal void Terminate(DateTimeOffset now)
+        {
+            ValidateCanTerminate(now);
 
             if (TryMarkAsExpired(now))
             {

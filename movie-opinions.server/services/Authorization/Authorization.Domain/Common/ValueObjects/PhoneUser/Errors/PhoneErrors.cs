@@ -37,5 +37,12 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Errors
                 $"Owner: '{typeof(TType).Name}'.",
                 ErrorType.Validation
             );
+
+        public static Error MobileNumberRequired<TType>()
+            => new(
+                DomainErrorCodes.Phone.MobileNumberRequired,
+                "Only unambiguously mobile phone numbers are allowed.",
+                ErrorType.Forbidden
+            );
     }
 }

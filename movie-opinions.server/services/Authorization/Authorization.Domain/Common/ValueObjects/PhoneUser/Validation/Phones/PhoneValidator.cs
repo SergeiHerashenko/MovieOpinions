@@ -32,7 +32,8 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
         private static readonly
             ValidationOrchestrator<PhoneValidationData, ValidationFailure> _creationPolicyValidation = new(
                 [
-                    new NotAllowedPhoneRule()
+                    new NotAllowedPhoneRule(),
+                    new MobileOnlyPhoneRule()
                 ]
             );
 

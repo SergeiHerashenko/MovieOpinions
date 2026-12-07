@@ -2,7 +2,6 @@ using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.AggregateChanges.ResetPassword;
-using Authorization.Domain.Users.AggregateChanges.Users;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.Errors;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects;
 
@@ -51,13 +50,9 @@ namespace Authorization.Domain.Users.Aggregate
 
             currentReset.MarkAsCancelled(passwordResetFlowToken, now);
 
-            UpdatedAt = now;
-
             _resetPassword = null;
 
             AddAggregateChange(new UserPasswordResetUpdated(currentReset, now));
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result.Success();
         }

@@ -1,6 +1,5 @@
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.AggregateChanges.ResetPassword;
-using Authorization.Domain.Users.AggregateChanges.Users;
 using Authorization.Domain.Users.DomainEvents.ResetPassword;
 using Authorization.Domain.Users.Entities.UsersPasswordReset;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.Errors;
@@ -30,10 +29,6 @@ namespace Authorization.Domain.Users.Aggregate
             var resetPassword = requestResult.Value;
 
             AddDomainEvent(new UserResetPasswordRequestEvent(Id, Login, now));
-
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result<UserPasswordReset>.Success(resetPassword);
         }

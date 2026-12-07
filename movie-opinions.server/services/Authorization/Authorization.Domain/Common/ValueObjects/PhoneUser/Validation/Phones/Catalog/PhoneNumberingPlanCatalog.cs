@@ -61,7 +61,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "American Samoa", new PhoneInfo
                 {
                     CountryCodes = ["+1"],
-                    NationalNumberLengths = [10]
+                    NationalNumberLengths = [7, 10]
                 }
             },
 
@@ -277,7 +277,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Republic of The Gambia", new PhoneInfo
                 {
                     CountryCodes = ["+220"],
-                    NationalNumberLengths = [7]
+                    NationalNumberLengths = [7, 9]
                 }
             },
 
@@ -461,7 +461,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Democratic Republic of the Congo", new PhoneInfo
                 {
                     CountryCodes = ["+243"],
-                    NationalNumberLengths = [9]
+                    NationalNumberLengths = [7, 9]
                 }
             },
 
@@ -533,7 +533,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Somalia", new PhoneInfo
                 {
                     CountryCodes = ["+252"],
-                    NationalNumberLengths = [8, 9]
+                    NationalNumberLengths = [7, 8, 9]
                 }
             },
 
@@ -685,7 +685,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "South Africa", new PhoneInfo
                 {
                     CountryCodes = ["+27"],
-                    NationalNumberLengths = [9]
+                    NationalNumberLengths = [5, 6, 7, 8, 9]
                 }
             },
 
@@ -749,7 +749,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Netherlands", new PhoneInfo
                 {
                     CountryCodes = ["+31"],
-                    NationalNumberLengths = [9]
+                    NationalNumberLengths = [9, 11]
                 }
             },
 
@@ -813,7 +813,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Iceland", new PhoneInfo
                 {
                     CountryCodes = ["+354"],
-                    NationalNumberLengths = [7]
+                    NationalNumberLengths = [7, 9]
                 }
             },
 
@@ -925,7 +925,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Andorra", new PhoneInfo
                 {
                     CountryCodes = ["+376"],
-                    NationalNumberLengths = [6]
+                    NationalNumberLengths = [6, 9]
                 }
             },
 
@@ -1021,7 +1021,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Bosnia and Herzegovina", new PhoneInfo
                 {
                     CountryCodes = ["+387"],
-                    NationalNumberLengths = [8]
+                    NationalNumberLengths = [8, 9]
                 }
             },
 
@@ -1229,7 +1229,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Panama", new PhoneInfo
                 {
                     CountryCodes = ["+507"],
-                    NationalNumberLengths = [8]
+                    NationalNumberLengths = [7, 8]
                 }
             },
 
@@ -1237,7 +1237,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Saint Pierre and Miquelon", new PhoneInfo
                 {
                     CountryCodes = ["+508"],
-                    NationalNumberLengths = [6]
+                    NationalNumberLengths = [6, 9]
                 }
             },
 
@@ -1277,7 +1277,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Argentina", new PhoneInfo
                 {
                     CountryCodes = ["+54"],
-                    NationalNumberLengths = [11]
+                    NationalNumberLengths = [10, 11]
                 }
             },
 
@@ -1285,7 +1285,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Brazil", new PhoneInfo
                 {
                     CountryCodes = ["+55"],
-                    NationalNumberLengths = [11]
+                    NationalNumberLengths = [10, 11]
                 }
             },
 
@@ -1557,7 +1557,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Solomon Islands", new PhoneInfo
                 {
                     CountryCodes = ["+677"],
-                    NationalNumberLengths = [7]
+                    NationalNumberLengths = [5, 7]
                 }
             },
 
@@ -1653,7 +1653,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Tokelau", new PhoneInfo
                 {
                     CountryCodes = ["+690"],
-                    NationalNumberLengths = [4]
+                    NationalNumberLengths = [4, 5, 6, 7]
                 }
             },
 
@@ -1733,7 +1733,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Laos", new PhoneInfo
                 {
                     CountryCodes = ["+856"],
-                    NationalNumberLengths = [10]
+                    NationalNumberLengths = [9, 10]
                 }
             },
 
@@ -1861,7 +1861,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 "Lebanon", new PhoneInfo
                 {
                     CountryCodes = ["+961"],
-                    NationalNumberLengths = [8]
+                    NationalNumberLengths = [7, 8]
                 }
             },
 

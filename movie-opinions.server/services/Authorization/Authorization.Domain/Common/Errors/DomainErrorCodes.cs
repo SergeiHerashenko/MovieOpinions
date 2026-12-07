@@ -149,6 +149,9 @@ namespace Authorization.Domain.Common.Errors
 
             public static readonly DomainErrorCode InvalidNumberingPlan =
                 new($"{ErrorPrefix}.INVALID_NUMBERING_PLAN");
+
+            public static readonly DomainErrorCode MobileNumberRequired =
+                new($"{ErrorPrefix}.MOBILE_NUMBER_REQUIRED");
         }
 
         /// <summary>

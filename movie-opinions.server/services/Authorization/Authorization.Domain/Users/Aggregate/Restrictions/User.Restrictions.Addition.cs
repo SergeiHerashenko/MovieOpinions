@@ -146,6 +146,14 @@ namespace Authorization.Domain.Users.Aggregate
                 .SelectMany(x => x.CreatedRestrictions)
                 .ToArray();
 
+            var addsBan = preparedGroups.Any(
+                group => group.RestrictionType == RestrictionType.Ban);
+
+            if (addsBan)
+            {
+                _ = PrepareRefreshTokenTermination(now);
+            }
+
             ApplyRestrictionAdditionPlans(sessionPlans, now);
 
             _restrictions.AddRange(createdRestrictions);
@@ -154,8 +162,7 @@ namespace Authorization.Domain.Users.Aggregate
 
             AddRestrictionCreatedChanges(createdRestrictions, now);
 
-            if (preparedGroups.Any(
-                group => group.RestrictionType == RestrictionType.Ban))
+            if (addsBan)
             {
                 TerminateAllRefreshToken(now);
             }

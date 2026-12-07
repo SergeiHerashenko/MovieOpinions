@@ -5,7 +5,6 @@ using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Common.ValueObjects.PasswordUser;
 using Authorization.Domain.Users.AggregateChanges.Action;
-using Authorization.Domain.Users.AggregateChanges.Users;
 using Authorization.Domain.Users.DomainEvents.Actions;
 using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects;
 using Authorization.Domain.Users.Entities.UsersPendingAction;
@@ -97,10 +96,6 @@ namespace Authorization.Domain.Users.Aggregate
                 pendingAction.ExpiresAt,
                 now)
             );
-
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result<UserPendingAction>.Success(pendingAction);
         }
@@ -237,10 +232,6 @@ namespace Authorization.Domain.Users.Aggregate
                 pendingAction.ExpiresAt,
                 now)
             );
-
-            UpdatedAt = now;
-
-            AddAggregateChange(new UserUpdated(this, now));
 
             return Result<UserPendingAction>.Success(pendingAction);
         }
