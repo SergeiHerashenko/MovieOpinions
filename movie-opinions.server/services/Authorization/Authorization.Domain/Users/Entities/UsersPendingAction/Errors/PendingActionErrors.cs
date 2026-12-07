@@ -19,5 +19,34 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Errors
                 "the action has expired.",
                 ErrorType.Conflict
             );
+
+        public static Error ActionAlreadyExists<TType>()
+            => new(
+                DomainErrorCodes.PendingAction.ActionAlreadyExists,
+                $"A pending action already exists. Owner: '{typeof(TType).Name}'.",
+                ErrorType.Conflict
+            );
+
+        public static Error EmptyAction<TType>()
+            => new(
+                DomainErrorCodes.PendingAction.EmptyAction,
+                $"Pending action is empty or missing. Owner: '{typeof(TType).Name}'.",
+                ErrorType.NotFound
+            );
+
+        public static Error NotFoundAction<TType>()
+            => new(
+                DomainErrorCodes.PendingAction.NotFoundAction,
+                $"Pending action was not found. Owner: '{typeof(TType).Name}'.",
+                ErrorType.NotFound
+            );
+
+        public static Error InvalidActionType<TType>()
+            => new(
+                DomainErrorCodes.PendingAction.InvalidActionType,
+                $"The current pending action type does not match the requested operation. " +
+                $"Owner: '{typeof(TType).Name}'.",
+                ErrorType.Conflict
+            );
     }
 }

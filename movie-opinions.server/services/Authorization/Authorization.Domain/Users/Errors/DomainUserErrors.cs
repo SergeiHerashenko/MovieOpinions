@@ -1,5 +1,6 @@
 using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Errors.Enums;
+using Authorization.Domain.Users.Enums;
 
 namespace Authorization.Domain.Users.Errors
 {
@@ -32,6 +33,21 @@ namespace Authorization.Domain.Users.Errors
                 DomainErrorCodes.RestrictionUser.EmptyRestrictionList,
                 $"Restriction list is empty or missing. Owner: '{typeof(TType).Name}'.",
                 ErrorType.Validation
+            );
+
+        public static Error NotFoundRestrictionSession<TType>(RestrictionType restrictionType)
+            => new(
+                DomainErrorCodes.RestrictionSession.NotFoundSession,
+                $"Restriction session was not found for restriction type '{restrictionType}'. " +
+                $"Owner: '{typeof(TType).Name}'.",
+                ErrorType.NotFound
+            );
+
+        public static Error NoUpdateNeeded<TType>()
+            => new(
+                DomainErrorCodes.PendingAction.NoUpdateNeeded,
+                $"No update is needed for the requested pending action. Owner: '{typeof(TType).Name}'.",
+                ErrorType.Conflict
             );
     }
 }

@@ -397,6 +397,21 @@ namespace Authorization.Domain.Common.Errors
 
             public static readonly DomainErrorCode ExpiredAction =
                 new($"{ErrorPrefix}.EXPIRED_ACTION");
+
+            public static readonly DomainErrorCode ActionAlreadyExists =
+                new($"{ErrorPrefix}.ACTION_ALREADY_EXISTS");
+
+            public static readonly DomainErrorCode NoUpdateNeeded =
+                new($"{ErrorPrefix}.NO_UPDATE_NEEDED");
+
+            public static readonly DomainErrorCode EmptyAction =
+                new($"{ErrorPrefix}.EMPTY_ACTION");
+
+            public static readonly DomainErrorCode NotFoundAction =
+                new($"{ErrorPrefix}.NOT_FOUND_ACTION");
+
+            public static readonly DomainErrorCode InvalidActionType =
+                new($"{ErrorPrefix}.INVALID_ACTION_TYPE");
         }
 
         public static class PasswordResetFlowToken
@@ -420,8 +435,17 @@ namespace Authorization.Domain.Common.Errors
         {
             private static string ErrorPrefix = "PASSWORD_RESET";
 
+            public static readonly DomainErrorCode EmptyReset =
+                new($"{ErrorPrefix}.EMPTY_RESET");
+
             public static readonly DomainErrorCode ExpiredReset =
                 new($"{ErrorPrefix}.EXPIRED_RESET");
+
+            public static readonly DomainErrorCode ResetAlreadyExists =
+                new($"{ErrorPrefix}.RESET_ALREADY_EXISTS");
+
+            public static readonly DomainErrorCode NotFoundReset =
+                new($"{ErrorPrefix}.NOT_FOUND_RESET");
         }
 
         /// <summary>
@@ -455,12 +479,16 @@ namespace Authorization.Domain.Common.Errors
             public static readonly DomainErrorCode DuplicateRestrictionIdentifiers =
                 new($"{ErrorPrefix}.DUPLICATED_RESTRICTION_IDENTIFIERS");
 
-            public static readonly DomainErrorCode NotFoundSession =
-                new($"{ErrorPrefix}.NOT_FOUND_SESSION");
-
             public static readonly DomainErrorCode NotFoundRestriction =
                 new($"{ErrorPrefix}.NOT_FOUND_RESTRICTION");
         }
 
+        public static class RestrictionSession
+        {
+            private static string ErrorPrefix = "RESTRICTION_SESSION";
+
+            public static readonly DomainErrorCode NotFoundSession =
+                new($"{ErrorPrefix}.NOT_FOUND_SESSION");
+        }
     }
 }

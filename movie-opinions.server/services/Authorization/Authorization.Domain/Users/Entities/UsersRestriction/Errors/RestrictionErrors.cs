@@ -1,5 +1,6 @@
 using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Errors.Enums;
+using Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects;
 
 namespace Authorization.Domain.Users.Entities.UsersRestriction.Errors
 {
@@ -45,6 +46,22 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.Errors
                 $"Restriction status transition failed for type '{typeof(TType).Name}': " +
                 "the restriction has already been completed.",
                 ErrorType.Conflict
+            );
+
+        public static Error NotFoundRestriction<TType>(IEnumerable<UserRestrictionId> missingIds)
+            => new(
+                DomainErrorCodes.RestrictionUser.NotFoundRestriction,
+                $"Restrictions were not found. " +
+                $"Missing identifiers: [{string.Join(", ", missingIds.Select(x => x.Value))}]. " +
+                $"Owner: '{typeof(TType).Name}'.",
+                ErrorType.NotFound
+            );
+
+        public static Error DuplicateRestrictionIdentifiers<TType>()
+            => new(
+                DomainErrorCodes.RestrictionUser.DuplicateRestrictionIdentifiers,
+                $"Restriction list contains duplicate identifiers. Owner: '{typeof(TType).Name}'.",
+                ErrorType.Validation
             );
     }
 }

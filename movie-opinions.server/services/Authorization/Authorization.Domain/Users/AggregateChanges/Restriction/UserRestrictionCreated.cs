@@ -32,9 +32,7 @@ namespace Authorization.Domain.Users.AggregateChanges.Restriction
         ///
         /// (The restriction creation time.)
         /// </param>
-        public UserRestrictionCreated(
-            UserRestriction restriction,
-            DateTimeOffset occurredOn)
+        public UserRestrictionCreated(UserRestriction restriction, DateTimeOffset occurredOn)
             : base(occurredOn)
         {
             Restriction = restriction;
