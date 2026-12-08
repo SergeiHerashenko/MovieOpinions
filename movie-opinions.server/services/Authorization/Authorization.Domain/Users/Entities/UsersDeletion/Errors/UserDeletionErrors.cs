@@ -26,6 +26,22 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion.Errors
                 ErrorType.Forbidden
             );
 
+        public static Error CannotPermanentlyDeleted<TType>()
+            => new(
+                DomainErrorCodes.UserDeletion.CannotPermanentlyDeleted,
+                $"User account cannot be permanently deleted because the restoration period " +
+                $"has not yet expired. Owner: '{typeof(TType).Name}'.",
+                ErrorType.Forbidden
+            );
+
+        public static Error AlreadyPermanentlyDeleted<TType>()
+            => new(
+                DomainErrorCodes.UserDeletion.AlreadyPermanentlyDeleted,
+                $"User account has already been permanently deleted. " +
+                 $"Owner: '{typeof(TType).Name}'.",
+                ErrorType.Forbidden
+            );
+
         public static Error UserNotDeleted<TType>()
             => new(
                 DomainErrorCodes.UserDeletion.UserNotDeleted,

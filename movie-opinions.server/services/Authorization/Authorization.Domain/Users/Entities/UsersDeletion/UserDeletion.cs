@@ -1,3 +1,4 @@
+using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Guard;
@@ -310,39 +311,7 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
         }
         #endregion
 
-        #region Behavior
-        /// <summary>
-        /// Намагається перевести запис про видалення у стан Restored
-        /// протягом дозволеного періоду відновлення.
-        ///
-        /// Після успішного переходу встановлює RestoredAt і UpdatedAt
-        /// відповідно до часу операції.
-        ///
-        /// (Attempts to transition the deletion record to Restored
-        /// within the permitted restoration period.
-        ///
-        /// After a successful transition, sets RestoredAt and UpdatedAt
-        /// to the operation time.)
-        /// </summary>
-        /// <param name="now">
-        /// Час виконання операції відновлення.
-        ///
-        /// (The restoration operation time.)
-        /// </param>
-        /// <returns>
-        /// Успішний результат переходу в Restored або помилка,
-        /// якщо обліковий запис уже відновлено, остаточно видалено
-        /// чи період відновлення завершився.
-        ///
-        /// (A successful result for the transition to Restored, or an error
-        /// when the account has already been restored, has been permanently deleted,
-        /// or its restoration period has expired.)
-        /// </returns>
-        /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо час операції передує часу створення запису.
-        ///
-        /// (Thrown when the operation time precedes the record creation time.)
-        /// </exception>
+        #region Behavior (Undelete)
         internal Result Undelete(DateTimeOffset now)
         {
             DomainGuard.AgainstEarlierThan<UserDeletion>(
@@ -351,19 +320,14 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
                 (CreatedAt, nameof(CreatedAt))
             );
 
-            if (Status == DeletionStatus.Restored)
-            {
-                return Result.Failure(UserDeletionErrors.AlreadyRestored<UserDeletion>());
-            }
+            return TryRestore(now);
+        }
 
-            if (Status == DeletionStatus.PermanentlyDeleted)
+        private Result TryRestore(DateTimeOffset now)
+        {
+            if (!CanBeRestored(now))
             {
-                return Result.Failure(UserDeletionErrors.RestorationPeriodExpired<UserDeletion>());
-            }
-
-            if (now >= RestoreUntil)
-            {
-                return Result.Failure(UserDeletionErrors.RestorationPeriodExpired<UserDeletion>());
+                return Result.Failure(GetRestoreFailureReason());
             }
 
             Status = DeletionStatus.Restored;
@@ -373,39 +337,31 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
             return Result.Success();
         }
 
-        /// <summary>
-        /// Намагається перевести запис зі стану Deleted у PermanentlyDeleted
-        /// після завершення періоду відновлення.
-        ///
-        /// Після успішного переходу записує його фактичний час в UpdatedAt.
-        ///
-        /// (Attempts to transition the record from Deleted to PermanentlyDeleted
-        /// after the restoration period has ended.
-        ///
-        /// After a successful transition, records its actual time in UpdatedAt.)
-        /// </summary>
-        /// <param name="now">
-        /// Час перевірки та можливого переходу стану.
-        ///
-        /// (The time used for validation and a possible state transition.)
-        /// </param>
-        /// <returns>
-        /// true, якщо стан змінено на PermanentlyDeleted;
-        /// інакше false, якщо запис уже має кінцевий статус
-        /// або період відновлення ще не завершився.
-        ///
-        /// (true when the state changes to PermanentlyDeleted;
-        /// otherwise, false when the record already has a terminal status
-        /// or the restoration period has not yet ended.)
-        /// </returns>
-        /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо час операції передує часу створення запису
-        /// або поточний статус не підтримується.
-        ///
-        /// (Thrown when the operation time precedes the record creation time
-        /// or the current status is unsupported.)
-        /// </exception>
-        internal bool TryMarkAsPermanentlyDeleted(DateTimeOffset now)
+        private bool CanBeRestored(DateTimeOffset now)
+        {
+            DomainGuard.AgainstUndefinedEnum<UserDeletion>(
+                OperationType.Update,
+                (Status, nameof(Status))
+            );
+
+            return Status is DeletionStatus.Deleted && now < RestoreUntil;
+        }
+
+        private Error GetRestoreFailureReason()
+            => Status switch
+            {
+                DeletionStatus.Restored
+                    => UserDeletionErrors.AlreadyRestored<UserDeletion>(),
+
+                DeletionStatus.PermanentlyDeleted
+                    => UserDeletionErrors.RestorationPeriodExpired<UserDeletion>(),
+
+                _ => UserDeletionErrors.RestorationPeriodExpired<UserDeletion>()
+            };
+        #endregion
+
+        #region Behavior (Try Mark As Permanently Deleted)
+        internal Result MarkAsPermanentlyDeleted(DateTimeOffset now)
         {
             DomainGuard.AgainstEarlierThan<UserDeletion>(
                 OperationType.Update,
@@ -413,31 +369,43 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
                 (CreatedAt, nameof(CreatedAt))
             );
 
-            DomainGuard.AgainstUndefinedEnum<UserDeletion>(
-                OperationType.Update,
-                (Status, nameof(Status))
-            );
+            return TryMarkAsPermanentlyDeleted(now);
+        }
 
-            if (Status == DeletionStatus.Restored)
+        private Result TryMarkAsPermanentlyDeleted(DateTimeOffset now)
+        {
+            if (!CanBePermanentlyDeleted(now))
             {
-                return false;
-            }
-
-            if (Status == DeletionStatus.PermanentlyDeleted)
-            {
-                return false;
-            }
-
-            if (now < RestoreUntil)
-            {
-                return false;
+                return Result.Failure(GetPermanentDeletionFailureReason());
             }
 
             Status = DeletionStatus.PermanentlyDeleted;
             UpdatedAt = now;
 
-            return true;
+            return Result.Success();
         }
+
+        private bool CanBePermanentlyDeleted(DateTimeOffset now)
+        {
+            DomainGuard.AgainstUndefinedEnum<UserDeletion>(
+                OperationType.Update,
+                (Status, nameof(Status))
+            );
+
+            return Status is DeletionStatus.Deleted && now >= RestoreUntil;
+        }
+
+        private Error GetPermanentDeletionFailureReason()
+            => Status switch
+            {
+                DeletionStatus.Restored
+                    => UserDeletionErrors.AlreadyRestored<UserDeletion>(),
+
+                DeletionStatus.PermanentlyDeleted
+                    => UserDeletionErrors.AlreadyPermanentlyDeleted<UserDeletion>(),
+
+                _ => UserDeletionErrors.CannotPermanentlyDeleted<UserDeletion>()
+            };
         #endregion
 
         #region Validation
