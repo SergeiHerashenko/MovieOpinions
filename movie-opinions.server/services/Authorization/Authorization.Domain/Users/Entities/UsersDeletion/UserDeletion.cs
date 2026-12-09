@@ -9,6 +9,7 @@ using Authorization.Domain.Users.Contracts;
 using Authorization.Domain.Users.Entities.UsersDeletion.Enums;
 using Authorization.Domain.Users.Entities.UsersDeletion.Errors;
 using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.DeletionReasons;
 using Authorization.Domain.Users.ValueObjects;
 
 namespace Authorization.Domain.Users.Entities.UsersDeletion

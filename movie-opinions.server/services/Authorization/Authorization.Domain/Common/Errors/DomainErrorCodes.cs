@@ -265,5 +265,143 @@ namespace Authorization.Domain.Common.Errors
             public static readonly DomainErrorCode AlreadyPermanentlyDeleted =
                 new($"{ErrorPrefix}.ALREADY_PERMANENTLYDELETED");
         }
+
+        /// <summary>
+        /// Коди помилок валідації токена процесу підтвердження.
+        ///
+        /// (Validation error codes for a confirmation flow token.)
+        /// </summary>
+        public static class ConfirmationFlowToken
+        {
+            private static string ErrorPrefix = "CONFIRMATION_FLOW_TOKEN";
+
+            public static readonly DomainErrorCode Empty =
+                new($"{ErrorPrefix}.EMPTY");
+
+            public static readonly DomainErrorCode InvalidLength =
+                new($"{ErrorPrefix}.INVALID_LENGTH");
+
+            public static readonly DomainErrorCode InvalidFormat =
+                new($"{ErrorPrefix}.INVALID_FORMAT");
+
+            public static readonly DomainErrorCode ConfirmationTokenMismatch =
+                new($"{ErrorPrefix}.CONFIRMATION_TOKEN_MISMATCH");
+        }
+
+        /// <summary>
+        /// Коди помилок операцій із відкладеними діями.
+        ///
+        /// (Error codes for operations on pending actions.)
+        /// </summary>
+        public static class PendingAction
+        {
+            private static string ErrorPrefix = "PENDING_ACTION";
+
+            public static readonly DomainErrorCode ExpiredAction =
+                new($"{ErrorPrefix}.EXPIRED_ACTION");
+
+            public static readonly DomainErrorCode ActionAlreadyExists =
+                new($"{ErrorPrefix}.ACTION_ALREADY_EXISTS");
+
+            public static readonly DomainErrorCode NoUpdateNeeded =
+                new($"{ErrorPrefix}.NO_UPDATE_NEEDED");
+
+            public static readonly DomainErrorCode EmptyAction =
+                new($"{ErrorPrefix}.EMPTY_ACTION");
+
+            public static readonly DomainErrorCode NotFoundAction =
+                new($"{ErrorPrefix}.NOT_FOUND_ACTION");
+
+            public static readonly DomainErrorCode InvalidActionType =
+                new($"{ErrorPrefix}.INVALID_ACTION_TYPE");
+        }
+
+        /// <summary>
+        /// Коди помилок валідації інформації про пристрій.
+        ///
+        /// (Validation error codes for device information.)
+        /// </summary>
+        public static class DeviceInfo
+        {
+            private static string ErrorPrefix = "DEVICE_INFO";
+
+            public static readonly DomainErrorCode EmptyOperatingSystem =
+                new($"{ErrorPrefix}.EMPTY_OPERATING_SYSTEM");
+
+            public static readonly DomainErrorCode EmptyBrowser =
+                new($"{ErrorPrefix}.EMPTY_BROWSER");
+
+            public static readonly DomainErrorCode EmptyDeviceModel =
+                new($"{ErrorPrefix}.EMPTY_DEVICE_MODEL");
+
+            public static readonly DomainErrorCode InvalidDeviceType =
+                new($"{ErrorPrefix}.INVALID_DEVICE_TYPE");
+
+            public static readonly DomainErrorCode TooLongOperatingSystem =
+                new($"{ErrorPrefix}.TOO_LONG_OPERATING_SYSTEM");
+
+            public static readonly DomainErrorCode TooLongBrowser =
+                new($"{ErrorPrefix}.TOO_LONG_BROWSER");
+
+            public static readonly DomainErrorCode TooLongDeviceModel =
+                new($"{ErrorPrefix}.TOO_LONG_DEVICE_MODEL");
+        }
+
+        /// <summary>
+        /// Коди помилок валідації IP-адреси.
+        ///
+        /// (Validation error codes for an IP address.)
+        /// </summary>
+        public static class IpAddress
+        {
+            private static string ErrorPrefix = "IP_ADDRESS";
+
+            public static readonly DomainErrorCode Empty =
+                new($"{ErrorPrefix}.EMPTY");
+
+            public static readonly DomainErrorCode InvalidFormat =
+                new($"{ErrorPrefix}.INVALID_FORMAT");
+        }
+
+        /// <summary>
+        /// Коди помилок перетворення вхідного refresh-токена.
+        ///
+        /// (Error codes for parsing an incoming refresh token.)
+        /// </summary>
+        public static class RefreshToken
+        {
+            private static string ErrorPrefix = "REFRESH_TOKEN";
+
+            public static readonly DomainErrorCode Empty =
+                new($"{ErrorPrefix}.EMPTY");
+
+            public static readonly DomainErrorCode InvalidParseLength =
+                new($"{ErrorPrefix}.INVALID_PERSER_LENGTH");
+
+            public static readonly DomainErrorCode InvalidParseFormat =
+                new($"{ErrorPrefix}.INVALID_PERSER_FORMAT");
+
+            public static readonly DomainErrorCode ExpiredToken =
+                new($"{ErrorPrefix}.EXPIRED_TOKEN");
+
+            public static readonly DomainErrorCode NotFoundToken =
+                new($"{ErrorPrefix}.NOT_FOUND_TOKEN");
+
+            public static readonly DomainErrorCode UnexpiredToken =
+                new($"{ErrorPrefix}.UNEXPIRED_TOKEN");
+        }
+
+        /// <summary>
+        /// Коди помилок пошуку токена, його строку дії та переходів між статусами.
+        ///
+        /// (Error codes for token lookup, expiration, and status transitions.)
+        /// </summary>
+        public static class TokenStatus
+        {
+            private static string ErrorPrefix = "TOKEN_STATUS";
+
+            public static readonly DomainErrorCode InvalidStatusTransition =
+                new($"{ErrorPrefix}.INVALID_STATUS_TRANSITION");
+        }
     }
 }

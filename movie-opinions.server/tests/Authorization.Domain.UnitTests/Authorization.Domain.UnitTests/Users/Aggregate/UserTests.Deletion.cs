@@ -3,7 +3,7 @@ using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Users.Aggregate;
 using Authorization.Domain.Users.AggregateChanges.Deletion;
 using Authorization.Domain.Users.DomainEvents.Deletion;
-using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.DeletionReasons;
 using Authorization.Domain.Users.Entities.UsersPendingAction.Enums;
 using Authorization.Domain.Users.Enums;
 

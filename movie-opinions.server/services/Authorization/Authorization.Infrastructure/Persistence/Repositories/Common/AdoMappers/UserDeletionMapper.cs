@@ -1,5 +1,6 @@
-﻿using Authorization.Domain.Users.Entities.UsersDeletion;
+using Authorization.Domain.Users.Entities.UsersDeletion;
 using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.DeletionReasons;
 using Authorization.Domain.Users.Enums;
 using Authorization.Domain.Users.ValueObjects;
 using Authorization.Infrastructure.Persistence.Repositories.Common.AdoMappers.Common;

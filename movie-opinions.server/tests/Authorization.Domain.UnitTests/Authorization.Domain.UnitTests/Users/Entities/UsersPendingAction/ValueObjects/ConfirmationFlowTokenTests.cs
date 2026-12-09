@@ -1,5 +1,5 @@
 using Authorization.Domain.Common.Errors.Enums;
-using Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects.ConfirmationFlowTokens;
 
 namespace Authorization.Domain.UnitTests.Users.Entities.UsersPendingAction.ValueObjects
 {

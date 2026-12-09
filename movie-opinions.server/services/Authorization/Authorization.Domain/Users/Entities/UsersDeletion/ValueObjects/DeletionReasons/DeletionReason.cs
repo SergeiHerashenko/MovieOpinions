@@ -1,9 +1,9 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Models;
 using Authorization.Domain.Common.Results;
-using Authorization.Domain.Users.Entities.UsersDeletion.Errors;
+using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.DeletionReasons.Errors;
 
-namespace Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects
+namespace Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.DeletionReasons
 {
     /// <summary>
     /// Представляє нормалізовану причину видалення користувача.
@@ -91,9 +91,7 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects
                 : rawReason.Trim();
 
             if (normalizedReason.Length > MAX_REASON_LENGTH)
-            {
                 return Result<DeletionReason>.Failure(DeletionReasonErrors.TooLongReason<DeletionReason>());
-            }
 
             return Result<DeletionReason>.Success(new DeletionReason(normalizedReason));
         }
@@ -129,16 +127,12 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects
         public static DeletionReason Restore(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
-            {
                 throw DomainDataInconsistencyException.Empty<DeletionReason>(nameof(value));
-            }
 
             var normalizedReason = value.Trim();
 
             if (normalizedReason.Length > MAX_REASON_LENGTH)
-            {
                 throw DomainDataInconsistencyException.ValueOutOfRange<DeletionReason>(nameof(value));
-            }
 
             return new(normalizedReason);
         }

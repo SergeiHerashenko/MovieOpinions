@@ -1,7 +1,7 @@
 using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Errors.Enums;
 
-namespace Authorization.Domain.Users.Entities.UsersDeletion.Errors
+namespace Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.DeletionReasons.Errors
 {
     /// <summary>
     /// Надає очікувані доменні помилки валідації

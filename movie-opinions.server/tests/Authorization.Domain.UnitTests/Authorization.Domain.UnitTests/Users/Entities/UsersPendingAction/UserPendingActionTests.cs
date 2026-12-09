@@ -5,11 +5,12 @@ using Authorization.Domain.Common.ValueObjects.EmailUser;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Common.ValueObjects.PasswordUser;
 using Authorization.Domain.Common.ValueObjects.PhoneUser;
-using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.DeletionReasons;
 using Authorization.Domain.Users.Entities.UsersPendingAction;
 using Authorization.Domain.Users.Entities.UsersPendingAction.Actions;
 using Authorization.Domain.Users.Entities.UsersPendingAction.Enums;
 using Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects.ConfirmationFlowTokens;
 using Authorization.Domain.Users.ValueObjects;
 
 namespace Authorization.Domain.UnitTests.Users.Entities.UsersPendingAction

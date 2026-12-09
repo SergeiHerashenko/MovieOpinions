@@ -1,7 +1,7 @@
 using Authorization.Domain.Common.Errors.Enums;
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
-using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.DeletionReasons;
 
 namespace Authorization.Domain.UnitTests.Users.Entities.UsersDeletion.ValueObjects
 {
