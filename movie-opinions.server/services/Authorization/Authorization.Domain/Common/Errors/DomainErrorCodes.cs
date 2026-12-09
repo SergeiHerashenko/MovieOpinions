@@ -403,5 +403,32 @@ namespace Authorization.Domain.Common.Errors
             public static readonly DomainErrorCode InvalidStatusTransition =
                 new($"{ErrorPrefix}.INVALID_STATUS_TRANSITION");
         }
+
+        public static class RestrictionRule
+        {
+            private static string ErrorPrefix = "RESTRICTION_RULE";
+
+            public static readonly DomainErrorCode EmptyNameRestriction =
+                new($"{ErrorPrefix}.EMPTY_NAME_RESTRICTION");
+
+            public static readonly DomainErrorCode InvalidNumberMinutes =
+                new($"{ErrorPrefix}.INVALID_NUMBER_MINUTES");
+        }
+
+        /// <summary>
+        /// Коди помилок валідації та зміни стану обмеження.
+        ///
+        /// (Error codes for restriction validation and state changes.)
+        /// </summary>
+        public static class Restriction
+        {
+            private static string ErrorPrefix = "RESTRICTION";
+
+            public static readonly DomainErrorCode DuplicateRestrictionIdentifiers =
+                new($"{ErrorPrefix}.DUPLICATED_RESTRICTION_IDENTIFIERS");
+
+            public static readonly DomainErrorCode NotFoundRestriction =
+                new($"{ErrorPrefix}.NOT_FOUND_RESTRICTION");
+        }
     }
 }

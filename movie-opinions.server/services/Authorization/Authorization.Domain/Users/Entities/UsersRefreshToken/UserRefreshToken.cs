@@ -541,29 +541,7 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         #region Behavior (Consume)
         internal Result ValidateConsume(DateTimeOffset now)
         {
-            DomainGuard.AgainstEarlierThan<UserRefreshToken>(
-                OperationType.Update,
-                (now, nameof(now)),
-                (CreatedAt, nameof(CreatedAt))
-            );
-
-            DomainGuard.AgainstUndefinedEnum<UserRefreshToken>(
-                OperationType.Update,
-                (TokenStatus, nameof(TokenStatus))
-            );
-
-            if (TokenStatus != TokenStatus.Active)
-            {
-                throw DomainInvariantViolationException.BrokenState<UserRefreshToken>(
-                    "Only an active refresh token can transition to the 'Consume' state.",
-                    new Dictionary<string, object?>
-                    {
-                        ["RefreshTokenId"] = Id.Value,
-                        ["CurrentStatusToken"] = TokenStatus,
-                    },
-                    OperationType.Update
-                );
-            }
+            EnsureActiveTokenState(now, TokenStatus.Consumed);
 
             if (HasExpirationElapsed(now))
             {
@@ -575,55 +553,24 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
 
         internal void MarkAsConsumed(DateTimeOffset now)
         {
-            var validation = ValidateConsume(now);
-
-            if (validation.IsFailure)
-            {
-                throw DomainInvalidOperationException.PreconditionFailed<UserRefreshToken>(
-                    nameof(MarkAsConsumed),
-                    "The refresh token must be active and unexpired before consumption.",
-                    OperationType.Update,
-                    context: new Dictionary<string, object>
-                    {
-                        ["RefreshTokenId"] = Id.Value,
-                        ["TokenStatus"] = TokenStatus,
-                        ["ExpiresAt"] = ExpiresAt,
-                        ["OperationTime"] = now
-                    }
-                );
-            }
-
-            TokenStatus = TokenStatus.Consumed;
-            ConsumedAt = now;
+            ExecuteStateTransition(
+                now,
+                validate: ValidateConsume,
+                operationName: nameof(MarkAsConsumed),
+                preconditionMessage: "The refresh token must be active and unexpired before consumption.",
+                applyTransition: () =>
+                {
+                    TokenStatus = TokenStatus.Consumed;
+                    ConsumedAt = now;
+                }
+            );
         }
         #endregion
 
         #region Behavior (Revoke)
         internal void ValidateRevoke(DateTimeOffset now)
         {
-            DomainGuard.AgainstEarlierThan<UserRefreshToken>(
-                OperationType.Update,
-                (now, nameof(now)),
-                (CreatedAt, nameof(CreatedAt))
-            );
-
-            DomainGuard.AgainstUndefinedEnum<UserRefreshToken>(
-                OperationType.Update,
-                (TokenStatus, nameof(TokenStatus))
-            );
-
-            if (TokenStatus != TokenStatus.Active)
-            {
-                throw DomainInvariantViolationException.BrokenState<UserRefreshToken>(
-                    "Only an active refresh token can transition to the 'Revoke' state.",
-                    new Dictionary<string, object?>
-                    {
-                        ["RefreshTokenId"] = Id.Value,
-                        ["CurrentStatusToken"] = TokenStatus,
-                    },
-                    OperationType.Update
-                );
-            }
+            EnsureActiveTokenState(now, TokenStatus.Revoked);
         }
 
         internal void MarkAsRevoked(DateTimeOffset now)
@@ -638,6 +585,34 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         #region Behavior (Expired)
         internal Result ValidateExpired(DateTimeOffset now)
         {
+            EnsureActiveTokenState(now, TokenStatus.Expired);
+
+            if (!HasExpirationElapsed(now))
+            {
+                return Result.Failure(RefreshTokenErrors.UnexpiredToken<UserRefreshToken>());
+            }
+
+            return Result.Success();
+        }
+
+        internal void MarkAsExpired(DateTimeOffset now)
+        {
+            ExecuteStateTransition(
+                now,
+                validate: ValidateExpired,
+                operationName: nameof(MarkAsExpired),
+                preconditionMessage: "The refresh token must be active and its expiration time must have been reached.",
+                applyTransition: () =>
+                {
+                    TokenStatus = TokenStatus.Expired;
+                }
+            );
+        }
+        #endregion
+
+        #region Behavior
+        private void EnsureActiveTokenState(DateTimeOffset now, TokenStatus tokenStatus)
+        {
             DomainGuard.AgainstEarlierThan<UserRefreshToken>(
                 OperationType.Update,
                 (now, nameof(now)),
@@ -652,7 +627,7 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
             if (TokenStatus != TokenStatus.Active)
             {
                 throw DomainInvariantViolationException.BrokenState<UserRefreshToken>(
-                    "Only an active refresh token can transition to the 'Expired' state.",
+                    $"Only an active refresh token can transition to the '{tokenStatus.ToString()}' state.",
                     new Dictionary<string, object?>
                     {
                         ["RefreshTokenId"] = Id.Value,
@@ -661,24 +636,22 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
                     OperationType.Update
                 );
             }
-
-            if (!HasExpirationElapsed(now))
-            {
-                return Result.Failure(RefreshTokenErrors.UnexpiredToken<UserRefreshToken>());
-            }
-
-            return Result.Success();
         }
 
-        internal void MarkAsExpired(DateTimeOffset now)
+        private void ExecuteStateTransition(
+            DateTimeOffset now,
+            Func<DateTimeOffset, Result> validate,
+            string operationName,
+            string preconditionMessage,
+            Action applyTransition)
         {
-            var validation = ValidateExpired(now);
+            var validation = validate(now);
 
             if (validation.IsFailure)
             {
                 throw DomainInvalidOperationException.PreconditionFailed<UserRefreshToken>(
-                    nameof(MarkAsExpired),
-                    "The refresh token must be active and its expiration time must have been reached.",
+                    operationName,
+                    preconditionMessage,
                     OperationType.Update,
                     context: new Dictionary<string, object>
                     {
@@ -690,7 +663,7 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
                 );
             }
 
-            TokenStatus = TokenStatus.Expired;
+            applyTransition();
         }
         #endregion
     }
