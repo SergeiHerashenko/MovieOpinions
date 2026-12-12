@@ -430,5 +430,39 @@ namespace Authorization.Domain.Common.Errors
             public static readonly DomainErrorCode NotFoundRestriction =
                 new($"{ErrorPrefix}.NOT_FOUND_RESTRICTION");
         }
+
+        public static class PasswordResetFlowToken
+        {
+            private static string ErrorPrefix = "PASSWORD_RESET_FLOW_TOKEN";
+
+            public static readonly DomainErrorCode Empty =
+                new($"{ErrorPrefix}.EMPTY");
+
+            public static readonly DomainErrorCode InvalidLength =
+                new($"{ErrorPrefix}.INVALID_LENGTH");
+
+            public static readonly DomainErrorCode InvalidFormat =
+                new($"{ErrorPrefix}.INVALID_FORMAT");
+
+            public static readonly DomainErrorCode ResetTokenMismatch =
+                new($"{ErrorPrefix}.RESET_TOKEN_MISMATCH");
+        }
+
+        public static class PasswordReset
+        {
+            private static string ErrorPrefix = "PASSWORD_RESET";
+
+            public static readonly DomainErrorCode EmptyReset =
+                new($"{ErrorPrefix}.EMPTY_RESET");
+
+            public static readonly DomainErrorCode ExpiredReset =
+                new($"{ErrorPrefix}.EXPIRED_RESET");
+
+            public static readonly DomainErrorCode ResetAlreadyExists =
+                new($"{ErrorPrefix}.RESET_ALREADY_EXISTS");
+
+            public static readonly DomainErrorCode NotFoundReset =
+                new($"{ErrorPrefix}.NOT_FOUND_RESET");
+        }
     }
 }
