@@ -7,12 +7,25 @@ using Authorization.Domain.Users.Entities.UsersRefreshToken;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.DevicesInfo;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses;
+using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.RefreshTokens;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.RefreshTokens.Errors;
 
 namespace Authorization.Domain.Users.Aggregate
 {
     public partial class User
     {
+        public bool ContainsRefreshToken(RefreshToken refreshToken)
+        {
+            DomainGuard.AgainstNull<User>(
+                OperationType.Read,
+                (refreshToken, nameof(refreshToken))
+            );
+
+            return _refreshTokens.Any(token =>
+                token.RefreshToken.Equals(refreshToken)
+            );
+        }
+
         public Result<UserRefreshToken> CreateRefreshToken(
             DeviceInfo deviceInfo,
             IpAddress ipAddress,
@@ -47,6 +60,52 @@ namespace Authorization.Domain.Users.Aggregate
             return Result<UserRefreshToken>.Success(refreshToken);
         }
 
+        public Result ExpireRefreshToken(UserRefreshTokenId userRefreshTokenId, DateTimeOffset now)
+        {
+            DomainGuard.AgainstNull<User>(
+                OperationType.Update,
+                (userRefreshTokenId, nameof(userRefreshTokenId))
+            );
+
+            EnsureValidOperationTimestamp(now);
+
+            var refreshToken = _refreshTokens
+                .FirstOrDefault(x => x.Id == userRefreshTokenId);
+
+            if (refreshToken is null)
+            {
+                return Result.Failure(RefreshTokenErrors.NotFoundToken<User>());
+            }
+
+            var resultExpire = refreshToken.ValidateExpired(now);
+
+            if (resultExpire.IsFailure)
+            {
+                return resultExpire;
+            }
+
+            refreshToken.MarkAsExpired(now);
+
+            _refreshTokens.Remove(refreshToken);
+
+            AddAggregateChange(
+                new UserRefreshTokenUpdated(
+                    refreshToken.Id,
+                    refreshToken.UserId,
+                    refreshToken.TokenStatus,
+                    refreshToken.ConsumedAt,
+                    refreshToken.RevokedAt,
+                    now
+                )
+            );
+
+            UpdatedAt = now;
+
+            AddAggregateChange(new UserUpdated(this, now));
+
+            return Result.Success();
+        }
+
         public Result ConsumeRefreshToken(UserRefreshTokenId userRefreshTokenId, DateTimeOffset now)
         {
             DomainGuard.AgainstNull<User>(
@@ -72,6 +131,61 @@ namespace Authorization.Domain.Users.Aggregate
             }
 
             var resultConsume = refreshToken.ValidateConsume(now);
+
+            if (resultConsume.IsFailure)
+            {
+                if (refreshToken.HasExpirationElapsed(now))
+                {
+                    var resultExpired = refreshToken.ValidateExpired(now);
+
+                    if (resultExpired.IsFailure)
+                    {
+                        return Result.Failure(resultExpired.Errors);
+                    }
+
+                    refreshToken.MarkAsExpired(now);
+
+                    _refreshTokens.Remove(refreshToken);
+
+                    AddAggregateChange(
+                        new UserRefreshTokenUpdated(
+                            refreshToken.Id,
+                            refreshToken.UserId,
+                            refreshToken.TokenStatus,
+                            refreshToken.ConsumedAt,
+                            refreshToken.RevokedAt,
+                            now
+                        )
+                    );
+
+                    UpdatedAt = now;
+
+                    AddAggregateChange(new UserUpdated(this, now));
+                }
+
+                return Result.Failure(resultConsume.Errors);
+            }
+
+            refreshToken.MarkAsConsumed(now);
+
+            _refreshTokens.Remove(refreshToken);
+
+            AddAggregateChange(
+                new UserRefreshTokenUpdated(
+                    refreshToken.Id,
+                    refreshToken.UserId,
+                    refreshToken.TokenStatus,
+                    refreshToken.ConsumedAt,
+                    refreshToken.RevokedAt,
+                    now
+                )
+            );
+
+            UpdatedAt = now;
+
+            AddAggregateChange(new UserUpdated(this, now));
+
+            return Result.Success();
         }
 
         public Result RevokeRefreshToken(UserRefreshTokenId userRefreshTokenId, DateTimeOffset now)
@@ -83,6 +197,123 @@ namespace Authorization.Domain.Users.Aggregate
 
             EnsureValidOperationTimestamp(now);
 
+            var refreshToken = _refreshTokens
+                .FirstOrDefault(x => x.Id == userRefreshTokenId);
+
+            if (refreshToken is null)
+            {
+                return Result.Failure(RefreshTokenErrors.NotFoundToken<User>());
+            }
+
+            if (refreshToken.HasExpirationElapsed(now))
+            {
+                var resultExpired = refreshToken.ValidateExpired(now);
+
+                if (resultExpired.IsFailure)
+                {
+                    return resultExpired;
+                }
+
+                refreshToken.MarkAsExpired(now);
+
+                _refreshTokens.Remove(refreshToken);
+
+                AddAggregateChange(
+                    new UserRefreshTokenUpdated(
+                        refreshToken.Id,
+                        refreshToken.UserId,
+                        refreshToken.TokenStatus,
+                        refreshToken.ConsumedAt,
+                        refreshToken.RevokedAt,
+                        now
+                    )
+                );
+
+                UpdatedAt = now;
+
+                AddAggregateChange(new UserUpdated(this, now));
+
+                return Result.Success();
+            }
+
+            refreshToken.ValidateRevoke(now);
+
+            refreshToken.MarkAsRevoked(now);
+
+            _refreshTokens.Remove(refreshToken);
+
+            AddAggregateChange(
+                new UserRefreshTokenUpdated(
+                    refreshToken.Id,
+                    refreshToken.UserId,
+                    refreshToken.TokenStatus,
+                    refreshToken.ConsumedAt,
+                    refreshToken.RevokedAt,
+                    now
+                )
+            );
+
+            UpdatedAt = now;
+
+            AddAggregateChange(new UserUpdated(this, now));
+
+            return Result.Success();
+        }
+
+        public void TerminateAllRefreshToken(DateTimeOffset now)
+        {
+            EnsureValidOperationTimestamp(now);
+
+            var refreshTokens = _refreshTokens.ToArray();
+
+            if (refreshTokens.Length == 0)
+            {
+                return;
+            }
+
+            foreach (var refreshToken in refreshTokens)
+            {
+                if (refreshToken.HasExpirationElapsed(now))
+                {
+                    refreshToken.ValidateExpired(now);
+                }
+                else
+                {
+                    refreshToken.ValidateRevoke(now);
+                }
+            }
+
+            foreach (var refreshToken in refreshTokens)
+            {
+                if (refreshToken.HasExpirationElapsed(now))
+                {
+                    refreshToken.MarkAsExpired(now);
+                }
+                else
+                {
+                    refreshToken.MarkAsRevoked(now);
+                }
+            }
+
+            foreach (var refreshToken in refreshTokens)
+            {
+                _refreshTokens.Remove(refreshToken);
+
+                AddAggregateChange(
+                    new UserRefreshTokenUpdated(
+                        refreshToken.Id,
+                        refreshToken.UserId,
+                        refreshToken.TokenStatus,
+                        refreshToken.ConsumedAt,
+                        refreshToken.RevokedAt,
+                        now
+                    )
+                );
+            }
+
+            UpdatedAt = now;
+
+            AddAggregateChange(new UserUpdated(this, now));
         }
     }
 }
