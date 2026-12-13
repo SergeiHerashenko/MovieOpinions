@@ -464,5 +464,21 @@ namespace Authorization.Domain.Common.Errors
             public static readonly DomainErrorCode NotFoundReset =
                 new($"{ErrorPrefix}.NOT_FOUND_RESET");
         }
+
+        /// <summary>
+        /// Коди помилок доступу користувача відповідно до стану облікового запису.
+        ///
+        /// (Error codes for user access based on account state.)
+        /// </summary>
+        public static class AccessUser
+        {
+            private static string ErrorPrefix = "ACCESS_USER";
+
+            public static readonly DomainErrorCode UserDeleted =
+                new($"{ErrorPrefix}.USER_DELETED");
+
+            public static readonly DomainErrorCode UserBlocked =
+                new($"{ErrorPrefix}.USER_BLOCKED");
+        }
     }
 }
