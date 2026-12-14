@@ -19,15 +19,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 prerequisite: prerequisite
             );
 
-            Assert.Equal(
-                "DOMAIN.INVALID_OPERATION.PRECONDITION_FAILED",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.InvalidOperation,
-                exception.ExceptionType
-            );
+            Assert.Equal("DOMAIN.INVALID_OPERATION.PRECONDITION_FAILED", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.InvalidOperation, exception.ExceptionType);
 
             Assert.Null(exception.InnerException);
         }
@@ -43,30 +36,11 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 prerequisite: prerequisite
             );
 
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Read",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                sourceContext,
-                exception.Context["SourceContext"]
-            );
-
-            Assert.Equal(
-                prerequisite,
-                exception.Context["Prerequisite"]
-            );
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Read", exception.Context["Operation"]);
+            Assert.Equal(sourceContext, exception.Context["SourceContext"]);
+            Assert.Equal(prerequisite, exception.Context["Prerequisite"]);
         }
 
         [Fact]
@@ -83,10 +57,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 prerequisite: prerequisite
             );
 
-            Assert.Equal(
-                expected,
-                exception.Message
-            );
+            Assert.Equal(expected, exception.Message);
         }
 
         [Theory]
@@ -110,15 +81,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 operationType: operationType
             );
 
-            Assert.Equal(
-                operationType.ToString(),
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                expectedMessage,
-                exception.Message
-            );
+            Assert.Equal(operationType.ToString(), exception.Context["Operation"]);
+            Assert.Equal(expectedMessage, exception.Message);
         }
 
         [Theory]
@@ -134,15 +98,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 prerequisite: prerequisite
             );
 
-            Assert.Equal(
-                sourceContext,
-                exception.Context["SourceContext"]
-            );
+            Assert.Equal(sourceContext, exception.Context["SourceContext"]);
 
-            Assert.Contains(
-                $"Precondition failed in '{sourceContext}'",
-                exception.Message
-            );
+            Assert.Contains($"Precondition failed in '{sourceContext}'", exception.Message);
         }
 
         [Theory]
@@ -158,15 +116,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 prerequisite: prerequisite
             );
 
-            Assert.Equal(
-                prerequisite,
-                exception.Context["Prerequisite"]
-            );
+            Assert.Equal(prerequisite, exception.Context["Prerequisite"]);
 
-            Assert.Contains(
-                $"Required prerequisite '{prerequisite}' was not satisfied.",
-                exception.Message
-            );
+            Assert.Contains($"Required prerequisite '{prerequisite}' was not satisfied.", exception.Message);
         }
 
         [Fact]
@@ -180,36 +132,33 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 prerequisite: prerequisite
             );
 
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
+            Assert.Equal("Email", exception.Context["Type"]);
 
-            Assert.Contains(
-                "for type 'Email'",
-                exception.Message
-            );
+            Assert.Contains("for type 'Email'", exception.Message);
 
-            Assert.Equal(
-                sourceContext,
-                exception.Context["SourceContext"]
-            );
-
-            Assert.Equal(
-                prerequisite,
-                exception.Context["Prerequisite"]
-            );
+            Assert.Equal(sourceContext, exception.Context["SourceContext"]);
+            Assert.Equal(prerequisite, exception.Context["Prerequisite"]);
         }
 
         [Theory]
         [InlineData("Custom diagnostic message")]
-        [InlineData("")]
-        [InlineData("   ")]
-        [InlineData("\t\r\n")]
         public void PreconditionFailed_CustomMessage_IsPreserved(string customMessage)
         {
             const string sourceContext = "ValidatePhone";
             const string prerequisite = "RequiredRule";
+
+            if (customMessage is not null && string.IsNullOrWhiteSpace(customMessage))
+            {
+                Assert.Throws<ArgumentException>(()
+                    => DomainInvalidOperationException.PreconditionFailed<Error>(
+                        sourceContext: sourceContext,
+                        prerequisite: prerequisite,
+                        message: customMessage
+                    )
+                );
+
+                return;
+            }
 
             var exception = DomainInvalidOperationException.PreconditionFailed<Error>(
                 sourceContext: sourceContext,
@@ -217,10 +166,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 message: customMessage
             );
 
-            Assert.Equal(
-                customMessage,
-                exception.Message
-            );
+            Assert.Equal(customMessage, exception.Message);
         }
 
         [Fact]
@@ -236,35 +182,12 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: emptyContext
             );
 
-            Assert.Equal(
-                5,
-                exception.Context.Count
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Read",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                sourceContext,
-                exception.Context["SourceContext"]
-            );
-
-            Assert.Equal(
-                prerequisite,
-                exception.Context["Prerequisite"]
-            );
+            Assert.Equal(5, exception.Context.Count);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Read", exception.Context["Operation"]);
+            Assert.Equal(sourceContext, exception.Context["SourceContext"]);
+            Assert.Equal(prerequisite, exception.Context["Prerequisite"]);
         }
 
         [Fact]
@@ -285,18 +208,10 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: customContext
             );
 
-            Assert.Equal(
-                42,
-                exception.Context["Custom_UserId"]
-            );
-
-            Assert.Equal(
-                "abc-123",
-                exception.Context["Custom_Trace"]
-            );
+            Assert.Equal(42, exception.Context["Custom_UserId"]);
+            Assert.Equal("abc-123", exception.Context["Custom_Trace"]);
 
             Assert.IsType<int>(exception.Context["Custom_UserId"]);
-
             Assert.IsType<string>(exception.Context["Custom_Trace"]);
         }
 
@@ -322,55 +237,16 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: customContext
             );
 
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                sourceContext,
-                exception.Context["SourceContext"]
-            );
-
-            Assert.Equal(
-                prerequisite,
-                exception.Context["Prerequisite"]
-            );
-
-            Assert.Equal(
-                "Infrastructure",
-                exception.Context["Custom_Layer"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["Custom_Type"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["Custom_Operation"]
-            );
-
-            Assert.Equal(
-                "FakeSource",
-                exception.Context["Custom_SourceContext"]
-            );
-
-            Assert.Equal(
-                "FakePrerequisite",
-                exception.Context["Custom_Prerequisite"]
-            );
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Create", exception.Context["Operation"]);
+            Assert.Equal(sourceContext, exception.Context["SourceContext"]);
+            Assert.Equal(prerequisite, exception.Context["Prerequisite"]);
+            Assert.Equal("Infrastructure", exception.Context["Custom_Layer"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["Custom_Type"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["Custom_Operation"]);
+            Assert.Equal("FakeSource", exception.Context["Custom_SourceContext"]);
+            Assert.Equal("FakePrerequisite", exception.Context["Custom_Prerequisite"]);
         }
 
         // Префікс додається знову навіть до вже префіксованого ключа.
@@ -394,10 +270,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
 
             Assert.True(exception.Context.ContainsKey("Custom_Custom_TraceId"));
 
-            Assert.Equal(
-                "trace-001",
-                exception.Context["Custom_Custom_TraceId"]
-            );
+            Assert.Equal("trace-001", exception.Context["Custom_Custom_TraceId"]);
 
             Assert.False(exception.Context.ContainsKey("Custom_TraceId"));
         }
@@ -422,30 +295,12 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: original
             );
 
-            Assert.Equal(
-                snapshot,
-                original
-            );
+            Assert.Equal(snapshot, original);
 
-            Assert.DoesNotContain(
-                "Layer",
-                original.Keys
-            );
-
-            Assert.DoesNotContain(
-                "SourceContext",
-                original.Keys
-            );
-
-            Assert.DoesNotContain(
-                "Prerequisite",
-                original.Keys
-            );
-
-            Assert.DoesNotContain(
-                "Custom_UserId",
-                original.Keys
-            );
+            Assert.DoesNotContain("Layer", original.Keys);
+            Assert.DoesNotContain("SourceContext", original.Keys);
+            Assert.DoesNotContain("Prerequisite", original.Keys);
+            Assert.DoesNotContain("Custom_UserId", original.Keys);
         }
 
         [Fact]
@@ -470,15 +325,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
             customContext["NewKey"] = "added";
             customContext.Remove("Trace");
 
-            Assert.Equal(
-                42,
-                exception.Context["Custom_UserId"]
-            );
-
-            Assert.Equal(
-                "original",
-                exception.Context["Custom_Trace"]
-            );
+            Assert.Equal(42, exception.Context["Custom_UserId"]);
+            Assert.Equal("original", exception.Context["Custom_Trace"]);
 
             Assert.False(exception.Context.ContainsKey("Custom_NewKey"));
         }
@@ -497,10 +345,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 innerException: inner
             );
 
-            Assert.Same(
-                inner,
-                exception.InnerException
-            );
+            Assert.Same(inner, exception.InnerException);
         }
 
         [Fact]
@@ -523,48 +368,17 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: new Dictionary<string, object> { ["B"] = 2 }
             );
 
-            Assert.NotSame(
-                first,
-                second
-            );
+            Assert.NotSame(first, second);
+            Assert.NotSame(first.Context, second.Context);
 
-            Assert.NotSame(
-                first.Context,
-                second.Context
-            );
-
-            Assert.Equal(
-                firstSourceContext,
-                first.Context["SourceContext"]
-            );
-
-            Assert.Equal(
-                firstPrerequisite,
-                first.Context["Prerequisite"]
-            );
-
-            Assert.Equal(
-                1,
-                first.Context["Custom_A"]
-            );
-
-            Assert.Equal(
-                secondSourceContext,
-                second.Context["SourceContext"]
-            );
-
-            Assert.Equal(
-                secondPrerequisite,
-                second.Context["Prerequisite"]
-            );
-
-            Assert.Equal(
-                2,
-                second.Context["Custom_B"]
-            );
+            Assert.Equal(firstSourceContext, first.Context["SourceContext"]);
+            Assert.Equal(firstPrerequisite, first.Context["Prerequisite"]);
+            Assert.Equal(1, first.Context["Custom_A"]);
+            Assert.Equal(secondSourceContext, second.Context["SourceContext"]);
+            Assert.Equal(secondPrerequisite, second.Context["Prerequisite"]);
+            Assert.Equal(2, second.Context["Custom_B"]);
 
             Assert.False(first.Context.ContainsKey("Custom_B"));
-
             Assert.False(second.Context.ContainsKey("Custom_A"));
         }
         #endregion

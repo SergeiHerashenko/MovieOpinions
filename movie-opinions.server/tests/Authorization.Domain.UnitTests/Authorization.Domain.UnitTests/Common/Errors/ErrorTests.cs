@@ -1,5 +1,6 @@
 using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Errors.Enums;
+using Authorization.Domain.Common.Errors.Interfaces;
 using Authorization.Domain.Common.Exceptions.DomainException;
 
 namespace Authorization.Domain.UnitTests.Common.Errors
@@ -23,9 +24,7 @@ namespace Authorization.Domain.UnitTests.Common.Errors
         [InlineData("", false)]
         [InlineData("   ", false)]
         [InlineData("\t\r\n", false)]
-        public void Constructor_InvalidCode_ThrowsDomainDataInconsistencyException(
-            string? code,
-            bool useNullCode)
+        public void Constructor_InvalidCode_ThrowsDomainDataInconsistencyException(string? code, bool useNullCode)
         {
             const string message = "Test error message";
             const ErrorType errorType = ErrorType.Validation;
@@ -38,20 +37,9 @@ namespace Authorization.Domain.UnitTests.Common.Errors
 
             var exception = Assert.Throws<DomainDataInconsistencyException>(action);
 
-            Assert.Equal(
-                "code",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("code", exception.Context["Field"]);
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal("Create", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -68,27 +56,15 @@ namespace Authorization.Domain.UnitTests.Common.Errors
 
             var exception = Assert.Throws<DomainDataInconsistencyException>(action);
 
-            Assert.Equal(
-                "message",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("message", exception.Context["Field"]);
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal("Create", exception.Context["Operation"]);
         }
 
         [Theory]
         [InlineData(-1)]
         [InlineData(999)]
-        public void Constructor_UndefinedErrorType_ThrowsDomainDataInconsistencyException(
-            int rawErrorType)
+        public void Constructor_UndefinedErrorType_ThrowsDomainDataInconsistencyException(int rawErrorType)
         {
             const string code = "TEST.ERROR";
             const string message = "Test error message";
@@ -98,20 +74,9 @@ namespace Authorization.Domain.UnitTests.Common.Errors
 
             var exception = Assert.Throws<DomainDataInconsistencyException>(action);
 
-            Assert.Equal(
-                "errorType",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.UNSUPPORTED_TYPE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("errorType", exception.Context["Field"]);
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.UNSUPPORTED_TYPE", exception.ExceptionCode.Code);
+            Assert.Equal("Create", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -127,20 +92,9 @@ namespace Authorization.Domain.UnitTests.Common.Errors
 
             var error = new Error(new DomainErrorCode(code), message, errorType);
 
-            Assert.Equal(
-                code,
-                error.Code
-            );
-
-            Assert.Equal(
-                message,
-                error.Message
-            );
-
-            Assert.Equal(
-                errorType,
-                error.ErrorType
-            );
+            Assert.Equal(code, error.Code);
+            Assert.Equal(message, error.Message);
+            Assert.Equal(errorType, error.ErrorType);
         }
         #endregion
     }

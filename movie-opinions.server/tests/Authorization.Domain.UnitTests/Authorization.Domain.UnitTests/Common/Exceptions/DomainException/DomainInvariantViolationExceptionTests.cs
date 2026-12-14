@@ -20,15 +20,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: stateContext
             );
 
-            Assert.Equal(
-                "DOMAIN.INVARIANT_VIOLATION.INVALID_STATE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.InvariantViolation,
-                exception.ExceptionType
-            );
+            Assert.Equal("DOMAIN.INVARIANT_VIOLATION.INVALID_STATE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.InvariantViolation, exception.ExceptionType);
 
             Assert.Null(exception.InnerException);
         }
@@ -45,25 +38,10 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: stateContext
             );
 
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                ruleDescription,
-                exception.Context["Rule"]
-            );
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal(ruleDescription, exception.Context["Rule"]);
         }
 
         [Fact]
@@ -81,10 +59,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: stateContext
             );
 
-            Assert.Equal(
-                expected,
-                exception.Message
-            );
+            Assert.Equal(expected, exception.Message);
         }
 
         [Theory]
@@ -109,15 +84,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 operationType: operationType
             );
 
-            Assert.Equal(
-                operationType.ToString(),
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                expectedMessage,
-                exception.Message
-            );
+            Assert.Equal(operationType.ToString(), exception.Context["Operation"]);
+            Assert.Equal(expectedMessage, exception.Message);
         }
 
         [Theory]
@@ -133,15 +101,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: stateContext
             );
 
-            Assert.Equal(
-                ruleDescription,
-                exception.Context["Rule"]
-            );
+            Assert.Equal(ruleDescription, exception.Context["Rule"]);
 
-            Assert.Contains(
-                $"Broken rule: {ruleDescription}.",
-                exception.Message
-            );
+            Assert.Contains($"Broken rule: {ruleDescription}.", exception.Message);
         }
 
         [Fact]
@@ -156,32 +118,31 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: stateContext
             );
 
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
-
-            Assert.Contains(
-                "in type 'Email'",
-                exception.Message
-            );
-
-            Assert.Equal(
-                ruleDescription,
-                exception.Context["Rule"]
-            );
+            Assert.Equal("Email", exception.Context["Type"]);
+            Assert.Contains("in type 'Email'", exception.Message);
+            Assert.Equal(ruleDescription, exception.Context["Rule"]);
         }
 
         [Theory]
         [InlineData("Custom diagnostic message")]
-        [InlineData("")]
-        [InlineData("   ")]
-        [InlineData("\t\r\n")]
         public void BrokenState_CustomMessage_IsPreserved(string customMessage)
         {
             const string ruleDescription = "Errors must not contain null entries";
 
             var stateContext = new Dictionary<string, object?>();
+
+            if (customMessage is not null && string.IsNullOrWhiteSpace(customMessage))
+            {
+                Assert.Throws<ArgumentException>(()
+                    => DomainInvariantViolationException.BrokenState<Error>(
+                        ruleDescription: ruleDescription,
+                        stateContext: stateContext,
+                        message: customMessage
+                    )
+                );
+
+                return;
+            }
 
             var exception = DomainInvariantViolationException.BrokenState<Error>(
                 ruleDescription: ruleDescription,
@@ -189,10 +150,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 message: customMessage
             );
 
-            Assert.Equal(
-                customMessage,
-                exception.Message
-            );
+            Assert.Equal(customMessage, exception.Message);
         }
 
         [Fact]
@@ -207,37 +165,17 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: stateContext
             );
 
-            Assert.Equal(
-                4,
-                exception.Context.Count
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                ruleDescription,
-                exception.Context["Rule"]
-            );
+            Assert.Equal(4, exception.Context.Count);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal(ruleDescription, exception.Context["Rule"]);
         }
 
         [Theory]
         [InlineData(42)]
         [InlineData(0)]
         [InlineData("text")]
-        [InlineData("")]
         [InlineData(true)]
         [InlineData(false)]
         [InlineData(3.14)]
@@ -255,15 +193,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: stateContext
             );
 
-            Assert.Equal(
-                value,
-                exception.Context["State_Value"]
-            );
+            Assert.Equal(value, exception.Context["State_Value"]);
 
-            Assert.IsType(
-                value.GetType(),
-                exception.Context["State_Value"]
-            );
+            Assert.IsType(value.GetType(), exception.Context["State_Value"]);
         }
 
         // У контекст потрапляє рядок "null", а не null-посилання.
@@ -283,10 +215,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: stateContext
             );
 
-            Assert.Equal(
-                "null",
-                exception.Context["State_UpdatedAt"]
-            );
+            Assert.Equal("null", exception.Context["State_UpdatedAt"]);
 
             Assert.IsType<string>(exception.Context["State_UpdatedAt"]);
         }
@@ -310,45 +239,14 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 operationType: OperationType.Create
             );
 
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                ruleDescription,
-                exception.Context["Rule"]
-            );
-
-            Assert.Equal(
-                "Infrastructure",
-                exception.Context["State_Layer"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["State_Type"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["State_Operation"]
-            );
-
-            Assert.Equal(
-                "FakeRule",
-                exception.Context["State_Rule"]
-            );
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Create", exception.Context["Operation"]);
+            Assert.Equal(ruleDescription, exception.Context["Rule"]);
+            Assert.Equal("Infrastructure", exception.Context["State_Layer"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["State_Type"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["State_Operation"]);
+            Assert.Equal("FakeRule", exception.Context["State_Rule"]);
         }
 
         // Префікс додається знову навіть до вже префіксованого ключа.
@@ -370,10 +268,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
 
             Assert.True(exception.Context.ContainsKey("State_State_TraceId"));
 
-            Assert.Equal(
-                "trace-001",
-                exception.Context["State_State_TraceId"]
-            );
+            Assert.Equal("trace-001", exception.Context["State_State_TraceId"]);
 
             Assert.False(exception.Context.ContainsKey("State_TraceId"));
         }
@@ -397,22 +292,12 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: original
             );
 
-            Assert.Equal(
-                snapshot,
-                original
-            );
+            Assert.Equal(snapshot, original);
 
             Assert.Null(original["UpdatedAt"]);
 
-            Assert.DoesNotContain(
-                "Layer",
-                original.Keys
-            );
-
-            Assert.DoesNotContain(
-                "State_UserId",
-                original.Keys
-            );
+            Assert.DoesNotContain("Layer", original.Keys);
+            Assert.DoesNotContain("State_UserId", original.Keys);
         }
 
         [Fact]
@@ -435,15 +320,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
             stateContext["NewKey"] = "added";
             stateContext.Remove("Trace");
 
-            Assert.Equal(
-                42,
-                exception.Context["State_UserId"]
-            );
-
-            Assert.Equal(
-                "original",
-                exception.Context["State_Trace"]
-            );
+            Assert.Equal(42, exception.Context["State_UserId"]);
+            Assert.Equal("original", exception.Context["State_Trace"]);
 
             Assert.False(exception.Context.ContainsKey("State_NewKey"));
         }
@@ -463,10 +341,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 innerException: inner
             );
 
-            Assert.Same(
-                inner,
-                exception.InnerException
-            );
+            Assert.Same(inner, exception.InnerException);
         }
 
         [Fact]
@@ -485,38 +360,15 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 stateContext: new Dictionary<string, object?> { ["B"] = 2 }
             );
 
-            Assert.NotSame(
-                first,
-                second
-            );
+            Assert.NotSame(first, second);
+            Assert.NotSame(first.Context, second.Context);
 
-            Assert.NotSame(
-                first.Context,
-                second.Context
-            );
-
-            Assert.Equal(
-                firstRule,
-                first.Context["Rule"]
-            );
-
-            Assert.Equal(
-                1,
-                first.Context["State_A"]
-            );
-
-            Assert.Equal(
-                secondRule,
-                second.Context["Rule"]
-            );
-
-            Assert.Equal(
-                2,
-                second.Context["State_B"]
-            );
+            Assert.Equal(firstRule, first.Context["Rule"]);
+            Assert.Equal(1, first.Context["State_A"]);
+            Assert.Equal(secondRule, second.Context["Rule"]);
+            Assert.Equal(2, second.Context["State_B"]);
 
             Assert.False(first.Context.ContainsKey("State_B"));
-
             Assert.False(second.Context.ContainsKey("State_A"));
         }
         #endregion

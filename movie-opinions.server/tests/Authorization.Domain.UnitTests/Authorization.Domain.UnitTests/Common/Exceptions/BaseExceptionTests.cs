@@ -1,27 +1,28 @@
 using Authorization.Domain.Common.Exceptions;
 using Authorization.Domain.Common.Exceptions.Enums;
+using Authorization.Domain.Common.Exceptions.Interfaces;
 
 namespace Authorization.Domain.UnitTests.Common.Exceptions
 {
+    /// <summary>
+    /// Перевіряє аргументи базового винятку та ізоляцію діагностичного контексту.
+    ///
+    /// (Checks base exception arguments and diagnostic context isolation.)
+    /// </summary>
     public class BaseExceptionTests
     {
-        #region Helpers
-        // Мінімальний нащадок для доступу до protected-конструктора.
-        // Minimal subtype exposing the protected constructor.
-        private sealed class TestException : BaseException
+        #region Test doubles
+        private sealed record TestCode(string Code) : IExceptionCode;
+
+        private sealed class TestException : BaseException<TestCode>
         {
             public TestException(
-                string exceptionCode,
-                ExceptionType exceptionType,
-                string message,
+                TestCode code,
+                ExceptionType type = ExceptionType.DataInconsistency,
+                string message = "Diagnostic message",
                 IReadOnlyDictionary<string, object>? context = null,
-                Exception? innerException = null)
-                : base(
-                    exceptionCode,
-                    exceptionType,
-                    message,
-                    context,
-                    innerException)
+                Exception? inner = null)
+                : base(code, type, message, context, inner)
             {
             }
         }
@@ -32,168 +33,134 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions
         [InlineData(ExceptionType.DataInconsistency)]
         [InlineData(ExceptionType.InvalidOperation)]
         [InlineData(ExceptionType.InvariantViolation)]
-        public void Constructor_ValidArguments_SetsProperties(ExceptionType exceptionType)
+        public void Constructor_ValidArguments_PreservesCodeCategoryAndMessage(ExceptionType type)
         {
-            const string exceptionCode = "TEST.EXCEPTION";
-            const string message = "Test exception message";
+            var code = new TestCode("TEST.CODE");
+            var inner = new InvalidOperationException("Cause");
 
-            var exception = new TestException(
-                exceptionCode: exceptionCode,
-                exceptionType: exceptionType,
-                message: message
-            );
+            var exception = new TestException(code, type, "Message", inner: inner);
 
-            Assert.Equal(
-                exceptionCode,
-                exception.ExceptionCode
-            );
+            Assert.Same(code, exception.ExceptionCode);
 
-            Assert.Equal(
-                exceptionType,
-                exception.ExceptionType
-            );
+            Assert.Equal(type, exception.ExceptionType);
+            Assert.Equal("Message", exception.Message);
 
-            Assert.Equal(
-                message,
-                exception.Message
-            );
+            Assert.Same(inner, exception.InnerException);
         }
 
         [Fact]
-        public void Constructor_WithoutContext_CreatesEmptyContext()
+        public void Constructor_NullCode_ThrowsArgumentNullException()
         {
-            const string exceptionCode = "TEST.EXCEPTION";
-            const string message = "Test exception message";
+            var exception = Assert.Throws<ArgumentNullException>(() => new TestException(null!));
 
-            var exception = new TestException(
-                exceptionCode: exceptionCode,
-                exceptionType: ExceptionType.DataInconsistency,
-                message: message
-            );
-
-            Assert.NotNull(exception.Context);
-
-            Assert.Empty(exception.Context);
-        }
-
-        [Fact]
-        public void Constructor_WithContext_PreservesReference()
-        {
-            const string exceptionCode = "TEST.EXCEPTION";
-            const string message = "Test exception message";
-
-            var context = new Dictionary<string, object>
-            {
-                ["UserId"] = 42,
-                ["Source"] = "API"
-            };
-
-            var exception = new TestException(
-                exceptionCode: exceptionCode,
-                exceptionType: ExceptionType.DataInconsistency,
-                message: message,
-                context: context
-            );
-
-            Assert.Same(
-                context,
-                exception.Context
-            );
-
-            Assert.Equal(
-                42,
-                exception.Context["UserId"]
-            );
-
-            Assert.Equal(
-                "API",
-                exception.Context["Source"]
-            );
-        }
-
-        [Fact]
-        public void Constructor_WithoutInnerException_SetsNullInnerException()
-        {
-            const string exceptionCode = "TEST.EXCEPTION";
-            const string message = "Test exception message";
-
-            var exception = new TestException(
-                exceptionCode: exceptionCode,
-                exceptionType: ExceptionType.DataInconsistency,
-                message: message
-            );
-
-            Assert.Null(exception.InnerException);
-        }
-
-        [Fact]
-        public void Constructor_WithInnerException_PreservesReference()
-        {
-            const string exceptionCode = "TEST.EXCEPTION";
-            const string message = "Test exception message";
-
-            var innerException = new InvalidOperationException("root cause");
-
-            var exception = new TestException(
-                exceptionCode: exceptionCode,
-                exceptionType: ExceptionType.DataInconsistency,
-                message: message,
-                innerException: innerException
-            );
-
-            Assert.Same(
-                innerException,
-                exception.InnerException
-            );
-        }
-
-        [Fact]
-        public void Constructor_SeparateCallsWithoutContext_CreateIndependentContexts()
-        {
-            const string exceptionCode = "TEST.EXCEPTION";
-            const string message = "Test exception message";
-
-            var first = new TestException(
-                exceptionCode: exceptionCode,
-                exceptionType: ExceptionType.DataInconsistency,
-                message: message
-            );
-
-            var second = new TestException(
-                exceptionCode: exceptionCode,
-                exceptionType: ExceptionType.InvalidOperation,
-                message: message
-            );
-
-            Assert.Empty(first.Context);
-
-            Assert.Empty(second.Context);
-
-            Assert.NotSame(
-                first.Context,
-                second.Context
-            );
+            Assert.Equal("exceptionCode", exception.ParamName);
         }
 
         [Theory]
-        [InlineData("Test exception message")]
+        [InlineData(null)]
         [InlineData("")]
-        [InlineData("   ")]
+        [InlineData(" ")]
         [InlineData("\t\r\n")]
-        public void Constructor_Message_IsPreserved(string message)
+        public void Constructor_BlankCodeValue_ThrowsArgumentException(string? value)
         {
-            const string exceptionCode = "TEST.EXCEPTION";
+            var exception = Assert.Throws<ArgumentException>(() => new TestException(new TestCode(value!)));
 
-            var exception = new TestException(
-                exceptionCode: exceptionCode,
-                exceptionType: ExceptionType.DataInconsistency,
-                message: message
-            );
+            Assert.Equal("exceptionCode", exception.ParamName);
+        }
 
-            Assert.Equal(
-                message,
-                exception.Message
-            );
+        [Fact]
+        public void Constructor_NullMessage_ThrowsArgumentNullException()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() =>
+                new TestException(new TestCode("TEST.CODE"), message: null!));
+
+            Assert.Equal("message", exception.ParamName);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData(" ")]
+        [InlineData("\t\r\n")]
+        public void Constructor_BlankMessage_ThrowsArgumentException(string message)
+        {
+            var exception = Assert.Throws<ArgumentException>(() =>
+                new TestException(new TestCode("TEST.CODE"), message: message));
+
+            Assert.Equal("message", exception.ParamName);
+        }
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(999)]
+        [InlineData(int.MaxValue)]
+        public void Constructor_UndefinedCategory_ThrowsArgumentOutOfRangeException(int value)
+        {
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new TestException(new TestCode("TEST.CODE"), (ExceptionType)value));
+
+            Assert.Equal("exceptionType", exception.ParamName);
+            Assert.Equal((ExceptionType)value, exception.ActualValue);
+        }
+        #endregion
+
+        #region Context isolation
+        [Fact]
+        public void Constructor_NullContext_CreatesIndependentEmptyContexts()
+        {
+            var first = new TestException(new TestCode("FIRST"));
+            var second = new TestException(new TestCode("SECOND"));
+
+            Assert.Empty(first.Context);
+            Assert.Empty(second.Context);
+
+            Assert.NotSame(first.Context, second.Context);
+
+            Assert.Null(first.InnerException);
+        }
+
+        [Fact]
+        public void Constructor_MutableSource_CopiesDictionaryEntries()
+        {
+            var source = new Dictionary<string, object> { ["Id"] = 1 };
+            var exception = new TestException(new TestCode("TEST"), context: source);
+            source["Id"] = 2;
+            source["Other"] = 3;
+
+            Assert.NotSame(source, exception.Context);
+
+            Assert.Equal(1, exception.Context["Id"]);
+
+            Assert.False(exception.Context.ContainsKey("Other"));
+        }
+
+        [Fact]
+        public void Context_DictionaryInterface_RejectsMutation()
+        {
+            var source = new Dictionary<string, object> { ["Id"] = 1 };
+            var exception = new TestException(new TestCode("TEST"), context: source);
+            var dictionary = Assert.IsAssignableFrom<IDictionary<string, object>>(exception.Context);
+
+            Assert.Throws<NotSupportedException>(() => dictionary.Add("Other", 2));
+            Assert.Throws<NotSupportedException>(() => dictionary["Id"] = 2);
+            Assert.Throws<NotSupportedException>(() => dictionary.Remove("Id"));
+            Assert.Throws<NotSupportedException>(() => dictionary.Clear());
+
+            Assert.Equal(1, exception.Context["Id"]);
+        }
+
+        [Fact]
+        public void Constructor_MutableContextValue_PreservesShallowCopyContract()
+        {
+            // Копіюються записи словника; вкладені об'єкти залишаються спільними.
+            // Dictionary entries are copied; nested objects remain shared.
+            var value = new List<int> { 1 };
+            var source = new Dictionary<string, object> { ["Items"] = value };
+            var exception = new TestException(new TestCode("TEST"), context: source);
+
+            value.Add(2);
+
+            Assert.Same(value, exception.Context["Items"]);
+            Assert.Equal(new[] { 1, 2 }, Assert.IsType<List<int>>(exception.Context["Items"]));
         }
         #endregion
     }

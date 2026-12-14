@@ -68,45 +68,14 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "UpdatedAt",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Update",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "DateTimeOffset",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                "CreatedAt",
-                exception.Context["Custom_MinimumField"]
-            );
-
-            Assert.Equal(
-                Minimum,
-                exception.Context["Custom_MinimumValue"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("UpdatedAt", exception.Context["Field"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Update", exception.Context["Operation"]);
+            Assert.Equal("DateTimeOffset", exception.Context["ValueType"]);
+            Assert.Equal("CreatedAt", exception.Context["Custom_MinimumField"]);
+            Assert.Equal(Minimum, exception.Context["Custom_MinimumValue"]);
 
             Assert.IsType<DateTimeOffset>(exception.Context["Custom_MinimumValue"]);
         }
@@ -130,10 +99,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                operationType.ToString(),
-                exception.Context["Operation"]
-            );
+            Assert.Equal(operationType.ToString(), exception.Context["Operation"]);
         }
 
         [Fact]
@@ -149,10 +115,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
+            Assert.Equal("Email", exception.Context["Type"]);
         }
 
         [Theory]
@@ -173,15 +136,8 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                actualFieldName,
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                minimumFieldName,
-                exception.Context["Custom_MinimumField"]
-            );
+            Assert.Equal(actualFieldName, exception.Context["Field"]);
+            Assert.Equal(minimumFieldName, exception.Context["Custom_MinimumField"]);
         }
 
         // Різні UTC-зсуви можуть представляти той самий момент часу.

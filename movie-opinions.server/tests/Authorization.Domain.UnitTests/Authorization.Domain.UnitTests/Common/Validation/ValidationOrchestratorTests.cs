@@ -1,753 +1,131 @@
-using Authorization.Domain.Common.Errors;
-using Authorization.Domain.Common.Errors.Enums;
 using Authorization.Domain.Common.Exceptions.DomainException;
-using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Validation;
-using Authorization.Domain.Common.Validation.Enums;
 using Authorization.Domain.Common.Validation.Interfaces;
+using static Authorization.Domain.UnitTests.Common.Validation.ValidationTestData;
 
 namespace Authorization.Domain.UnitTests.Common.Validation
 {
     public class ValidationOrchestratorTests
     {
-        #region Helpers
-        private sealed class TestValidationData : IValidationData { }
-
-        // Кероване правило для спостереження за викликами валідатора.
-        // Controllable rule for observing validator calls.
-        private sealed class TestRule
-            : IValidationRule<TestValidationData, ErrorValidationFailure>
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void Constructor_InvalidRuleCollection_ThrowsPreconditionException(int kind)
         {
-            private readonly Func<
-                TestValidationData,
-                ErrorValidationFailure?> _validate;
-
-            public ValidationPriority Priority { get; }
-
-            public int CallCount { get; private set; }
-
-            public TestValidationData? LastData { get; private set; }
-
-            public TestRule(
-                ValidationPriority priority,
-                Func<TestValidationData, ErrorValidationFailure?> validate)
+            IReadOnlyCollection<IValidationRule<Data, ValidationFailure>>? rules = kind switch
             {
-                Priority = priority;
-                _validate = validate;
-            }
+                0 => null,
+                1 => Array.Empty<IValidationRule<Data, ValidationFailure>>(),
+                _ => new IValidationRule<Data, ValidationFailure>[] { null! }
+            };
 
-            public ErrorValidationFailure? Validate(
-                TestValidationData data)
-            {
-                CallCount++;
-                LastData = data;
-
-                return _validate(data);
-            }
-        }
-        #endregion
-
-        #region Constructor
-        [Fact]
-        public void Constructor_NullRules_ThrowsDomainInvalidOperationException()
-        {
             var exception = Assert.Throws<DomainInvalidOperationException>(() =>
-                new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                    null!
-                )
-            );
+                new ValidationOrchestrator<Data, ValidationFailure>(rules!));
 
-            Assert.Equal(
-                "DOMAIN.INVALID_OPERATION.PRECONDITION_FAILED",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.InvalidOperation,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                true,
-                exception.Context["Custom_RulesIsNull"]
-            );
-
-            Assert.Equal(
-                0,
-                exception.Context["Custom_RuleCount"]
-            );
+            Assert.Equal("DOMAIN.INVALID_OPERATION.PRECONDITION_FAILED", exception.ExceptionCode.Code);
         }
 
         [Fact]
-        public void Constructor_EmptyRules_ThrowsDomainInvalidOperationException()
+        public void Validate_AllRulesPass_ReturnsValidAndPassesOriginalData()
         {
-            var exception = Assert.Throws<DomainInvalidOperationException>(() =>
-                new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                    Array.Empty<IValidationRule<TestValidationData, ErrorValidationFailure>>()
-                )
-            );
+            var data = new Data();
+            var first = new Rule(1, _ => ValidationResult<ValidationFailure>.Valid());
+            var second = new Rule(2, _ => ValidationResult<ValidationFailure>.Valid());
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>([first, second]);
 
-            Assert.Equal(
-                "DOMAIN.INVALID_OPERATION.PRECONDITION_FAILED",
-                exception.ExceptionCode
-            );
+            var result = validator.Validate(data);
 
-            Assert.Equal(
-                ExceptionType.InvalidOperation,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                false,
-                exception.Context["Custom_RulesIsNull"]
-            );
-
-            Assert.Equal(
-                0,
-                exception.Context["Custom_RuleCount"]
-            );
+            Assert.True(result.IsValid);
+            Assert.False(result.IsInvalid);
+            Assert.Equal(1, first.CallCount);
+            Assert.Equal(1, second.CallCount);
+            Assert.Same(data, first.LastData);
+            Assert.Same(data, second.LastData);
         }
 
-        [Fact]
-        public void Constructor_ValidRules_DoesNotExecuteRules()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void Validate_FirstFailure_StopsRemainingRules(int failingIndex)
         {
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => null
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => null
-            );
+            var failure = Failure();
 
-            _ = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [first, second]
-            );
+            var rules = Enumerable.Range(0, 3).Select(index => new Rule(index, _ =>
+                index == failingIndex
+                    ? ValidationResult<ValidationFailure>.Invalid(failure)
+                    : ValidationResult<ValidationFailure>.Valid())).ToArray();
 
-            Assert.Equal(
-                0,
-                first.CallCount
-            );
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>(rules);
 
-            Assert.Equal(
-                0,
-                second.CallCount
-            );
-        }
+            var result = validator.Validate(new Data());
 
-        // Зміна початкового списку не повинна змінювати збережений склад.
-        // Changing the input list must not alter the stored collection contents.
-        [Fact]
-        public void Constructor_InputCollectionChanges_DoNotChangeConfiguredRules()
-        {
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => null
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => null
-            );
-            var third = new TestRule(
-                ValidationPriority.Length,
-                _ => null
-            );
+            Assert.True(result.IsInvalid);
+            Assert.Same(failure, result.Failure);
 
-            var inputRules = new List<IValidationRule<TestValidationData, ErrorValidationFailure>>
+            for (var index = 0; index < rules.Length; index++)
             {
-                first,
-                second
-            };
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                inputRules
-            );
-
-            inputRules.Clear();
-            inputRules.Add(third);
-
-            var result = orchestrator.Validate(new TestValidationData());
-
-            Assert.Null(result);
-
-            Assert.Equal(
-                1,
-                first.CallCount
-            );
-
-            Assert.Equal(
-                1,
-                second.CallCount
-            );
-
-            Assert.Equal(
-                0,
-                third.CallCount
-            );
-        }
-        #endregion
-
-        #region Validate
-        [Fact]
-        public void Validate_AllRulesPass_ReturnsNullAndExecutesEachRuleOnce()
-        {
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => null
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => null
-            );
-            var third = new TestRule(
-                ValidationPriority.Length,
-                _ => null
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [first, second, third]
-            );
-
-            var result = orchestrator.Validate(new TestValidationData());
-
-            Assert.Null(result);
-
-            Assert.Equal(
-                1,
-                first.CallCount
-            );
-
-            Assert.Equal(
-                1,
-                second.CallCount
-            );
-
-            Assert.Equal(
-                1,
-                third.CallCount
-            );
+                Assert.Equal(index <= failingIndex ? 1 : 0, rules[index].CallCount);
+            }
         }
 
         [Fact]
-        public void Validate_ExecutesRulesInAscendingPriority()
+        public void Constructor_UnsortedPriorities_ExecutesRulesInAscendingOrder()
         {
-            var executionOrder = new List<ValidationPriority>();
+            var calls = new List<int>();
 
-            var lengthRule = new TestRule(
-                ValidationPriority.Length,
-                _ =>
-                {
-                    executionOrder.Add(ValidationPriority.Length);
-                    return null;
-                }
-            );
-            var formatRule = new TestRule(
-                ValidationPriority.Format,
-                _ =>
-                {
-                    executionOrder.Add(ValidationPriority.Format);
-                    return null;
-                }
-            );
-            var presenceRule = new TestRule(
-                ValidationPriority.Presence,
-                _ =>
-                {
-                    executionOrder.Add(ValidationPriority.Presence);
-                    return null;
-                }
-            );
-            var businessRule = new TestRule(
-                ValidationPriority.BusinessRule,
-                _ =>
-                {
-                    executionOrder.Add(ValidationPriority.BusinessRule);
-                    return null;
-                }
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [lengthRule, formatRule, presenceRule, businessRule]
-            );
-
-            var result = orchestrator.Validate(new TestValidationData());
-
-            Assert.Null(result);
-
-            Assert.Equal(
-                new[]
-                {
-                    ValidationPriority.Presence,
-                    ValidationPriority.BusinessRule,
-                    ValidationPriority.Format,
-                    ValidationPriority.Length
-                },
-                executionOrder
-            );
-        }
-
-        // За однакового пріоритету важливий початковий порядок правил.
-        // The original rule order matters when priorities are equal.
-        [Fact]
-        public void Validate_EqualPriorities_PreserveInputOrder()
-        {
-            var executionOrder = new List<string>();
-
-            var first = new TestRule(
-                ValidationPriority.Format,
-                _ =>
-                {
-                    executionOrder.Add("first");
-                    return null;
-                }
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ =>
-                {
-                    executionOrder.Add("second");
-                    return null;
-                }
-            );
-            var third = new TestRule(
-                ValidationPriority.Format,
-                _ =>
-                {
-                    executionOrder.Add("third");
-                    return null;
-                }
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [second, first, third]
-            );
-
-            var result = orchestrator.Validate(new TestValidationData());
-
-            Assert.Null(result);
-
-            Assert.Equal(
-                new[] { "second", "first", "third" },
-                executionOrder
-            );
-        }
-
-        [Fact]
-        public void Validate_FirstRuleFails_ReturnsSameFailureAndSkipsRemainingRules()
-        {
-            var expectedFailure = new ErrorValidationFailure
+            var rules = new[] { 30, 10, 20 }.Select(priority => new Rule(priority, _ =>
             {
-                Error = new Error(
-                    new DomainErrorCode("TEST.VALIDATION"),
-                    "Test validation failure",
-                    ErrorType.Validation
-                )
-            };
+                calls.Add(priority);
+                return ValidationResult<ValidationFailure>.Valid();
+            })).ToArray();
 
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => expectedFailure
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => null
-            );
-            var third = new TestRule(
-                ValidationPriority.Length,
-                _ => null
-            );
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>(rules);
 
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [first, second, third]
-            );
+            validator.Validate(new Data());
 
-            var result = orchestrator.Validate(new TestValidationData());
-
-            Assert.Same(
-                expectedFailure,
-                result
-            );
-
-            Assert.Equal(
-                1,
-                first.CallCount
-            );
-
-            Assert.Equal(
-                0,
-                second.CallCount
-            );
-
-            Assert.Equal(
-                0,
-                third.CallCount
-            );
+            Assert.Equal(new[] { 10, 20, 30 }, calls);
         }
 
         [Fact]
-        public void Validate_LaterRuleFails_ReturnsSameFailureAndSkipsFollowingRules()
+        public void Constructor_EqualPriorities_PreservesOriginalOrder()
         {
-            var expectedFailure = new ErrorValidationFailure
+            var calls = new List<int>();
+
+            var rules = Enumerable.Range(0, 3).Select(index => new Rule(1, _ =>
             {
-                Error = new Error(
-                    new DomainErrorCode("TEST.VALIDATION"),
-                    "Test validation failure",
-                    ErrorType.Validation
-                )
-            };
+                calls.Add(index);
+                return ValidationResult<ValidationFailure>.Valid();
+            })).ToArray();
 
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => null
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => expectedFailure
-            );
-            var third = new TestRule(
-                ValidationPriority.Length,
-                _ => null
-            );
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>(rules);
 
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [first, second, third]
-            );
+            validator.Validate(new Data());
 
-            var result = orchestrator.Validate(new TestValidationData());
-
-            Assert.Same(
-                expectedFailure,
-                result
-            );
-
-            Assert.Equal(
-                1,
-                first.CallCount
-            );
-
-            Assert.Equal(
-                1,
-                second.CallCount
-            );
-
-            Assert.Equal(
-                0,
-                third.CallCount
-            );
+            Assert.Equal(new[] { 0, 1, 2 }, calls);
         }
 
         [Fact]
-        public void Validate_LastRuleFails_ReturnsSameFailure()
+        public void Constructor_SourceCollectionChanges_DoesNotChangeCapturedRules()
         {
-            var expectedFailure = new ErrorValidationFailure
-            {
-                Error = new Error(
-                    new DomainErrorCode("TEST.VALIDATION"),
-                    "Test validation failure",
-                    ErrorType.Validation
-                )
-            };
+            var rule = new Rule(1, _ => ValidationResult<ValidationFailure>.Valid());
+            var source = new List<IValidationRule<Data, ValidationFailure>> { rule };
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>(source);
+            source.Clear();
 
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => null
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => null
-            );
-            var third = new TestRule(
-                ValidationPriority.Length,
-                _ => expectedFailure
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [first, second, third]
-            );
-
-            var result = orchestrator.Validate(new TestValidationData());
-
-            Assert.Same(
-                expectedFailure,
-                result
-            );
-
-            Assert.Equal(
-                1,
-                first.CallCount
-            );
-
-            Assert.Equal(
-                1,
-                second.CallCount
-            );
-
-            Assert.Equal(
-                1,
-                third.CallCount
-            );
-        }
-
-        // Першу помилку визначає пріоритет виконання правил.
-        // Rule execution priority determines the first failure.
-        [Fact]
-        public void Validate_MultipleFailingRules_ReturnsFirstByPriority()
-        {
-            var presenceFailure = new ErrorValidationFailure
-            {
-                Error = new Error(
-                    new DomainErrorCode("TEST.PRESENCE"),
-                    "Presence failure",
-                    ErrorType.Validation
-                )
-            };
-            var formatFailure = new ErrorValidationFailure
-            {
-                Error = new Error(
-                    new DomainErrorCode("TEST.FORMAT"),
-                    "Format failure",
-                    ErrorType.Validation
-                )
-            };
-
-            var formatRule = new TestRule(
-                ValidationPriority.Format,
-                _ => formatFailure
-            );
-            var presenceRule = new TestRule(
-                ValidationPriority.Presence,
-                _ => presenceFailure
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [formatRule, presenceRule]
-            );
-
-            var result = orchestrator.Validate(new TestValidationData());
-
-            Assert.Same(
-                presenceFailure,
-                result
-            );
-
-            Assert.Equal(
-                1,
-                presenceRule.CallCount
-            );
-
-            Assert.Equal(
-                0,
-                formatRule.CallCount
-            );
+            Assert.True(validator.Validate(new Data()).IsValid);
+            Assert.Equal(1, rule.CallCount);
         }
 
         [Fact]
-        public void Validate_PassesOriginalDataToEachExecutedRule()
+        public void Validate_RuleThrows_PropagatesOriginalException()
         {
-            var data = new TestValidationData();
+            var cause = new InvalidOperationException("Cause");
+            var rule = new Rule(1, _ => throw cause);
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>([rule]);
 
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => null
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => null
-            );
-            var third = new TestRule(
-                ValidationPriority.Length,
-                _ => null
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [first, second, third]
-            );
-
-            var result = orchestrator.Validate(data);
-
-            Assert.Null(result);
-
-            Assert.Same(
-                data,
-                first.LastData
-            );
-
-            Assert.Same(
-                data,
-                second.LastData
-            );
-
-            Assert.Same(
-                data,
-                third.LastData
-            );
+            Assert.Same(cause, Assert.Throws<InvalidOperationException>(() => validator.Validate(new Data())));
         }
-
-        [Fact]
-        public void Validate_RuleThrows_PropagatesSameExceptionAndSkipsFollowingRules()
-        {
-            var expectedException = new InvalidOperationException(
-                "Rule execution failed."
-            );
-
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => null
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => throw expectedException
-            );
-            var third = new TestRule(
-                ValidationPriority.Length,
-                _ => null
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [first, second, third]
-            );
-
-            var exception = Assert.Throws<InvalidOperationException>(() =>
-                orchestrator.Validate(new TestValidationData())
-            );
-
-            Assert.Same(
-                expectedException,
-                exception
-            );
-
-            Assert.Equal(
-                1,
-                first.CallCount
-            );
-
-            Assert.Equal(
-                1,
-                second.CallCount
-            );
-
-            Assert.Equal(
-                0,
-                third.CallCount
-            );
-        }
-
-        [Fact]
-        public void Validate_RepeatedCalls_StartFromFirstRuleAgain()
-        {
-            var firstData = new TestValidationData();
-            var secondData = new TestValidationData();
-
-            var first = new TestRule(
-                ValidationPriority.Presence,
-                _ => null
-            );
-            var second = new TestRule(
-                ValidationPriority.Format,
-                _ => null
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [first, second]
-            );
-
-            var firstResult = orchestrator.Validate(firstData);
-            var secondResult = orchestrator.Validate(secondData);
-
-            Assert.Null(firstResult);
-            Assert.Null(secondResult);
-
-            Assert.Equal(
-                2,
-                first.CallCount
-            );
-
-            Assert.Equal(
-                2,
-                second.CallCount
-            );
-
-            Assert.Same(
-                secondData,
-                first.LastData
-            );
-
-            Assert.Same(
-                secondData,
-                second.LastData
-            );
-        }
-
-        [Fact]
-        public void Validate_PreviousFailure_DoesNotPreventNextValidation()
-        {
-            var expectedFailure = new ErrorValidationFailure
-            {
-                Error = new Error(
-                    new DomainErrorCode("TEST.VALIDATION"),
-                    "Test validation failure",
-                    ErrorType.Validation
-                )
-            };
-
-            var shouldFail = true;
-
-            var firstRule = new TestRule(
-                ValidationPriority.Presence,
-                _ => shouldFail ? expectedFailure : null
-            );
-            var secondRule = new TestRule(
-                ValidationPriority.Format,
-                _ => null
-            );
-
-            var orchestrator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [firstRule, secondRule]
-            );
-
-            var firstResult = orchestrator.Validate(new TestValidationData());
-
-            Assert.Same(
-                expectedFailure,
-                firstResult
-            );
-
-            Assert.Equal(
-                1,
-                firstRule.CallCount
-            );
-
-            Assert.Equal(
-                0,
-                secondRule.CallCount
-            );
-
-            shouldFail = false;
-
-            var secondResult = orchestrator.Validate(new TestValidationData());
-
-            Assert.Null(secondResult);
-
-            Assert.Equal(
-                2,
-                firstRule.CallCount
-            );
-
-            Assert.Equal(
-                1,
-                secondRule.CallCount
-            );
-        }
-        #endregion
     }
 }

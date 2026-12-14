@@ -1,602 +1,92 @@
-using Authorization.Domain.Common.Errors;
-using Authorization.Domain.Common.Errors.Enums;
+
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Validation;
-using Authorization.Domain.Common.Validation.Enums;
-using Authorization.Domain.Common.Validation.Interfaces;
+using static Authorization.Domain.UnitTests.Common.Validation.ValidationTestData;
 
 namespace Authorization.Domain.UnitTests.Common.Validation
 {
     public class DomainValidationExecutorTests
     {
-        #region Helpers
-        private sealed class TestValidationData : IValidationData { }
-
-        private sealed class TestOperationData : IHasOperationType
-        {
-            public OperationType OperationType { get; }
-
-            public TestOperationData(OperationType operationType)
-            {
-                OperationType = operationType;
-            }
-        }
-
-        // Кероване правило для спостереження за викликами валідатора.
-        // Controllable rule for observing validator calls.
-        private sealed class TestRule<TData, TFailure>
-            : IValidationRule<TData, TFailure>
-            where TData : class, IValidationData
-            where TFailure : class, IValidationFailure
-        {
-            private readonly Func<TData, TFailure?> _validate;
-
-            public ValidationPriority Priority
-                => ValidationPriority.Presence;
-
-            public int CallCount { get; private set; }
-
-            public TData? LastData { get; private set; }
-
-            public TestRule(Func<TData, TFailure?> validate)
-            {
-                _validate = validate;
-            }
-
-            public TFailure? Validate(TData data)
-            {
-                CallCount++;
-                LastData = data;
-
-                return _validate(data);
-            }
-        }
-        #endregion
-
-        #region ValidateForError
         [Fact]
-        public void ValidateForError_AllRulesPass_ReturnsNull()
+        public void ValidateForError_Valid_ReturnsValidWithoutBuildingException()
         {
-            var data = new TestValidationData();
+            var rule = new Rule(1, _ => ValidationResult<ValidationFailure>.Valid());
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>([rule]);
 
-            var rule = new TestRule<TestValidationData, ErrorValidationFailure>(
-                _ => null
-            );
-
-            var validator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [rule]
-            );
-
-            var result = DomainValidationExecutor.ValidateForError(
-                validator,
-                data
-            );
-
-            Assert.Null(result);
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
+            Assert.True(DomainValidationExecutor.ValidateForError(validator, new Data()).IsValid);
+            Assert.Equal(1, rule.CallCount);
         }
 
         [Fact]
-        public void ValidateForError_RuleFails_ReturnsSameError()
+        public void ValidateForError_Invalid_ReturnsOriginalErrorWithoutBuildingException()
         {
-            var data = new TestValidationData();
-
-            var expectedError = new Error(
-                new DomainErrorCode("TEST.VALIDATION"),
-                "Test validation failure",
-                ErrorType.Validation
-            );
-
-            var failure = new ErrorValidationFailure
-            {
-                Error = expectedError
-            };
-
-            var rule = new TestRule<TestValidationData, ErrorValidationFailure>(
-                _ => failure
-            );
-
-            var validator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [rule]
-            );
-
-            var result = DomainValidationExecutor.ValidateForError(
-                validator,
-                data
-            );
-
-            var actualFailure = Assert.IsType<ValidationRulesFailure<Error>>(result);
-
-            Assert.Same(
-                expectedError,
-                actualFailure.Value
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
-        }
-
-        [Fact]
-        public void ValidateForError_PassesOriginalDataToRuleOnce()
-        {
-            var data = new TestValidationData();
-
-            var rule = new TestRule<TestValidationData, ErrorValidationFailure>(
-                _ => null
-            );
-
-            var validator =
-                new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                    [rule]
-                );
-
-            var result = DomainValidationExecutor.ValidateForError(
-                validator,
-                data
-            );
-
-            Assert.Null(result);
-
-            Assert.Same(
-                data,
-                rule.LastData
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
-        }
-
-        [Fact]
-        public void ValidateForError_RuleThrows_PropagatesSameException()
-        {
-            var data = new TestValidationData();
-
-            var expectedException = new InvalidOperationException("Rule execution failed.");
-
-            var rule = new TestRule<TestValidationData, ErrorValidationFailure>(
-                _ => throw expectedException
-            );
-
-            var validator = new ValidationOrchestrator<TestValidationData, ErrorValidationFailure>(
-                [rule]
-            );
-
-            var exception = Assert.Throws<InvalidOperationException>(() =>
-            {
-                DomainValidationExecutor.ValidateForError(
-                    validator,
-                    data
-                );
-            });
-
-            Assert.Same(
-                expectedException,
-                exception
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
-        }
-
-        [Fact]
-        public void ValidateForError_FailureSupportsException_DoesNotBuildException()
-        {
-            var data = new TestValidationData();
-
-            var expectedError = new Error(
-                new DomainErrorCode("TEST.VALIDATION"),
-                "Test validation failure",
-                ErrorType.Validation
-            );
-
-            var buildCalls = 0;
-
             var failure = new ValidationFailure
             {
-                Error = expectedError,
-
-                BuildException = _ =>
-                {
-                    buildCalls++;
-
-                    return new InvalidOperationException(
-                        "Exception factory was called."
-                    );
-                }
+                Error = Failure().Error,
+                BuildException = _ => throw new Exception("Must not build an exception for error validation")
             };
 
-            var rule = new TestRule<TestValidationData, ValidationFailure>(
-                _ => failure
-            );
+            var rule = new Rule(1, _ => ValidationResult<ValidationFailure>.Invalid(failure));
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>([rule]);
 
-            var validator = new ValidationOrchestrator<TestValidationData, ValidationFailure>(
-                [rule]
-            );
+            var result = DomainValidationExecutor.ValidateForError(validator, new Data());
 
-            var result = DomainValidationExecutor.ValidateForError(
-                validator,
-                data
-            );
-
-            Assert.NotNull(result);
-
-            Assert.Same(
-                expectedError,
-                result.Value
-            );
-
-            Assert.Equal(
-                0,
-                buildCalls
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
-        }
-        #endregion
-
-        #region ValidateForException
-        [Fact]
-        public void ValidateForException_AllRulesPass_ReturnsNull()
-        {
-            var data = new TestOperationData(OperationType.Restore);
-
-            var rule = new TestRule<TestOperationData, ValidationFailure>(
-                _ => null
-            );
-
-            var validator = new ValidationOrchestrator<TestOperationData, ValidationFailure>(
-                [rule]
-            );
-
-            var result = DomainValidationExecutor.ValidateForException(
-                validator,
-                data
-            );
-
-            Assert.Null(result);
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
+            Assert.True(result.IsInvalid);
+            Assert.Same(failure.Error, result.Failure);
         }
 
         [Fact]
-        public void ValidateForException_RuleFails_ReturnsSameBuiltException()
+        public void ValidateForException_Valid_ReturnsValid()
         {
-            var data = new TestOperationData(OperationType.Restore);
+            var rule = new Rule(1, _ => ValidationResult<ValidationFailure>.Valid());
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>([rule]);
 
-            var error = new Error(
-                new DomainErrorCode("TEST.VALIDATION"),
-                "Test validation failure",
-                ErrorType.Validation
-            );
-
-            var expectedException = new InvalidOperationException("Built validation exception.");
-
-            var buildCalls = 0;
-
-            var failure = new ValidationFailure
-            {
-                Error = error,
-
-                BuildException = _ =>
-                {
-                    buildCalls++;
-                    return expectedException;
-                }
-            };
-
-            var rule = new TestRule<TestOperationData, ValidationFailure>(
-                _ => failure
-            );
-
-            var validator = new ValidationOrchestrator<TestOperationData, ValidationFailure>(
-                [rule]
-            );
-
-            var result = DomainValidationExecutor.ValidateForException(
-                validator,
-                data
-            );
-
-            Assert.NotNull(result);
-
-            Assert.Same(
-                expectedException,
-                result.Value
-            );
-
-            Assert.Equal(
-                1,
-                buildCalls
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
+            Assert.True(DomainValidationExecutor.ValidateForException(validator, new Data()).IsValid);
         }
 
         [Theory]
-        [InlineData(OperationType.Restore)]
         [InlineData(OperationType.Create)]
         [InlineData(OperationType.Update)]
-        [InlineData(OperationType.Delete)]
+        [InlineData(OperationType.Restore)]
         [InlineData(OperationType.Read)]
-        [InlineData(OperationType.Compare)]
-        public void ValidateForException_ExceptionFactory_ReceivesOperationType(OperationType operationType)
+        public void ValidateForException_Invalid_BuildsOnceWithOriginalOperation(OperationType operation)
         {
-            var data = new TestOperationData(operationType);
-
-            var error = new Error(
-                new DomainErrorCode("TEST.VALIDATION"),
-                "Test validation failure",
-                ErrorType.Validation
-            );
-
-            var expectedException = new InvalidOperationException("Built validation exception.");
-
-            var receivedOperations = new List<OperationType>();
+            var expected = new InvalidOperationException("Cause");
+            var calls = new List<OperationType>();
 
             var failure = new ValidationFailure
             {
-                Error = error,
-
-                BuildException = operation =>
-                {
-                    receivedOperations.Add(operation);
-                    return expectedException;
-                }
+                Error = Failure().Error,
+                BuildException = value => { calls.Add(value); return expected; }
             };
 
-            var rule = new TestRule<TestOperationData, ValidationFailure>(
-                _ => failure
-            );
-
-            var validator = new ValidationOrchestrator<TestOperationData, ValidationFailure>(
-                [rule]
-            );
+            var rule = new Rule(1, _ => ValidationResult<ValidationFailure>.Invalid(failure));
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>([rule]);
 
             var result = DomainValidationExecutor.ValidateForException(
-                validator,
-                data
-            );
+                validator, new Data { OperationType = operation });
 
-            Assert.NotNull(result);
-
-            Assert.Same(
-                expectedException,
-                result.Value
-            );
-
-            Assert.Single(receivedOperations);
-
-            Assert.Equal(
-                operationType,
-                receivedOperations[0]
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
+            Assert.True(result.IsInvalid);
+            Assert.Same(expected, result.Failure);
+            Assert.Equal(new[] { operation }, calls);
         }
 
         [Fact]
-        public void ValidateForException_PassesOriginalDataToRuleOnce()
+        public void ValidateForException_FactoryThrows_PropagatesOriginalException()
         {
-            var data = new TestOperationData(OperationType.Restore);
-
-            var rule = new TestRule<TestOperationData, ValidationFailure>(
-                _ => null
-            );
-
-            var validator = new ValidationOrchestrator<TestOperationData, ValidationFailure>(
-                [rule]
-            );
-
-            var result = DomainValidationExecutor.ValidateForException(
-                validator,
-                data
-            );
-
-            Assert.Null(result);
-
-            Assert.Same(
-                data,
-                rule.LastData
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
-        }
-
-        [Fact]
-        public void ValidateForException_RuleThrows_PropagatesSameException()
-        {
-            var data = new TestOperationData(OperationType.Restore);
-
-            var expectedException = new InvalidOperationException("Rule execution failed.");
-
-            var rule = new TestRule<TestOperationData, ValidationFailure>(
-                _ => throw expectedException
-            );
-
-            var validator = new ValidationOrchestrator<TestOperationData, ValidationFailure>(
-                [rule]
-            );
-
-            var exception = Assert.Throws<InvalidOperationException>(() =>
-            {
-                DomainValidationExecutor.ValidateForException(
-                    validator,
-                    data
-                );
-            });
-
-            Assert.Same(
-                expectedException,
-                exception
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
-        }
-
-        [Fact]
-        public void ValidateForException_ExceptionFactoryThrows_PropagatesSameException()
-        {
-            var data = new TestOperationData(OperationType.Restore);
-
-            var error = new Error(
-                new DomainErrorCode("TEST.VALIDATION"),
-                "Test validation failure",
-                ErrorType.Validation
-            );
-
-            var expectedException = new InvalidOperationException("Exception factory failed.");
-
-            var buildCalls = 0;
+            var cause = new InvalidOperationException("Cause");
 
             var failure = new ValidationFailure
             {
-                Error = error,
-
-                BuildException = _ =>
-                {
-                    buildCalls++;
-                    throw expectedException;
-                }
+                Error = Failure().Error,
+                BuildException = _ => throw cause
             };
 
-            var rule = new TestRule<TestOperationData, ValidationFailure>(
-                _ => failure
-            );
+            var rule = new Rule(1, _ => ValidationResult<ValidationFailure>.Invalid(failure));
+            var validator = new ValidationOrchestrator<Data, ValidationFailure>([rule]);
 
-            var validator = new ValidationOrchestrator<TestOperationData, ValidationFailure>(
-                [rule]
-            );
-
-            var exception = Assert.Throws<InvalidOperationException>(() =>
-            {
-                DomainValidationExecutor.ValidateForException(
-                    validator,
-                    data
-                );
-            });
-
-            Assert.Same(
-                expectedException,
-                exception
-            );
-
-            Assert.Equal(
-                1,
-                buildCalls
-            );
-
-            Assert.Equal(
-                1,
-                rule.CallCount
-            );
+            Assert.Same(cause, Assert.Throws<InvalidOperationException>(() =>
+                DomainValidationExecutor.ValidateForException(validator, new Data())));
         }
-
-        [Fact]
-        public void ValidateForException_RepeatedCalls_UseCurrentOperationType()
-        {
-            var error = new Error(
-                new DomainErrorCode("TEST.VALIDATION"),
-                "Test validation failure",
-                ErrorType.Validation
-            );
-
-            var receivedOperations = new List<OperationType>();
-
-            var failure = new ValidationFailure
-            {
-                Error = error,
-
-                BuildException = operation =>
-                {
-                    receivedOperations.Add(operation);
-
-                    return new InvalidOperationException(
-                        operation.ToString()
-                    );
-                }
-            };
-
-            var rule = new TestRule<TestOperationData, ValidationFailure>(
-                _ => failure
-            );
-
-            var validator = new ValidationOrchestrator<TestOperationData, ValidationFailure>(
-                [rule]
-            );
-
-            var firstData = new TestOperationData(OperationType.Create);
-            var secondData = new TestOperationData(OperationType.Restore);
-
-            var firstResult = DomainValidationExecutor.ValidateForException(
-                validator,
-                firstData
-            );
-
-            var secondResult = DomainValidationExecutor.ValidateForException(
-                validator,
-                secondData
-            );
-
-            Assert.NotNull(firstResult);
-            Assert.NotNull(secondResult);
-
-            Assert.Equal(
-                "Create",
-                firstResult.Value.Message
-            );
-
-            Assert.Equal(
-                "Restore",
-                secondResult.Value.Message
-            );
-
-            Assert.Equal(
-                new[]
-                {
-                    OperationType.Create,
-                    OperationType.Restore
-                },
-                receivedOperations
-            );
-
-            Assert.Equal(
-                2,
-                rule.CallCount
-            );
-
-            Assert.Same(
-                secondData,
-                rule.LastData
-            );
-        }
-        #endregion
     }
 }

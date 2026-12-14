@@ -2,23 +2,16 @@ using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Errors.Enums;
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Common.Exceptions.Enums;
-using Authorization.Domain.Results;
+using Authorization.Domain.Common.Results;
 
-namespace Authorization.Domain.UnitTests.Results
+namespace Authorization.Domain.UnitTests.Common.Results
 {
     public class ResultOfTTests
     {
         #region Helpers
-        private static Error CreateError(
-            string code,
-            string message,
-            ErrorType errorType)
+        private static Error CreateError(string code, string message, ErrorType errorType)
         {
-            return new Error(
-                new DomainErrorCode(code),
-                message,
-                errorType
-            );
+            return new Error(new DomainErrorCode(code), message, errorType);
         }
         #endregion
 
@@ -35,10 +28,7 @@ namespace Authorization.Domain.UnitTests.Results
             Assert.NotNull(result.Errors);
             Assert.Empty(result.Errors);
 
-            Assert.Same(
-                value,
-                result.Value
-            );
+            Assert.Same(value, result.Value);
         }
 
         [Theory]
@@ -54,10 +44,7 @@ namespace Authorization.Domain.UnitTests.Results
             Assert.False(result.IsFailure);
             Assert.Empty(result.Errors);
 
-            Assert.Equal(
-                value,
-                result.Value
-            );
+            Assert.Equal(value, result.Value);
         }
 
         [Fact]
@@ -83,10 +70,7 @@ namespace Authorization.Domain.UnitTests.Results
             Assert.False(result.IsFailure);
             Assert.Empty(result.Errors);
 
-            Assert.Equal(
-                value,
-                result.Value
-            );
+            Assert.Equal(value, result.Value);
         }
 
         [Theory]
@@ -101,10 +85,7 @@ namespace Authorization.Domain.UnitTests.Results
             Assert.False(result.IsFailure);
             Assert.Empty(result.Errors);
 
-            Assert.Equal(
-                value,
-                result.Value
-            );
+            Assert.Equal(value, result.Value);
         }
         #endregion
 
@@ -115,15 +96,8 @@ namespace Authorization.Domain.UnitTests.Results
             var value = new object();
             var result = Result<object>.Success(value);
 
-            Assert.Same(
-                value,
-                result.Value
-            );
-
-            Assert.Same(
-                value,
-                result.Value
-            );
+            Assert.Same(value, result.Value);
+            Assert.Same(value, result.Value);
 
             Assert.True(result.IsSuccess);
             Assert.False(result.IsFailure);
@@ -135,36 +109,21 @@ namespace Authorization.Domain.UnitTests.Results
         [Fact]
         public void Failure_SingleError_ReturnsFailureWithSameError()
         {
-            var error = CreateError(
-                "ERR.SINGLE",
-                "Single error",
-                ErrorType.Validation
-            );
+            var error = CreateError("ERR.SINGLE", "Single error", ErrorType.Validation);
 
             var result = Result<int>.Failure(error);
 
             Assert.False(result.IsSuccess);
             Assert.True(result.IsFailure);
 
-            Assert.Same(
-                error,
-                Assert.Single(result.Errors)
-            );
+            Assert.Same(error, Assert.Single(result.Errors));
         }
 
         [Fact]
         public void Failure_ErrorCollection_PreservesErrorsAndOrder()
         {
-            var firstError = CreateError(
-                "ERR.FIRST",
-                "First error",
-                ErrorType.Validation
-            );
-            var secondError = CreateError(
-                "ERR.SECOND",
-                "Second error",
-                ErrorType.BusinessRule
-            );
+            var firstError = CreateError("ERR.FIRST", "First error", ErrorType.Validation);
+            var secondError = CreateError("ERR.SECOND", "Second error", ErrorType.BusinessRule);
 
             var result = Result<int>.Failure(
                 new[] { firstError, secondError }
@@ -172,20 +131,10 @@ namespace Authorization.Domain.UnitTests.Results
 
             Assert.True(result.IsFailure);
 
-            Assert.Equal(
-                2,
-                result.Errors.Count
-            );
+            Assert.Equal(2, result.Errors.Count);
 
-            Assert.Same(
-                firstError,
-                result.Errors.ElementAt(0)
-            );
-
-            Assert.Same(
-                secondError,
-                result.Errors.ElementAt(1)
-            );
+            Assert.Same(firstError, result.Errors.ElementAt(0));
+            Assert.Same(secondError, result.Errors.ElementAt(1));
         }
 
         [Fact]
@@ -195,25 +144,10 @@ namespace Authorization.Domain.UnitTests.Results
                 Result<int>.Failure((Error)null!)
             );
 
-            Assert.Equal(
-                "DOMAIN.INVARIANT_VIOLATION.INVALID_STATE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "Result",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                1,
-                exception.Context["State_ErrorCount"]
-            );
-
-            Assert.Equal(
-                1,
-                exception.Context["State_NullErrorCount"]
-            );
+            Assert.Equal("DOMAIN.INVARIANT_VIOLATION.INVALID_STATE", exception.ExceptionCode.Code);
+            Assert.Equal("Result", exception.Context["Type"]);
+            Assert.Equal(1, exception.Context["State_ErrorCount"]);
+            Assert.Equal(1, exception.Context["State_NullErrorCount"]);
         }
 
         [Fact]
@@ -223,20 +157,9 @@ namespace Authorization.Domain.UnitTests.Results
                 Result<int>.Failure((IEnumerable<Error>)null!)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "errors",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Result",
-                exception.Context["Type"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal("errors", exception.Context["Field"]);
+            Assert.Equal("Result", exception.Context["Type"]);
         }
 
         [Fact]
@@ -246,44 +169,22 @@ namespace Authorization.Domain.UnitTests.Results
                 Result<int>.Failure(Array.Empty<Error>())
             );
 
-            Assert.Equal(
-                "A failed result must contain at least one error.",
-                exception.Context["Rule"]
-            );
-
-            Assert.Equal(
-                "Result",
-                exception.Context["Type"]
-            );
+            Assert.Equal("A failed result must contain at least one error.", exception.Context["Rule"]);
+            Assert.Equal("Result", exception.Context["Type"]);
         }
 
         [Fact]
         public void Failure_ErrorCollectionContainsNull_ThrowsDomainInvariantViolationException()
         {
-            var firstError = CreateError(
-                "ERR.FIRST",
-                "First error",
-                ErrorType.Validation
-            );
+            var firstError = CreateError("ERR.FIRST", "First error", ErrorType.Validation);
 
             var exception = Assert.Throws<DomainInvariantViolationException>(() =>
                 Result<int>.Failure(new Error?[] { firstError, null! }!)
             );
 
-            Assert.Equal(
-                2,
-                exception.Context["State_ErrorCount"]
-            );
-
-            Assert.Equal(
-                1,
-                exception.Context["State_NullErrorCount"]
-            );
-
-            Assert.Equal(
-                "Result",
-                exception.Context["Type"]
-            );
+            Assert.Equal(2, exception.Context["State_ErrorCount"]);
+            Assert.Equal(1, exception.Context["State_NullErrorCount"]);
+            Assert.Equal("Result", exception.Context["Type"]);
         }
         #endregion
 
@@ -291,11 +192,7 @@ namespace Authorization.Domain.UnitTests.Results
         [Fact]
         public void Value_FailedResultWithValueType_ThrowsDomainInvalidOperationException()
         {
-            var error = CreateError(
-                "ERR.ONE",
-                "One error",
-                ErrorType.Validation
-            );
+            var error = CreateError("ERR.ONE", "One error", ErrorType.Validation);
 
             var fromSingle = Result<int>.Failure(error);
             var fromCollection = Result<int>.Failure(new[] { error });
@@ -307,11 +204,7 @@ namespace Authorization.Domain.UnitTests.Results
         [Fact]
         public void Value_FailedResultWithReferenceType_ThrowsDomainInvalidOperationException()
         {
-            var error = CreateError(
-                "ERR.ONE",
-                "One error",
-                ErrorType.Validation
-            );
+            var error = CreateError("ERR.ONE", "One error", ErrorType.Validation);
 
             var fromSingle = Result<string>.Failure(error);
             var fromCollection = Result<string>.Failure(new[] { error });
@@ -323,11 +216,7 @@ namespace Authorization.Domain.UnitTests.Results
         [Fact]
         public void Value_FailedResultWithNullableValueType_ThrowsDomainInvalidOperationException()
         {
-            var error = CreateError(
-                "ERR.ONE",
-                "One error",
-                ErrorType.Validation
-            );
+            var error = CreateError("ERR.ONE", "One error", ErrorType.Validation);
 
             var fromSingle = Result<int?>.Failure(error);
             var fromCollection = Result<int?>.Failure(new[] { error });
@@ -339,16 +228,9 @@ namespace Authorization.Domain.UnitTests.Results
         [Fact]
         public void Value_FailedResult_RepeatedAccessDoesNotChangeState()
         {
-            var firstError = CreateError(
-                "ERR.FIRST",
-                "First error",
-                ErrorType.Validation
-            );
-            var secondError = CreateError(
-                "ERR.SECOND",
-                "Second error",
-                ErrorType.BusinessRule
-            );
+            var firstError = CreateError("ERR.FIRST", "First error", ErrorType.Validation);
+            var secondError = CreateError("ERR.SECOND", "Second error", ErrorType.BusinessRule);
+
             var result = Result<int>.Failure(
                 new[] { firstError, secondError }
             );
@@ -358,20 +240,10 @@ namespace Authorization.Domain.UnitTests.Results
 
             Assert.True(result.IsFailure);
 
-            Assert.Equal(
-                2,
-                result.Errors.Count
-            );
+            Assert.Equal(2, result.Errors.Count);
 
-            Assert.Same(
-                firstError,
-                result.Errors.ElementAt(0)
-            );
-
-            Assert.Same(
-                secondError,
-                result.Errors.ElementAt(1)
-            );
+            Assert.Same(firstError, result.Errors.ElementAt(0));
+            Assert.Same(secondError, result.Errors.ElementAt(1));
         }
         #endregion
 
@@ -384,35 +256,12 @@ namespace Authorization.Domain.UnitTests.Results
                 _ = result.Value
             );
 
-            Assert.Equal(
-                "DOMAIN.INVALID_OPERATION.VALUE_ACCESS_ON_FAILURE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.InvalidOperation,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Result`1",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Read",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["ValueName"]
-            );
+            Assert.Equal("DOMAIN.INVALID_OPERATION.VALUE_ACCESS_ON_FAILURE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.InvalidOperation, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Result`1", exception.Context["Type"]);
+            Assert.Equal("Read", exception.Context["Operation"]);
+            Assert.Equal("Value", exception.Context["ValueName"]);
         }
         #endregion
     }

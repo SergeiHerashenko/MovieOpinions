@@ -59,40 +59,14 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.UNSUPPORTED_TYPE",
-                exception.ExceptionCode
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.UNSUPPORTED_TYPE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Create", exception.Context["Operation"]);
+            Assert.Equal(value, exception.Context["Value"]);
 
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                value,
-                exception.Context["Value"]
-            );
-
-            Assert.IsType(
-                value.GetType(),
-                exception.Context["Value"]
-            );
+            Assert.IsType(value.GetType(), exception.Context["Value"]);
         }
 
         [Fact]
@@ -107,15 +81,8 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "InvalidExceptionType",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                (ExceptionType)999,
-                exception.Context["Value"]
-            );
+            Assert.Equal("InvalidExceptionType", exception.Context["Field"]);
+            Assert.Equal((ExceptionType)999, exception.Context["Value"]);
         }
 
         [Fact]
@@ -130,15 +97,8 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "FirstInvalid",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                (ErrorType)999,
-                exception.Context["Value"]
-            );
+            Assert.Equal("FirstInvalid", exception.Context["Field"]);
+            Assert.Equal((ErrorType)999, exception.Context["Value"]);
         }
 
         [Theory]
@@ -154,10 +114,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                fieldName,
-                exception.Context["Field"]
-            );
+            Assert.Equal(fieldName, exception.Context["Field"]);
         }
 
         [Theory]
@@ -176,10 +133,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                operationType.ToString(),
-                exception.Context["Operation"]
-            );
+            Assert.Equal(operationType.ToString(), exception.Context["Operation"]);
         }
 
         [Fact]
@@ -192,10 +146,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
+            Assert.Equal("Email", exception.Context["Type"]);
         }
         #endregion
     }

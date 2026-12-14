@@ -21,20 +21,9 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.EMPTY_COUNTRY_CODE",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Phone country calling code is empty or missing. Owner: 'PhoneCountryCode'.",
-                error.Message
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.EMPTY_COUNTRY_CODE", error.Code);
+            Assert.Equal("Phone country calling code is empty or missing. Owner: 'PhoneCountryCode'.", error.Message);
         }
 
         [Theory]
@@ -54,11 +43,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         [Theory]
@@ -74,15 +59,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE", error.Code);
         }
 
         [Theory]
@@ -100,15 +78,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE", error.Code);
         }
 
         [Theory]
@@ -124,15 +95,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE", error.Code);
         }
 
         [Theory]
@@ -151,22 +115,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
             var result = PhoneCountryCode.Create(value);
 
             Assert.True(result.IsFailure);
-
             var error = Assert.Single(result.Errors);
-
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Phone country calling code has an invalid format. It must begin with '+'" +
-                " and contain only ASCII digits, with the first digit from '1' to '9'. Owner: 'PhoneCountryCode'.",
+                "Phone country calling code has an invalid format. It must begin with '+'"
+                + " and contain only ASCII digits, with the first digit from '1' to '9'. Owner: 'PhoneCountryCode'.",
                 error.Message
             );
         }
@@ -184,15 +138,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE", error.Code);
         }
 
         [Theory]
@@ -210,15 +157,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE", error.Code);
         }
 
         [Fact]
@@ -230,19 +170,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.TOO_SHORT_COUNTRY_CODE", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.TOO_SHORT_COUNTRY_CODE",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Phone country calling code length '1' is shorter than the minimum " +
-                "allowed length of '2'. Owner: 'PhoneCountryCode'.",
+                "Phone country calling code length '1' is shorter than the minimum "
+                + "allowed length of '2'. Owner: 'PhoneCountryCode'.",
                 error.Message
             );
         }
@@ -258,11 +190,14 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
             var result = PhoneCountryCode.Create(value);
 
             Assert.True(result.IsFailure);
+
             var error = Assert.Single(result.Errors);
+
             Assert.Equal(ErrorType.Validation, error.ErrorType);
             Assert.Equal("COUNTRY_CODE.TOO_LONG_COUNTRY_CODE", error.Code);
             Assert.Equal(
-                $"Phone country calling code length '{length}' exceeds the maximum allowed length of '4'. Owner: 'PhoneCountryCode'.",
+                $"Phone country calling code length '{length}' exceeds the maximum allowed length of '4'."
+                + $" Owner: 'PhoneCountryCode'.",
                 error.Message
             );
         }
@@ -273,37 +208,25 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData(" +380 ", "+380")]
         [InlineData("\t+380\r\n", "+380")]
         [InlineData("\u00A0+380\u00A0", "+380")]
-        public void Create_SurroundingWhitespace_TrimsValue(
-            string rawValue,
-            string expected)
+        public void Create_SurroundingWhitespace_TrimsValue(string rawValue, string expected)
         {
             var result = PhoneCountryCode.Create(rawValue);
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                expected,
-                result.Value.Value
-            );
+            Assert.Equal(expected, result.Value.Value);
         }
 
         [Theory]
         [InlineData(" +1 ", "+1")]
         [InlineData(" +123 ", "+123")]
-        public void Create_PaddedBoundaryValue_ValidatesTrimmedLength(
-            string rawValue,
-            string expected)
+        public void Create_PaddedBoundaryValue_ValidatesTrimmedLength(string rawValue, string expected)
         {
             var result = PhoneCountryCode.Create(rawValue);
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                expected,
-                result.Value.Value
-            );
+            Assert.Equal(expected, result.Value.Value);
         }
 
         [Fact]
@@ -315,18 +238,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.TOO_SHORT_COUNTRY_CODE", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.TOO_SHORT_COUNTRY_CODE",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Phone country calling code length '1' is shorter than the minimum allowed length of '2'. Owner: 'PhoneCountryCode'.",
+                "Phone country calling code length '1' is shorter than the minimum allowed length of '2'."
+                + " Owner: 'PhoneCountryCode'.",
                 error.Message
             );
         }
@@ -340,18 +256,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.TOO_LONG_COUNTRY_CODE", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.TOO_LONG_COUNTRY_CODE",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Phone country calling code length '5' exceeds the maximum allowed length of '4'. Owner: 'PhoneCountryCode'.",
+                "Phone country calling code length '5' exceeds the maximum allowed length of '4'."
+                + " Owner: 'PhoneCountryCode'.",
                 error.Message
             );
         }
@@ -369,15 +278,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("COUNTRY_CODE.INVALID_FORMAT_COUNTRY_CODE", error.Code);
         }
         #endregion
 
@@ -389,39 +291,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData("\t\r\n")]
         public void Restore_EmptyValue_ThrowsDomainDataInconsistencyException(string? storedValue)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneCountryCode.Restore(storedValue!)
-            );
+            var exception =
+                Assert.Throws<DomainDataInconsistencyException>(() => PhoneCountryCode.Restore(storedValue!));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneCountryCode",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneCountryCode", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -439,10 +317,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         {
             var countryCode = PhoneCountryCode.Restore(value);
 
-            Assert.Equal(
-                value,
-                countryCode.Value
-            );
+            Assert.Equal(value, countryCode.Value);
         }
 
         [Theory]
@@ -482,43 +357,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData("+\u00A01")]
         public void Restore_InvalidFormat_ThrowsDomainDataInconsistencyException(string value)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneCountryCode.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneCountryCode.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-            Assert.Equal(
-                "PhoneCountryCode",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "String",
-                exception.Context["ValueType"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneCountryCode", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("String", exception.Context["ValueType"]);
         }
 
         // Restore вимагає канонічний код і не виконує нормалізацію Create.
@@ -531,92 +378,30 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData("\u00A0+380\u00A0")]
         public void Restore_SurroundingWhitespace_ThrowsDomainDataInconsistencyException(string value)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneCountryCode.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneCountryCode.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneCountryCode",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneCountryCode", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
         }
 
         [Fact]
         public void Restore_PlusOnly_ThrowsDomainDataInconsistencyException()
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneCountryCode.Restore("+")
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneCountryCode.Restore("+"));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneCountryCode",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "Int32",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                1,
-                exception.Context["Custom_ActualLength"]
-            );
-
-            Assert.Equal(
-                2,
-                exception.Context["Custom_MinimumLength"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneCountryCode", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("Int32", exception.Context["ValueType"]);
+            Assert.Equal(1, exception.Context["Custom_ActualLength"]);
+            Assert.Equal(2, exception.Context["Custom_MinimumLength"]);
         }
 
         [Theory]
@@ -627,54 +412,17 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         {
             var value = "+" + new string('1', length - 1);
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneCountryCode.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneCountryCode.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneCountryCode",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "Int32",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                length,
-                exception.Context["Custom_ActualLength"]
-            );
-
-            Assert.Equal(
-                4,
-                exception.Context["Custom_MaximumLength"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneCountryCode", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("Int32", exception.Context["ValueType"]);
+            Assert.Equal(length, exception.Context["Custom_ActualLength"]);
+            Assert.Equal(4, exception.Context["Custom_MaximumLength"]);
         }
 
         [Theory]
@@ -684,19 +432,10 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData("+123a")]
         public void Restore_InvalidFormatAndInvalidLength_ThrowsDomainDataInconsistencyException(string value)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneCountryCode.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneCountryCode.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
         }
         #endregion
 
@@ -708,11 +447,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var component = Assert.Single(countryCode.GetEqualityComponents());
 
-            Assert.Equal(
-                "+380",
-                component
-            );
-
+            Assert.Equal("+380", component);
             Assert.IsType<string>(component);
         }
 
@@ -739,28 +474,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
             var created = createResult.Value;
             var restored = PhoneCountryCode.Restore(created.Value);
 
-            Assert.Equal(
-                "+380",
-                created.Value
-            );
-
-            Assert.Equal(
-                "+380",
-                restored.Value
-            );
-
-            Assert.NotSame(
-                created,
-                restored
-            );
-
+            Assert.Equal("+380", created.Value);
+            Assert.Equal("+380", restored.Value);
+            Assert.NotSame(created, restored);
             Assert.True(created.Equals((object)restored));
             Assert.True(restored.Equals((object)created));
-
-            Assert.Equal(
-                created.GetHashCode(),
-                restored.GetHashCode()
-            );
+            Assert.Equal(created.GetHashCode(), restored.GetHashCode());
         }
         #endregion
     }

@@ -19,23 +19,10 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
             var result = PhoneNationalNumber.Create(rawValue!);
 
             Assert.True(result.IsFailure);
-
             var error = Assert.Single(result.Errors);
-
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.EMPTY_NATIONAL_NUMBER",
-                error.Code
-            );
-
-            Assert.Equal(
-                "National phone number is empty or missing. Owner: 'PhoneNationalNumber'.",
-                error.Message
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.EMPTY_NATIONAL_NUMBER", error.Code);
+            Assert.Equal("National phone number is empty or missing. Owner: 'PhoneNationalNumber'.", error.Message);
         }
 
         [Theory]
@@ -50,11 +37,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         [Theory]
@@ -70,11 +53,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         [Theory]
@@ -85,19 +64,13 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData("12\t34", "1234")]
         [InlineData("12\r\n34", "1234")]
         [InlineData("12\u00A034", "1234")]
-        public void Create_FormattedNumber_NormalizesToDigits(
-            string rawValue,
-            string expected)
+        public void Create_FormattedNumber_NormalizesToDigits(string rawValue, string expected)
         {
             var result = PhoneNationalNumber.Create(rawValue);
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                expected,
-                result.Value.Value
-            );
+            Assert.Equal(expected, result.Value.Value);
         }
 
         [Theory]
@@ -110,11 +83,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                "1234",
-                result.Value.Value
-            );
+            Assert.Equal("1234", result.Value.Value);
         }
 
         [Theory]
@@ -131,22 +100,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
             var result = PhoneNationalNumber.Create(value);
 
             Assert.True(result.IsFailure);
-
             var error = Assert.Single(result.Errors);
-
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.INVALID_FORMAT_NATIONAL_NUMBER", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.INVALID_FORMAT_NATIONAL_NUMBER",
-                error.Code
-            );
-
-            Assert.Equal(
-                "National phone number contains unsupported characters. Only ASCII digits," +
-                " whitespace characters, hyphens, and parentheses are allowed. Owner: 'PhoneNationalNumber'.",
+                "National phone number contains unsupported characters. Only ASCII digits,"
+                + " whitespace characters, hyphens, and parentheses are allowed. Owner: 'PhoneNationalNumber'.",
                 error.Message
             );
         }
@@ -164,15 +123,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.INVALID_FORMAT_NATIONAL_NUMBER",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.INVALID_FORMAT_NATIONAL_NUMBER", error.Code);
         }
 
         [Theory]
@@ -188,19 +140,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.TOO_SHORT_NATIONAL_NUMBER", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.TOO_SHORT_NATIONAL_NUMBER",
-                error.Code
-            );
-
-            Assert.Equal(
-                "National phone number contains too few digits. Actual digit count: 0. " +
-                "Minimum required: 4. Owner: 'PhoneNationalNumber'.",
+                "National phone number contains too few digits. Actual digit count: 0. "
+                + "Minimum required: 4. Owner: 'PhoneNationalNumber'.",
                 error.Message
             );
         }
@@ -216,22 +160,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
             var result = PhoneNationalNumber.Create(value);
 
             Assert.True(result.IsFailure);
-
             var error = Assert.Single(result.Errors);
-
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.TOO_SHORT_NATIONAL_NUMBER", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.TOO_SHORT_NATIONAL_NUMBER",
-                error.Code
-            );
-
-            Assert.Equal(
-                $"National phone number contains too few digits. " +
-                $"Actual digit count: {digitCount}. Minimum required: 4. Owner: 'PhoneNationalNumber'.",
+                $"National phone number contains too few digits. "
+                + $"Actual digit count: {digitCount}. Minimum required: 4. Owner: 'PhoneNationalNumber'.",
                 error.Message
             );
         }
@@ -250,19 +184,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.TOO_LONG_NATIONAL_NUMBER", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.TOO_LONG_NATIONAL_NUMBER",
-                error.Code
-            );
-
-            Assert.Equal(
-                $"National phone number contains too many digits. " +
-                $"Actual digit count: {digitCount}. Maximum allowed: 13. Owner: 'PhoneNationalNumber'.",
+                $"National phone number contains too many digits. "
+                + $"Actual digit count: {digitCount}. Maximum allowed: 13. Owner: 'PhoneNationalNumber'.",
                 error.Message
             );
         }
@@ -281,11 +207,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                expected,
-                result.Value.Value
-            );
+            Assert.Equal(expected, result.Value.Value);
         }
 
         [Fact]
@@ -297,19 +219,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.TOO_SHORT_NATIONAL_NUMBER", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.TOO_SHORT_NATIONAL_NUMBER",
-                error.Code
-            );
-
-            Assert.Equal(
-                "National phone number contains too few digits. " +
-                "Actual digit count: 3. Minimum required: 4. Owner: 'PhoneNationalNumber'.",
+                "National phone number contains too few digits. "
+                + "Actual digit count: 3. Minimum required: 4. Owner: 'PhoneNationalNumber'.",
                 error.Message
             );
         }
@@ -325,19 +239,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.TOO_LONG_NATIONAL_NUMBER", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.TOO_LONG_NATIONAL_NUMBER",
-                error.Code
-            );
-
-            Assert.Equal(
-                "National phone number contains too many digits. " +
-                "Actual digit count: 14. Maximum allowed: 13. Owner: 'PhoneNationalNumber'.",
+                "National phone number contains too many digits. "
+                + "Actual digit count: 14. Maximum allowed: 13. Owner: 'PhoneNationalNumber'.",
                 error.Message
             );
         }
@@ -354,15 +260,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "NATIONAL_NUMBER.INVALID_FORMAT_NATIONAL_NUMBER",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("NATIONAL_NUMBER.INVALID_FORMAT_NATIONAL_NUMBER", error.Code);
         }
         #endregion
 
@@ -375,39 +274,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData("\u00A0")]
         public void Restore_EmptyValue_ThrowsDomainDataInconsistencyException(string? storedValue)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore(storedValue!)
-            );
+            var exception =
+                Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore(storedValue!));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneNationalNumber",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneNationalNumber", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -420,10 +295,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         {
             var nationalNumber = PhoneNationalNumber.Restore(value);
 
-            Assert.Equal(
-                value,
-                nationalNumber.Value
-            );
+            Assert.Equal(value, nationalNumber.Value);
         }
 
         [Theory]
@@ -437,10 +309,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var nationalNumber = PhoneNationalNumber.Restore(value);
 
-            Assert.Equal(
-                value,
-                nationalNumber.Value
-            );
+            Assert.Equal(value, nationalNumber.Value);
         }
 
         [Theory]
@@ -458,44 +327,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData("12٣4")]
         public void Restore_ForbiddenCharacters_ThrowsDomainDataInconsistencyException(string value)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneNationalNumber",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "String",
-                exception.Context["ValueType"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneNationalNumber", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("String", exception.Context["ValueType"]);
         }
 
         [Theory]
@@ -511,39 +351,14 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData(")12(34-")]
         public void Restore_FormattedNumber_ThrowsDomainDataInconsistencyException(string value)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneNationalNumber",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneNationalNumber", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -554,54 +369,17 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         {
             var value = new string('1', digitCount);
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneNationalNumber",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "Int32",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                digitCount,
-                exception.Context["Custom_ActualDigitCount"]
-            );
-
-            Assert.Equal(
-                4,
-                exception.Context["Custom_MinimumDigitCount"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneNationalNumber", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("Int32", exception.Context["ValueType"]);
+            Assert.Equal(digitCount, exception.Context["Custom_ActualDigitCount"]);
+            Assert.Equal(4, exception.Context["Custom_MinimumDigitCount"]);
         }
 
         [Theory]
@@ -612,54 +390,17 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         {
             var value = new string('1', digitCount);
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "PhoneNationalNumber",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "Int32",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                digitCount,
-                exception.Context["Custom_ActualDigitCount"]
-            );
-
-            Assert.Equal(
-                13,
-                exception.Context["Custom_MaximumDigitCount"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("PhoneNationalNumber", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("Int32", exception.Context["ValueType"]);
+            Assert.Equal(digitCount, exception.Context["Custom_ActualDigitCount"]);
+            Assert.Equal(13, exception.Context["Custom_MaximumDigitCount"]);
         }
 
         [Theory]
@@ -669,57 +410,24 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData(" - () ")]
         public void Restore_FormattingWithoutDigits_ThrowsDomainDataInconsistencyException(string value)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Int32",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                0,
-                exception.Context["Custom_ActualDigitCount"]
-            );
-
-            Assert.Equal(
-                4,
-                exception.Context["Custom_MinimumDigitCount"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Int32", exception.Context["ValueType"]);
+            Assert.Equal(0, exception.Context["Custom_ActualDigitCount"]);
+            Assert.Equal(4, exception.Context["Custom_MinimumDigitCount"]);
         }
 
         [Fact]
         public void Restore_FormattedTooShortNumber_ThrowsDomainDataInconsistencyException()
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore("(12)-3")
-            );
+            var exception =
+                Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore("(12)-3"));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                3,
-                exception.Context["Custom_ActualDigitCount"]
-            );
-
-            Assert.Equal(
-                4,
-                exception.Context["Custom_MinimumDigitCount"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(3, exception.Context["Custom_ActualDigitCount"]);
+            Assert.Equal(4, exception.Context["Custom_MinimumDigitCount"]);
         }
 
         [Fact]
@@ -727,24 +435,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         {
             var value = "(" + new string('1', 14) + ") - ";
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                14,
-                exception.Context["Custom_ActualDigitCount"]
-            );
-
-            Assert.Equal(
-                13,
-                exception.Context["Custom_MaximumDigitCount"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(14, exception.Context["Custom_ActualDigitCount"]);
+            Assert.Equal(13, exception.Context["Custom_MaximumDigitCount"]);
         }
 
         [Theory]
@@ -753,19 +448,10 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
         [InlineData("12345678901234a")]
         public void Restore_InvalidFormatAndDigitCount_ThrowsDomainDataInconsistencyException(string value)
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                PhoneNationalNumber.Restore(value)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => PhoneNationalNumber.Restore(value));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
         }
         #endregion
 
@@ -777,11 +463,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
 
             var component = Assert.Single(nationalNumber.GetEqualityComponents());
 
-            Assert.Equal(
-                "0981234567",
-                component
-            );
-
+            Assert.Equal("0981234567", component);
             Assert.IsType<string>(component);
         }
 
@@ -808,28 +490,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PhoneUser
             var created = createResult.Value;
             var restored = PhoneNationalNumber.Restore(created.Value);
 
-            Assert.Equal(
-                "0981234567",
-                created.Value
-            );
-
-            Assert.Equal(
-                "0981234567",
-                restored.Value
-            );
-
-            Assert.NotSame(
-                created,
-                restored
-            );
-
+            Assert.Equal("0981234567", created.Value);
+            Assert.Equal("0981234567", restored.Value);
+            Assert.NotSame(created, restored);
             Assert.True(created.Equals((object)restored));
             Assert.True(restored.Equals((object)created));
-
-            Assert.Equal(
-                created.GetHashCode(),
-                restored.GetHashCode()
-            );
+            Assert.Equal(created.GetHashCode(), restored.GetHashCode());
         }
         #endregion
     }

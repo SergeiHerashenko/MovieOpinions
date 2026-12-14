@@ -37,10 +37,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             var component = Assert.Single(id.GetEqualityComponents());
 
-            Assert.Equal(
-                value,
-                component
-            );
+            Assert.Equal(value, component);
 
             Assert.IsType<Guid>(component);
         }
@@ -52,10 +49,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             var component = Assert.Single(id.GetEqualityComponents());
 
-            Assert.Equal(
-                Guid.Empty,
-                component
-            );
+            Assert.Equal(Guid.Empty, component);
 
             Assert.IsType<Guid>(component);
         }
@@ -70,10 +64,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             var component = Assert.Single(id.GetEqualityComponents());
 
-            Assert.Equal(
-                value,
-                component
-            );
+            Assert.Equal(value, component);
 
             Assert.IsType<int>(component);
         }
@@ -89,10 +80,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             var component = Assert.Single(id.GetEqualityComponents());
 
-            Assert.Equal(
-                value,
-                component
-            );
+            Assert.Equal(value, component);
 
             Assert.IsType<string>(component);
         }
@@ -130,10 +118,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             var component = Assert.Single(id.GetEqualityComponents());
 
-            Assert.Equal(
-                value,
-                component
-            );
+            Assert.Equal(value, component);
 
             Assert.IsType<int>(component);
         }
@@ -146,10 +131,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             var component = Assert.Single(id.GetEqualityComponents());
 
-            Assert.Same(
-                value,
-                component
-            );
+            Assert.Same(value, component);
         }
 
         [Fact]
@@ -162,15 +144,8 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = Assert.Single(components);
             var second = Assert.Single(components);
 
-            Assert.Equal(
-                value,
-                first
-            );
-
-            Assert.Equal(
-                value,
-                second
-            );
+            Assert.Equal(value, first);
+            Assert.Equal(value, second);
         }
         #endregion
 
@@ -189,13 +164,9 @@ namespace Authorization.Domain.UnitTests.Common.Models
         [Fact]
         public void Equals_SameConcreteTypeWithDifferentValues_ReturnsFalse()
         {
-            var first = new TestId<Guid>(
-                Guid.Parse("11111111-1111-1111-1111-111111111111")
-            );
+            var first = new TestId<Guid>(Guid.Parse("11111111-1111-1111-1111-111111111111"));
 
-            var second = new TestId<Guid>(
-                Guid.Parse("22222222-2222-2222-2222-222222222222")
-            );
+            var second = new TestId<Guid>(Guid.Parse("22222222-2222-2222-2222-222222222222"));
 
             Assert.False(first.Equals((object)second));
             Assert.False(second.Equals((object)first));

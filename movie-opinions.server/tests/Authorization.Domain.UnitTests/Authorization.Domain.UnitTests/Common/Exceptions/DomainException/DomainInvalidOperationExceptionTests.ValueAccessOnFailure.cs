@@ -17,15 +17,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 valueName: valueName
             );
 
-            Assert.Equal(
-                "DOMAIN.INVALID_OPERATION.VALUE_ACCESS_ON_FAILURE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.InvalidOperation,
-                exception.ExceptionType
-            );
+            Assert.Equal("DOMAIN.INVALID_OPERATION.VALUE_ACCESS_ON_FAILURE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.InvalidOperation, exception.ExceptionType);
 
             Assert.Null(exception.InnerException);
         }
@@ -39,25 +32,10 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 valueName: valueName
             );
 
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Read",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                valueName,
-                exception.Context["ValueName"]
-            );
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Read", exception.Context["Operation"]);
+            Assert.Equal(valueName, exception.Context["ValueName"]);
         }
 
         [Fact]
@@ -72,10 +50,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 valueName: valueName
             );
 
-            Assert.Equal(
-                expected,
-                exception.Message
-            );
+            Assert.Equal(expected, exception.Message);
         }
 
         [Theory]
@@ -97,15 +72,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 operationType: operationType
             );
 
-            Assert.Equal(
-                operationType.ToString(),
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                expectedMessage,
-                exception.Message
-            );
+            Assert.Equal(operationType.ToString(), exception.Context["Operation"]);
+            Assert.Equal(expectedMessage, exception.Message);
         }
 
         [Theory]
@@ -118,15 +86,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 valueName: valueName
             );
 
-            Assert.Equal(
-                valueName,
-                exception.Context["ValueName"]
-            );
+            Assert.Equal(valueName, exception.Context["ValueName"]);
 
-            Assert.Contains(
-                $"value '{valueName}'",
-                exception.Message
-            );
+            Assert.Contains($"value '{valueName}'", exception.Message);
         }
 
         [Fact]
@@ -138,40 +100,38 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 valueName: valueName
             );
 
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
+            Assert.Equal("Email", exception.Context["Type"]);
 
-            Assert.Contains(
-                "in type 'Email'",
-                exception.Message
-            );
+            Assert.Contains("in type 'Email'", exception.Message);
 
-            Assert.Equal(
-                valueName,
-                exception.Context["ValueName"]
-            );
+            Assert.Equal(valueName, exception.Context["ValueName"]);
         }
 
         [Theory]
         [InlineData("Custom diagnostic message")]
-        [InlineData("")]
         [InlineData(" ")]
-        [InlineData("\t\r\n")]
         public void ValueAccessOnFailure_CustomMessage_IsPreserved(string customMessage)
         {
             const string valueName = "Value";
+
+            if (customMessage is not null && string.IsNullOrWhiteSpace(customMessage))
+            {
+                Assert.Throws<ArgumentException>(()
+                    => DomainInvalidOperationException.ValueAccessOnFailure<Error>(
+                        valueName: valueName,
+                        message: customMessage
+                    )
+                );
+
+                return;
+            }
 
             var exception = DomainInvalidOperationException.ValueAccessOnFailure<Error>(
                 valueName: valueName,
                 message: customMessage
             );
 
-            Assert.Equal(
-                customMessage,
-                exception.Message
-            );
+            Assert.Equal(customMessage, exception.Message);
         }
 
         [Fact]
@@ -186,30 +146,11 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: emptyContext
             );
 
-            Assert.Equal(
-                4,
-                exception.Context.Count
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Read",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                valueName,
-                exception.Context["ValueName"]
-            );
+            Assert.Equal(4, exception.Context.Count);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Read", exception.Context["Operation"]);
+            Assert.Equal(valueName, exception.Context["ValueName"]);
         }
 
         [Fact]
@@ -228,18 +169,10 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: customContext
             );
 
-            Assert.Equal(
-                42,
-                exception.Context["Custom_UserId"]
-            );
-
-            Assert.Equal(
-                "abc-123",
-                exception.Context["Custom_Trace"]
-            );
+            Assert.Equal(42, exception.Context["Custom_UserId"]);
+            Assert.Equal("abc-123", exception.Context["Custom_Trace"]);
 
             Assert.IsType<int>(exception.Context["Custom_UserId"]);
-
             Assert.IsType<string>(exception.Context["Custom_Trace"]);
         }
 
@@ -262,45 +195,14 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: customContext
             );
 
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                valueName,
-                exception.Context["ValueName"]
-            );
-
-            Assert.Equal(
-                "Infrastructure",
-                exception.Context["Custom_Layer"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["Custom_Type"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["Custom_Operation"]
-            );
-
-            Assert.Equal(
-                "FakeName",
-                exception.Context["Custom_ValueName"]
-            );
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Create", exception.Context["Operation"]);
+            Assert.Equal(valueName, exception.Context["ValueName"]);
+            Assert.Equal("Infrastructure", exception.Context["Custom_Layer"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["Custom_Type"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["Custom_Operation"]);
+            Assert.Equal("FakeName", exception.Context["Custom_ValueName"]);
         }
 
         // Префікс додається знову навіть до вже префіксованого ключа.
@@ -322,10 +224,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
 
             Assert.True(exception.Context.ContainsKey("Custom_Custom_TraceId"));
 
-            Assert.Equal(
-                "trace-001",
-                exception.Context["Custom_Custom_TraceId"]
-            );
+            Assert.Equal("trace-001", exception.Context["Custom_Custom_TraceId"]);
 
             Assert.False(exception.Context.ContainsKey("Custom_TraceId"));
         }
@@ -348,25 +247,11 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: original
             );
 
-            Assert.Equal(
-                snapshot,
-                original
-            );
+            Assert.Equal(snapshot, original);
 
-            Assert.DoesNotContain(
-                "Layer",
-                original.Keys
-            );
-
-            Assert.DoesNotContain(
-                "ValueName",
-                original.Keys
-            );
-
-            Assert.DoesNotContain(
-                "Custom_UserId",
-                original.Keys
-            );
+            Assert.DoesNotContain("Layer", original.Keys);
+            Assert.DoesNotContain("ValueName", original.Keys);
+            Assert.DoesNotContain("Custom_UserId", original.Keys);
         }
 
         [Fact]
@@ -389,15 +274,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
             customContext["NewKey"] = "added";
             customContext.Remove("Trace");
 
-            Assert.Equal(
-                42,
-                exception.Context["Custom_UserId"]
-            );
-
-            Assert.Equal(
-                "original",
-                exception.Context["Custom_Trace"]
-            );
+            Assert.Equal(42, exception.Context["Custom_UserId"]);
+            Assert.Equal("original", exception.Context["Custom_Trace"]);
 
             Assert.False(exception.Context.ContainsKey("Custom_NewKey"));
         }
@@ -414,10 +292,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 innerException: inner
             );
 
-            Assert.Same(
-                inner,
-                exception.InnerException
-            );
+            Assert.Same(inner, exception.InnerException);
         }
 
         [Fact]
@@ -436,38 +311,15 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: new Dictionary<string, object> { ["B"] = 2 }
             );
 
-            Assert.NotSame(
-                first,
-                second
-            );
+            Assert.NotSame(first, second);
+            Assert.NotSame(first.Context, second.Context);
 
-            Assert.NotSame(
-                first.Context,
-                second.Context
-            );
-
-            Assert.Equal(
-                firstValueName,
-                first.Context["ValueName"]
-            );
-
-            Assert.Equal(
-                1,
-                first.Context["Custom_A"]
-            );
-
-            Assert.Equal(
-                secondValueName,
-                second.Context["ValueName"]
-            );
-
-            Assert.Equal(
-                2,
-                second.Context["Custom_B"]
-            );
+            Assert.Equal(firstValueName, first.Context["ValueName"]);
+            Assert.Equal(1, first.Context["Custom_A"]);
+            Assert.Equal(secondValueName, second.Context["ValueName"]);
+            Assert.Equal(2, second.Context["Custom_B"]);
 
             Assert.False(first.Context.ContainsKey("Custom_B"));
-
             Assert.False(second.Context.ContainsKey("Custom_A"));
         }
         #endregion

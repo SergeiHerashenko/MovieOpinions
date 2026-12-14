@@ -17,19 +17,9 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
             var result = PlainPassword.Create(rawValue!);
 
             Assert.True(result.IsFailure);
-
             var error = Assert.Single(result.Errors);
-
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.EMPTY_PLAIN_PASSWORD",
-                error.Code
-            );
-
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.EMPTY_PLAIN_PASSWORD", error.Code);
             Assert.Equal(
                 "Plain password is empty, missing, or contains only whitespace. Owner: 'PlainPassword'!",
                 error.Message
@@ -47,11 +37,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         [Theory]
@@ -67,11 +53,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                password,
-                result.Value.Value
-            );
+            Assert.Equal(password, result.Value.Value);
         }
 
         [Theory]
@@ -88,19 +70,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.TOO_SHORT_PLAIN_PASSWORD", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.TOO_SHORT_PLAIN_PASSWORD",
-                error.Code
-            );
-
-            Assert.Equal(
-                $"Plain password length is below the required minimum. " +
-                $"Actual length: '{length}'. Minimum length: '8'. Owner: 'PlainPassword'!",
+                $"Plain password length is below the required minimum. "
+                + $"Actual length: '{length}'. Minimum length: '8'. Owner: 'PlainPassword'!",
                 error.Message
             );
         }
@@ -119,19 +93,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.TOO_LONG_PLAIN_PASSWORD", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.TOO_LONG_PLAIN_PASSWORD",
-                error.Code
-            );
-
-            Assert.Equal(
-                $"Plain password length exceeds the allowed maximum. " +
-                $"Actual length: '{length}'. Maximum length: '64'. Owner: 'PlainPassword'!",
+                $"Plain password length exceeds the allowed maximum. "
+                + $"Actual length: '{length}'. Maximum length: '64'. Owner: 'PlainPassword'!",
                 error.Message
             );
         }
@@ -147,16 +113,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.MISSING_LOWERCASE_LETTER_PLAIN_PASSWORD",
-                error.Code
-            );
-
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.MISSING_LOWERCASE_LETTER_PLAIN_PASSWORD", error.Code);
             Assert.Equal(
                 "Plain password must contain at least one lowercase letter. Owner: 'PlainPassword'!",
                 error.Message
@@ -172,16 +130,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.MISSING_UPPERCASE_LETTER_PLAIN_PASSWORD",
-                error.Code
-            );
-
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.MISSING_UPPERCASE_LETTER_PLAIN_PASSWORD", error.Code);
             Assert.Equal(
                 "Plain password must contain at least one uppercase letter. Owner: 'PlainPassword'!",
                 error.Message
@@ -197,16 +147,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.MISSING_NUMBER_PLAIN_PASSWORD",
-                error.Code
-            );
-
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.MISSING_NUMBER_PLAIN_PASSWORD", error.Code);
             Assert.Equal(
                 "Plain password must contain at least one ASCII digit from '0' to '9'. Owner: 'PlainPassword'!",
                 error.Message
@@ -225,15 +167,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.MISSING_NUMBER_PLAIN_PASSWORD",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.MISSING_NUMBER_PLAIN_PASSWORD", error.Code);
         }
 
         [Theory]
@@ -246,11 +181,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         [Fact]
@@ -262,11 +193,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
         #endregion
 
@@ -281,11 +208,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         [Theory]
@@ -299,11 +222,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         [Theory]
@@ -316,11 +235,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         [Fact]
@@ -332,11 +247,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                password,
-                result.Value.Value
-            );
+            Assert.Equal(password, result.Value.Value);
         }
 
         [Theory]
@@ -348,11 +259,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                value,
-                result.Value.Value
-            );
+            Assert.Equal(value, result.Value.Value);
         }
 
         // Емодзі займає дві кодові одиниці UTF-16, які входять до string.Length.
@@ -366,16 +273,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
-
-            Assert.Equal(
-                password,
-                result.Value.Value
-            );
-
-            Assert.Equal(
-                64,
-                password.Length
-            );
+            Assert.Equal(password, result.Value.Value);
+            Assert.Equal(64, password.Length);
         }
 
         [Fact]
@@ -389,19 +288,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.TOO_LONG_PLAIN_PASSWORD", error.Code);
             Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.TOO_LONG_PLAIN_PASSWORD",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Plain password length exceeds the allowed maximum. " +
-                "Actual length: '65'. Maximum length: '64'. Owner: 'PlainPassword'!",
+                "Plain password length exceeds the allowed maximum. "
+                + "Actual length: '65'. Maximum length: '64'. Owner: 'PlainPassword'!",
                 error.Message
             );
         }
@@ -413,9 +304,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
         [InlineData("ABCDEFGH", "PLAIN_PASSWORD.MISSING_LOWERCASE_LETTER_PLAIN_PASSWORD")]
         [InlineData("abcdefgh", "PLAIN_PASSWORD.MISSING_UPPERCASE_LETTER_PLAIN_PASSWORD")]
         [InlineData("!!!!!!!!", "PLAIN_PASSWORD.MISSING_LOWERCASE_LETTER_PLAIN_PASSWORD")]
-        public void Create_MultipleMissingRequirements_ReturnsFirstFailure(
-            string value,
-            string expectedCode)
+        public void Create_MultipleMissingRequirements_ReturnsFirstFailure(string value, string expectedCode)
         {
             var result = PlainPassword.Create(value);
 
@@ -423,24 +312,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                expectedCode,
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal(expectedCode, error.Code);
         }
 
         [Theory]
         [InlineData("A1", "PLAIN_PASSWORD.MISSING_LOWERCASE_LETTER_PLAIN_PASSWORD")]
         [InlineData("a1", "PLAIN_PASSWORD.MISSING_UPPERCASE_LETTER_PLAIN_PASSWORD")]
         [InlineData("Aa", "PLAIN_PASSWORD.MISSING_NUMBER_PLAIN_PASSWORD")]
-        public void Create_MissingRequirementAndTooShort_ReturnsFormatFailure(
-            string value,
-            string expectedCode)
+        public void Create_MissingRequirementAndTooShort_ReturnsFormatFailure(string value, string expectedCode)
         {
             var result = PlainPassword.Create(value);
 
@@ -448,15 +328,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                expectedCode,
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal(expectedCode, error.Code);
         }
 
         [Fact]
@@ -470,15 +343,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "PLAIN_PASSWORD.MISSING_NUMBER_PLAIN_PASSWORD",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("PLAIN_PASSWORD.MISSING_NUMBER_PLAIN_PASSWORD", error.Code);
         }
         #endregion
 
@@ -492,11 +358,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var component = Assert.Single(result.Value.GetEqualityComponents());
 
-            Assert.Equal(
-                "Abcdefg1",
-                component
-            );
-
+            Assert.Equal("Abcdefg1", component);
             Assert.IsType<string>(component);
         }
 
@@ -505,16 +367,13 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
         [InlineData("Abcdefg1", "AbcdefG1")]
         [InlineData("Abcdefg1", " Abcdefg1 ")]
         [InlineData("Abcdefé1", "Abcdefe\u03011")]
-        public void Equals_DifferentPasswords_ReturnsFalse(
-            string firstValue,
-            string secondValue)
+        public void Equals_DifferentPasswords_ReturnsFalse(string firstValue, string secondValue)
         {
             var firstResult = PlainPassword.Create(firstValue);
             var secondResult = PlainPassword.Create(secondValue);
 
             Assert.True(firstResult.IsSuccess);
             Assert.True(secondResult.IsSuccess);
-
             Assert.False(firstResult.Value.Equals((object)secondResult.Value));
             Assert.False(secondResult.Value.Equals((object)firstResult.Value));
         }
@@ -533,28 +392,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
             var first = firstResult.Value;
             var second = secondResult.Value;
 
-            Assert.Equal(
-                "Abcdefg1",
-                first.Value
-            );
-
-            Assert.Equal(
-                "Abcdefg1",
-                second.Value
-            );
-
-            Assert.NotSame(
-                first,
-                second
-            );
-
+            Assert.Equal("Abcdefg1", first.Value);
+            Assert.Equal("Abcdefg1", second.Value);
+            Assert.NotSame(first, second);
             Assert.True(first.Equals((object)second));
             Assert.True(second.Equals((object)first));
-
-            Assert.Equal(
-                first.GetHashCode(),
-                second.GetHashCode()
-            );
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
         }
         #endregion
     }

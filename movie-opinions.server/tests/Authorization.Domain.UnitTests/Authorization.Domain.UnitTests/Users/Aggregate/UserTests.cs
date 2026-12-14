@@ -30,49 +30,19 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             => Login.From(Email.Restore("serhii@example.com"));
 
         private static Login CreatePhoneLogin()
-            => Login.From(
-                Phone.Restore(
-                    PhoneCountryCode.Restore("+380"),
-                    PhoneNationalNumber.Restore("981234567")
-                )
-            );
+            => Login.From(Phone.Restore(PhoneCountryCode.Restore("+380"), PhoneNationalNumber.Restore("981234567")));
 
         private static Password CreatePassword(string hashValue = "TEST.HASH.1")
             => Password.Create(PasswordHash.Create(hashValue));
 
-        private static void AssertEmptyValueException(
-            DomainDataInconsistencyException exception,
-            string field)
+        private static void AssertEmptyValueException(DomainDataInconsistencyException exception, string field)
         {
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "User",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                field,
-                exception.Context["Field"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("User", exception.Context["Type"]);
+            Assert.Equal("Create", exception.Context["Operation"]);
+            Assert.Equal(field, exception.Context["Field"]);
         }
         #endregion
 
@@ -85,52 +55,18 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var login = useEmailLogin ? CreateEmailLogin() : CreatePhoneLogin();
             var password = CreatePassword();
 
-            var user = User.Create(
-                login,
-                password,
-                T0
-            );
+            var user = User.Create(login, password, T0);
 
             Assert.NotNull(user.Id);
-
-            Assert.NotEqual(
-                Guid.Empty,
-                user.Id.Value
-            );
-
-            Assert.Equal(
-                7,
-                user.Id.Value.Version
-            );
-
-            Assert.Same(
-                login,
-                user.Login
-            );
-
-            Assert.Same(
-                password,
-                user.Password
-            );
-
-            Assert.Equal(
-                Role.User,
-                user.Role
-            );
-
-            Assert.Equal(
-                T0,
-                user.CreatedAt
-            );
-
+            Assert.NotEqual(Guid.Empty, user.Id.Value);
+            Assert.Equal(7, user.Id.Value.Version);
+            Assert.Same(login, user.Login);
+            Assert.Same(password, user.Password);
+            Assert.Equal(Role.User, user.Role);
+            Assert.Equal(T0, user.CreatedAt);
             Assert.Null(user.UpdatedAt);
             Assert.Null(user.LastLoginAt);
-
-            Assert.Equal(
-                0,
-                user.FailedPasswordAttempts
-            );
-
+            Assert.Equal(0, user.FailedPasswordAttempts);
             Assert.False(user.IsDeleted);
             Assert.False(user.IsAction);
             Assert.NotNull(user.RefreshTokens);
@@ -139,8 +75,8 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             Assert.Empty(user.Restrictions);
             Assert.NotNull(user.RestrictionSessions);
             Assert.Empty(user.RestrictionSessions);
-            Assert.NotNull(user.AggregateChanges);
-            Assert.Empty(user.AggregateChanges);
+            Assert.NotNull(FlowChildChanges(user));
+            Assert.Empty(FlowChildChanges(user));
         }
 
         [Theory]
@@ -151,30 +87,13 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var login = useEmailLogin ? CreateEmailLogin() : CreatePhoneLogin();
             var password = CreatePassword();
 
-            var user = User.Create(
-                login,
-                password,
-                T0
-            );
+            var user = User.Create(login, password, T0);
 
-            var domainEvent = Assert.IsType<UserRegisteredEvent>(
-                Assert.Single(user.DomainEvents)
-            );
+            var domainEvent = Assert.IsType<UserRegisteredEvent>(Assert.Single(user.DomainEvents));
 
-            Assert.Same(
-                user.Id,
-                domainEvent.UserId
-            );
-
-            Assert.Same(
-                login,
-                domainEvent.Login
-            );
-
-            Assert.Equal(
-                T0,
-                domainEvent.OccurredOn
-            );
+            Assert.Same(user.Id, domainEvent.UserId);
+            Assert.Same(login, domainEvent.Login);
+            Assert.Equal(T0, domainEvent.OccurredOn);
         }
         #endregion
 
@@ -182,52 +101,27 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [Fact]
         public void Create_NullLogin_ThrowsDomainDataInconsistencyException()
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                User.Create(
-                    null!,
-                    CreatePassword(),
-                    T0
-                )
-            );
+            var exception =
+                Assert.Throws<DomainDataInconsistencyException>(() => User.Create(null!, CreatePassword(), T0));
 
-            AssertEmptyValueException(
-                exception,
-                "login"
-            );
+            AssertEmptyValueException(exception, "login");
         }
 
         [Fact]
         public void Create_NullPassword_ThrowsDomainDataInconsistencyException()
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                User.Create(
-                    CreateEmailLogin(),
-                    null!,
-                    T0
-                )
-            );
+            var exception =
+                Assert.Throws<DomainDataInconsistencyException>(() => User.Create(CreateEmailLogin(), null!, T0));
 
-            AssertEmptyValueException(
-                exception,
-                "password"
-            );
+            AssertEmptyValueException(exception, "password");
         }
 
         [Fact]
         public void Create_BothArgumentsNull_ReportsLogin()
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                User.Create(
-                    null!,
-                    null!,
-                    T0
-                )
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => User.Create(null!, null!, T0));
 
-            AssertEmptyValueException(
-                exception,
-                "login"
-            );
+            AssertEmptyValueException(exception, "login");
         }
         #endregion
 
@@ -244,35 +138,15 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 TimeSpan.FromHours(offsetHours)
             );
 
-            var user = User.Create(
-                CreateEmailLogin(),
-                CreatePassword(),
-                now
-            );
+            var user = User.Create(CreateEmailLogin(), CreatePassword(), now);
 
-            Assert.Equal(
-                now,
-                user.CreatedAt
-            );
+            Assert.Equal(now, user.CreatedAt);
+            Assert.Equal(now.Offset, user.CreatedAt.Offset);
 
-            Assert.Equal(
-                now.Offset,
-                user.CreatedAt.Offset
-            );
+            var domainEvent = Assert.IsType<UserRegisteredEvent>(Assert.Single(user.DomainEvents));
 
-            var domainEvent = Assert.IsType<UserRegisteredEvent>(
-                Assert.Single(user.DomainEvents)
-            );
-
-            Assert.Equal(
-                now,
-                domainEvent.OccurredOn
-            );
-
-            Assert.Equal(
-                now.Offset,
-                domainEvent.OccurredOn.Offset
-            );
+            Assert.Equal(now, domainEvent.OccurredOn);
+            Assert.Equal(now.Offset, domainEvent.OccurredOn.Offset);
         }
 
         [Theory]
@@ -284,22 +158,13 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 ? DateTimeOffset.MinValue
                 : DateTimeOffset.MaxValue;
 
-            var user = User.Create(
-                CreateEmailLogin(),
-                CreatePassword(),
-                now
-            );
+            var user = User.Create(CreateEmailLogin(), CreatePassword(), now);
 
             Assert.Equal(now, user.CreatedAt);
 
-            var domainEvent = Assert.IsType<UserRegisteredEvent>(
-                Assert.Single(user.DomainEvents)
-            );
+            var domainEvent = Assert.IsType<UserRegisteredEvent>(Assert.Single(user.DomainEvents));
 
-            Assert.Equal(
-                now,
-                domainEvent.OccurredOn
-            );
+            Assert.Equal(now, domainEvent.OccurredOn);
         }
         #endregion
 
@@ -310,55 +175,24 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var login = CreateEmailLogin();
             var password = CreatePassword();
 
-            var first = User.Create(
-                login,
-                password,
-                T0
-            );
+            var first = User.Create(login, password, T0);
 
-            var second = User.Create(
-                login,
-                password,
-                T0
-            );
+            var second = User.Create(login, password, T0);
 
-            Assert.NotSame(
-                first,
-                second
-            );
+            Assert.NotSame(first, second);
+            Assert.NotEqual(first.Id.Value, second.Id.Value);
 
-            Assert.NotEqual(
-                first.Id.Value,
-                second.Id.Value
-            );
+            var firstEvent = Assert.IsType<UserRegisteredEvent>(Assert.Single(first.DomainEvents));
+            var secondEvent = Assert.IsType<UserRegisteredEvent>(Assert.Single(second.DomainEvents));
 
-            var firstEvent = Assert.IsType<UserRegisteredEvent>(
-                Assert.Single(first.DomainEvents)
-            );
-
-            var secondEvent = Assert.IsType<UserRegisteredEvent>(
-                Assert.Single(second.DomainEvents)
-            );
-
-            Assert.Same(
-                first.Id,
-                firstEvent.UserId
-            );
-
-            Assert.Same(
-                second.Id,
-                secondEvent.UserId
-            );
+            Assert.Same(first.Id, firstEvent.UserId);
+            Assert.Same(second.Id, secondEvent.UserId);
 
             first.ClearDomainEvents();
 
             Assert.Empty(first.DomainEvents);
             Assert.Single(second.DomainEvents);
-
-            Assert.Same(
-                secondEvent,
-                second.DomainEvents[0]
-            );
+            Assert.Same(secondEvent, second.DomainEvents[0]);
         }
         #endregion
 
@@ -366,48 +200,27 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [Fact]
         public void RefreshTokens_NewUser_RejectsExternalMutation()
         {
-            var user = User.Create(
-                CreateEmailLogin(),
-                CreatePassword(),
-                T0
-            );
+            var user = User.Create(CreateEmailLogin(), CreatePassword(), T0);
 
-            Assert.Throws<NotSupportedException>(() =>
-                ((ICollection<UserRefreshToken>)user.RefreshTokens).Clear()
-            );
-
+            Assert.Throws<NotSupportedException>(() => ((ICollection<UserRefreshToken>)user.RefreshTokens).Clear());
             Assert.Empty(user.RefreshTokens);
         }
 
         [Fact]
         public void Restrictions_NewUser_RejectsExternalMutation()
         {
-            var user = User.Create(
-                CreateEmailLogin(),
-                CreatePassword(),
-                T0
-            );
+            var user = User.Create(CreateEmailLogin(), CreatePassword(), T0);
 
-            Assert.Throws<NotSupportedException>(() =>
-                ((ICollection<UserRestriction>)user.Restrictions).Clear()
-            );
-
+            Assert.Throws<NotSupportedException>(() => ((ICollection<UserRestriction>)user.Restrictions).Clear());
             Assert.Empty(user.Restrictions);
         }
 
         [Fact]
         public void RestrictionSessions_NewUser_RejectsExternalMutation()
         {
-            var user = User.Create(
-                CreateEmailLogin(),
-                CreatePassword(),
-                T0
-            );
+            var user = User.Create(CreateEmailLogin(), CreatePassword(), T0);
 
-            Assert.Throws<NotSupportedException>(() =>
-                ((ICollection<UserRestrictionSession>)user.RestrictionSessions).Clear()
-            );
-
+            Assert.Throws<NotSupportedException>(() => ((ICollection<UserRestrictionSession>)user.RestrictionSessions).Clear());
             Assert.Empty(user.RestrictionSessions);
         }
         #endregion

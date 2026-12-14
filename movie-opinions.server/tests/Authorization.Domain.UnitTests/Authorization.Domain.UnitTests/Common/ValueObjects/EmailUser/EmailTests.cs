@@ -38,20 +38,9 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL.EMPTY_EMAIL",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Email address is empty or missing. Owner: 'Email'.",
-                error.Message
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL.EMPTY_EMAIL", error.Code);
+            Assert.Equal("Email address is empty or missing. Owner: 'Email'.", error.Message);
         }
 
         [Theory]
@@ -69,15 +58,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL.INVALID_FORMAT_EMAIL",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL.INVALID_FORMAT_EMAIL", error.Code);
 
             Assert.Equal(
                 "Email address has an invalid structure. It must contain exactly one '@' separator, " +
@@ -102,15 +84,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL.INVALID_FORMAT_EMAIL",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL.INVALID_FORMAT_EMAIL", error.Code);
         }
 
         [Theory]
@@ -119,25 +94,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
         [InlineData("my-user@my-site.com", "my-user", "my-site.com")]
         [InlineData("00@123.com", "00", "123.com")]
         [InlineData("ab@a.bc", "ab", "a.bc")]
-        public void Create_ValidEmail_SetsParts(
-            string value,
-            string expectedLocal,
-            string expectedDomain)
+        public void Create_ValidEmail_SetsParts(string value, string expectedLocal, string expectedDomain)
         {
             var result = Email.Create(value);
 
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
 
-            Assert.Equal(
-                expectedLocal,
-                result.Value.EmailLocalPart.Value
-            );
-
-            Assert.Equal(
-                expectedDomain,
-                result.Value.EmailDomainPart.Value
-            );
+            Assert.Equal(expectedLocal, result.Value.EmailLocalPart.Value);
+            Assert.Equal(expectedDomain, result.Value.EmailDomainPart.Value);
         }
 
         [Theory]
@@ -152,15 +117,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
 
-            Assert.Equal(
-                "serhii",
-                result.Value.EmailLocalPart.Value
-            );
-
-            Assert.Equal(
-                "example.com",
-                result.Value.EmailDomainPart.Value
-            );
+            Assert.Equal("serhii", result.Value.EmailLocalPart.Value);
+            Assert.Equal("example.com", result.Value.EmailDomainPart.Value);
         }
 
         [Theory]
@@ -174,15 +132,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
 
-            Assert.Equal(
-                "serhii",
-                result.Value.EmailLocalPart.Value
-            );
-
-            Assert.Equal(
-                "example.com",
-                result.Value.EmailDomainPart.Value
-            );
+            Assert.Equal("serhii", result.Value.EmailLocalPart.Value);
+            Assert.Equal("example.com", result.Value.EmailDomainPart.Value);
         }
 
         [Theory]
@@ -202,15 +153,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Assert.True(result.IsSuccess);
                 Assert.Empty(result.Errors);
 
-                Assert.Equal(
-                    "il",
-                    result.Value.EmailLocalPart.Value
-                );
-
-                Assert.Equal(
-                    "il.com",
-                    result.Value.EmailDomainPart.Value
-                );
+                Assert.Equal("il", result.Value.EmailLocalPart.Value);
+                Assert.Equal("il.com", result.Value.EmailDomainPart.Value);
             }
             finally
             {
@@ -239,10 +183,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
 
-            Assert.Equal(
-                length,
-                result.Value.GetFullEmail().Length
-            );
+            Assert.Equal(length, result.Value.GetFullEmail().Length);
         }
 
         [Theory]
@@ -258,15 +199,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL.TOO_LONG_EMAIL",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL.TOO_LONG_EMAIL", error.Code);
 
             Assert.Equal(
                 $"Email address length '{length}' exceeds the maximum allowed length of '254'. Owner: 'Email'.",
@@ -285,15 +219,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
             Assert.True(result.IsSuccess);
             Assert.Empty(result.Errors);
 
-            Assert.Equal(
-                canonical,
-                result.Value.GetFullEmail()
-            );
-
-            Assert.Equal(
-                254,
-                result.Value.GetFullEmail().Length
-            );
+            Assert.Equal(canonical, result.Value.GetFullEmail());
+            Assert.Equal(254, result.Value.GetFullEmail().Length);
         }
 
         [Fact]
@@ -308,15 +235,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL.TOO_LONG_EMAIL",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL.TOO_LONG_EMAIL", error.Code);
 
             Assert.Equal(
                 "Email address length '255' exceeds the maximum allowed length of '254'. Owner: 'Email'.",
@@ -337,20 +257,9 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL_LOCAL.INVALID_FORMAT_EMAIL_LOCAL",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Email local part has an invalid format. Owner: 'EmailLocalPart'.",
-                error.Message
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL_LOCAL.INVALID_FORMAT_EMAIL_LOCAL", error.Code);
+            Assert.Equal("Email local part has an invalid format. Owner: 'EmailLocalPart'.", error.Message);
         }
 
         [Fact]
@@ -362,25 +271,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL_LOCAL.TOO_SHORT_EMAIL_LOCAL", error.Code);
 
-            Assert.Equal(
-                "EMAIL_LOCAL.TOO_SHORT_EMAIL_LOCAL",
-                error.Code
-            );
-
-            Assert.Contains(
-                "'1'",
-                error.Message
-            );
-
-            Assert.Contains(
-                "'2'",
-                error.Message
-            );
+            Assert.Contains("'1'", error.Message);
+            Assert.Contains("'2'", error.Message);
         }
 
         [Fact]
@@ -394,25 +289,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL_LOCAL.TOO_LONG_EMAIL_LOCAL", error.Code);
 
-            Assert.Equal(
-                "EMAIL_LOCAL.TOO_LONG_EMAIL_LOCAL",
-                error.Code
-            );
-
-            Assert.Contains(
-                "'51'",
-                error.Message
-            );
-
-            Assert.Contains(
-                "'50'",
-                error.Message
-            );
+            Assert.Contains("'51'", error.Message);
+            Assert.Contains("'50'", error.Message);
         }
 
         [Theory]
@@ -427,20 +308,9 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL_DOMAIN.INVALID_FORMAT_EMAIL_DOMAIN",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Email domain has an invalid format. Owner: 'EmailDomainPart'!",
-                error.Message
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL_DOMAIN.INVALID_FORMAT_EMAIL_DOMAIN", error.Code);
+            Assert.Equal("Email domain has an invalid format. Owner: 'EmailDomainPart'!", error.Message);
         }
 
         [Theory]
@@ -454,20 +324,9 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.BusinessRule,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL_DOMAIN.NOT_ALLOWED_DOMAIN_PART",
-                error.Code
-            );
-
-            Assert.Equal(
-                "Email domain is not allowed. Owner: 'EmailDomainPart'!",
-                error.Message
-            );
+            Assert.Equal(ErrorType.BusinessRule, error.ErrorType);
+            Assert.Equal("EMAIL_DOMAIN.NOT_ALLOWED_DOMAIN_PART", error.Code);
+            Assert.Equal("Email domain is not allowed. Owner: 'EmailDomainPart'!", error.Message);
         }
 
         [Fact]
@@ -479,23 +338,14 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.BusinessRule,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL_DOMAIN.NOT_ALLOWED_DOMAIN_PART",
-                error.Code
-            );
+            Assert.Equal(ErrorType.BusinessRule, error.ErrorType);
+            Assert.Equal("EMAIL_DOMAIN.NOT_ALLOWED_DOMAIN_PART", error.Code);
         }
 
         [Theory]
         [InlineData("a..b@example", "EMAIL_LOCAL.INVALID_FORMAT_EMAIL_LOCAL")]
         [InlineData("a@mail.ru", "EMAIL_LOCAL.TOO_SHORT_EMAIL_LOCAL")]
-        public void Create_InvalidLocalAndDomain_ReturnsLocalFailure(
-            string value,
-            string expectedCode)
+        public void Create_InvalidLocalAndDomain_ReturnsLocalFailure(string value, string expectedCode)
         {
             var result = Email.Create(value);
 
@@ -503,15 +353,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                expectedCode,
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal(expectedCode, error.Code);
         }
 
         [Fact]
@@ -525,15 +368,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL.INVALID_FORMAT_EMAIL",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL.INVALID_FORMAT_EMAIL", error.Code);
         }
 
         [Fact]
@@ -547,15 +383,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var error = Assert.Single(result.Errors);
 
-            Assert.Equal(
-                ErrorType.Validation,
-                error.ErrorType
-            );
-
-            Assert.Equal(
-                "EMAIL.TOO_LONG_EMAIL",
-                error.Code
-            );
+            Assert.Equal(ErrorType.Validation, error.ErrorType);
+            Assert.Equal("EMAIL.TOO_LONG_EMAIL", error.Code);
 
             Assert.Equal(
                 "Email address length '267' exceeds the maximum allowed length of '254'. Owner: 'Email'.",
@@ -576,34 +405,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(storedValue!)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Field"]
-            );
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Email", exception.Context["Type"]);
+            Assert.Equal("Email", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -619,40 +426,13 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "String",
-                exception.Context["ValueType"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Email", exception.Context["Type"]);
+            Assert.Equal("Email", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("String", exception.Context["ValueType"]);
         }
 
         [Theory]
@@ -674,35 +454,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Email", exception.Context["Type"]);
+            Assert.Equal("Email", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -711,22 +468,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
         [InlineData("my-user@my-site.com", "my-user", "my-site.com")]
         [InlineData("00@123.com", "00", "123.com")]
         [InlineData("ab@a.bc", "ab", "a.bc")]
-        public void Restore_CanonicalEmail_SetsParts(
-            string value,
-            string expectedLocal,
-            string expectedDomain)
+        public void Restore_CanonicalEmail_SetsParts(string value, string expectedLocal, string expectedDomain)
         {
             var email = Email.Restore(value);
 
-            Assert.Equal(
-                expectedLocal,
-                email.EmailLocalPart.Value
-            );
-
-            Assert.Equal(
-                expectedDomain,
-                email.EmailDomainPart.Value
-            );
+            Assert.Equal(expectedLocal, email.EmailLocalPart.Value);
+            Assert.Equal(expectedDomain, email.EmailDomainPart.Value);
         }
 
         [Theory]
@@ -745,10 +492,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var email = Email.Restore(value);
 
-            Assert.Equal(
-                length,
-                email.GetFullEmail().Length
-            );
+            Assert.Equal(length, email.GetFullEmail().Length);
         }
 
         [Theory]
@@ -762,50 +506,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "Int32",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                length,
-                exception.Context["Custom_ActualLength"]
-            );
-
-            Assert.Equal(
-                254,
-                exception.Context["Custom_MaximumLength"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Email", exception.Context["Type"]);
+            Assert.Equal("Email", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("Int32", exception.Context["ValueType"]);
+            Assert.Equal(length, exception.Context["Custom_ActualLength"]);
+            Assert.Equal(254, exception.Context["Custom_MaximumLength"]);
         }
         #endregion
 
@@ -819,40 +528,13 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "EmailLocalPart",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "String",
-                exception.Context["ValueType"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("EmailLocalPart", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("String", exception.Context["ValueType"]);
         }
 
         [Fact]
@@ -862,50 +544,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore("a@example.com")
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "EmailLocalPart",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "Int32",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                1,
-                exception.Context["Custom_ActualLength"]
-            );
-
-            Assert.Equal(
-                2,
-                exception.Context["Custom_MinimumLength"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("EmailLocalPart", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("Int32", exception.Context["ValueType"]);
+            Assert.Equal(1, exception.Context["Custom_ActualLength"]);
+            Assert.Equal(2, exception.Context["Custom_MinimumLength"]);
         }
 
         [Fact]
@@ -917,50 +564,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "EmailLocalPart",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "Int32",
-                exception.Context["ValueType"]
-            );
-
-            Assert.Equal(
-                51,
-                exception.Context["Custom_ActualLength"]
-            );
-
-            Assert.Equal(
-                50,
-                exception.Context["Custom_MaximumLength"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("EmailLocalPart", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("Int32", exception.Context["ValueType"]);
+            Assert.Equal(51, exception.Context["Custom_ActualLength"]);
+            Assert.Equal(50, exception.Context["Custom_MaximumLength"]);
         }
 
         [Theory]
@@ -973,40 +585,13 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "EmailDomainPart",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "String",
-                exception.Context["ValueType"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("EmailDomainPart", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("String", exception.Context["ValueType"]);
         }
 
         // Збережену адресу не відхиляємо лише через поточну бізнес-заборону Create.
@@ -1014,65 +599,30 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
         [Theory]
         [InlineData("serhii@mail.ru", "serhii", "mail.ru")]
         [InlineData("serhii@yandex.ru", "serhii", "yandex.ru")]
-        public void Restore_BlockedDomain_PreservesEmail(
-            string value,
-            string expectedLocal,
-            string expectedDomain)
+        public void Restore_BlockedDomain_PreservesEmail(string value, string expectedLocal, string expectedDomain)
         {
             var email = Email.Restore(value);
 
-            Assert.Equal(
-                expectedLocal,
-                email.EmailLocalPart.Value
-            );
-
-            Assert.Equal(
-                expectedDomain,
-                email.EmailDomainPart.Value
-            );
+            Assert.Equal(expectedLocal, email.EmailLocalPart.Value);
+            Assert.Equal(expectedDomain, email.EmailDomainPart.Value);
         }
 
         [Theory]
         [InlineData("SERHII@example.com", "EmailLocalPart")]
         [InlineData("serhii@EXAMPLE.COM", "EmailDomainPart")]
         [InlineData("serhii@MAIL.RU", "EmailDomainPart")]
-        public void Restore_NonCanonicalPart_ThrowsDomainDataInconsistencyException(
-            string value,
-            string expectedType)
+        public void Restore_NonCanonicalPart_ThrowsDomainDataInconsistencyException(string value, string expectedType)
         {
             var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                expectedType,
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal(expectedType, exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
         }
 
         [Fact]
@@ -1082,20 +632,9 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore("a..b@example")
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "EmailLocalPart",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Value",
-                exception.Context["Field"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal("EmailLocalPart", exception.Context["Type"]);
+            Assert.Equal("Value", exception.Context["Field"]);
         }
 
         [Fact]
@@ -1107,20 +646,9 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Field"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.INVALID_FORMAT", exception.ExceptionCode.Code);
+            Assert.Equal("Email", exception.Context["Type"]);
+            Assert.Equal("Email", exception.Context["Field"]);
         }
 
         [Fact]
@@ -1132,30 +660,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
                 Email.Restore(value)
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Email",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                267,
-                exception.Context["Custom_ActualLength"]
-            );
-
-            Assert.Equal(
-                254,
-                exception.Context["Custom_MaximumLength"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.OUT_OF_RANGE", exception.ExceptionCode.Code);
+            Assert.Equal("Email", exception.Context["Type"]);
+            Assert.Equal("Email", exception.Context["Field"]);
+            Assert.Equal(267, exception.Context["Custom_ActualLength"]);
+            Assert.Equal(254, exception.Context["Custom_MaximumLength"]);
         }
         #endregion
 
@@ -1168,10 +677,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
         {
             var email = Email.Restore(value);
 
-            Assert.Equal(
-                value,
-                email.GetFullEmail()
-            );
+            Assert.Equal(value, email.GetFullEmail());
         }
         #endregion
 
@@ -1183,28 +689,16 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
 
             var components = email.GetEqualityComponents().ToArray();
 
-            Assert.Equal(
-                2,
-                components.Length
-            );
+            Assert.Equal(2, components.Length);
 
-            Assert.Same(
-                email.EmailLocalPart,
-                components[0]
-            );
-
-            Assert.Same(
-                email.EmailDomainPart,
-                components[1]
-            );
+            Assert.Same(email.EmailLocalPart, components[0]);
+            Assert.Same(email.EmailDomainPart, components[1]);
         }
 
         [Theory]
         [InlineData("serhii@example.com", "petrenko@example.com")]
         [InlineData("serhii@example.com", "serhii@example.org")]
-        public void Equals_OnePartDiffers_ReturnsFalse(
-            string firstValue,
-            string secondValue)
+        public void Equals_OnePartDiffers_ReturnsFalse(string firstValue, string secondValue)
         {
             var first = Email.Restore(firstValue);
             var second = Email.Restore(secondValue);
@@ -1226,44 +720,19 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.EmailUser
             var created = createResult.Value;
             var restored = Email.Restore(created.GetFullEmail());
 
-            Assert.Equal(
-                "serhii",
-                created.EmailLocalPart.Value
-            );
-
-            Assert.Equal(
-                "example.com",
-                created.EmailDomainPart.Value
-            );
-
-            Assert.Equal(
-                "serhii",
-                restored.EmailLocalPart.Value
-            );
-
-            Assert.Equal(
-                "example.com",
-                restored.EmailDomainPart.Value
-            );
-
-            Assert.Equal(
-                "serhii@example.com",
-                created.GetFullEmail()
-            );
-
+            Assert.Equal("serhii", created.EmailLocalPart.Value);
+            Assert.Equal("example.com", created.EmailDomainPart.Value);
+            Assert.Equal("serhii", restored.EmailLocalPart.Value);
+            Assert.Equal("example.com", restored.EmailDomainPart.Value);
+            Assert.Equal("serhii@example.com", created.GetFullEmail());
             Assert.Equal("serhii@example.com", restored.GetFullEmail());
-            Assert.NotSame(
-                created,
-                restored
-            );
+
+            Assert.NotSame(created, restored);
 
             Assert.True(created.Equals((object)restored));
             Assert.True(restored.Equals((object)created));
 
-            Assert.Equal(
-                created.GetHashCode(),
-                restored.GetHashCode()
-            );
+            Assert.Equal(created.GetHashCode(), restored.GetHashCode());
         }
         #endregion
     }

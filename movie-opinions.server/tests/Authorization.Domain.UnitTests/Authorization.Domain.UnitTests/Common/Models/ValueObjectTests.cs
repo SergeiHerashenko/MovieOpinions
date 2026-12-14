@@ -71,15 +71,8 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestValueObject(firstComponents);
             var second = new TestValueObject(secondComponents);
 
-            Assert.Equal(
-                expected,
-                first.Equals((object)second)
-            );
-
-            Assert.Equal(
-                expected,
-                second.Equals((object)first)
-            );
+            Assert.Equal(expected, first.Equals((object)second));
+            Assert.Equal(expected, second.Equals((object)first));
         }
 
         [Fact]
@@ -156,15 +149,8 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestValueObject(firstComponents);
             var second = new TestValueObject(secondComponents);
 
-            Assert.Equal(
-                expected,
-                first.Equals((ValueObject)second)
-            );
-
-            Assert.Equal(
-                expected,
-                second.Equals((ValueObject)first)
-            );
+            Assert.Equal(expected, first.Equals((ValueObject)second));
+            Assert.Equal(expected, second.Equals((ValueObject)first));
         }
 
         [Fact]
@@ -207,15 +193,8 @@ namespace Authorization.Domain.UnitTests.Common.Models
             ValueObject? left = new TestValueObject(firstComponents);
             ValueObject? right = new TestValueObject(secondComponents);
 
-            Assert.Equal(
-                expected,
-                left == right
-            );
-
-            Assert.Equal(
-                expected,
-                right == left
-            );
+            Assert.Equal(expected, left == right);
+            Assert.Equal(expected, right == left);
         }
 
         [Fact]
@@ -278,15 +257,8 @@ namespace Authorization.Domain.UnitTests.Common.Models
             ValueObject? left = new TestValueObject(firstComponents);
             ValueObject? right = new TestValueObject(secondComponents);
 
-            Assert.Equal(
-                !expected,
-                left != right
-            );
-
-            Assert.Equal(
-                !expected,
-                right != left
-            );
+            Assert.Equal(!expected, left != right);
+            Assert.Equal(!expected, right != left);
         }
 
         [Fact]
@@ -353,15 +325,8 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.True(firstAdded);
 
-            Assert.Equal(
-                !expected,
-                secondAdded
-            );
-
-            Assert.Equal(
-                expected ? 1 : 2,
-                set.Count
-            );
+            Assert.Equal(!expected, secondAdded);
+            Assert.Equal(expected ? 1 : 2, set.Count);
         }
 
         [Fact]
@@ -375,10 +340,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             Assert.True(firstAdded);
             Assert.True(secondAdded);
 
-            Assert.Equal(
-                2,
-                set.Count
-            );
+            Assert.Equal(2, set.Count);
         }
         #endregion
 
@@ -392,15 +354,8 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var second = valueObject.GetHashCode();
             var third = valueObject.GetHashCode();
 
-            Assert.Equal(
-                first,
-                second
-            );
-
-            Assert.Equal(
-                second,
-                third
-            );
+            Assert.Equal(first, second);
+            Assert.Equal(second, third);
         }
 
         [Fact]
@@ -409,10 +364,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestValueObject("abc", 42, null);
             var second = new TestValueObject("abc", 42, null);
 
-            Assert.Equal(
-                first.GetHashCode(),
-                second.GetHashCode()
-            );
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
         }
 
         [Fact]
@@ -421,10 +373,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestValueObject();
             var second = new TestValueObject();
 
-            Assert.Equal(
-                first.GetHashCode(),
-                second.GetHashCode()
-            );
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
         }
 
         [Fact]
@@ -433,10 +382,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestValueObject(new object?[] { null });
             var second = new TestValueObject(new object?[] { null });
 
-            Assert.Equal(
-                first.GetHashCode(),
-                second.GetHashCode()
-            );
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
         }
 
         [Fact]
@@ -448,10 +394,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestValueObject(firstChild);
             var second = new TestValueObject(secondChild);
 
-            Assert.Equal(
-                first.GetHashCode(),
-                second.GetHashCode()
-            );
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
         }
         #endregion
     }

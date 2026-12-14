@@ -10,39 +10,14 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
         [Fact]
         public void Create_NullHash_ThrowsDomainDataInconsistencyException()
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                Password.Create(null!)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => Password.Create(null!));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Password",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "hash",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Password", exception.Context["Type"]);
+            Assert.Equal("hash", exception.Context["Field"]);
+            Assert.Equal("Create", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -55,10 +30,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var password = Password.Create(hash);
 
-            Assert.Equal(
-                hashValue,
-                password.Value
-            );
+            Assert.Equal(hashValue, password.Value);
         }
         #endregion
 
@@ -66,39 +38,14 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
         [Fact]
         public void Restore_NullHash_ThrowsDomainDataInconsistencyException()
         {
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                Password.Restore(null!)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => Password.Restore(null!));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Password",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "hash",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Password", exception.Context["Type"]);
+            Assert.Equal("hash", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
         }
 
         [Theory]
@@ -111,10 +58,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             var password = Password.Restore(hash);
 
-            Assert.Equal(
-                hashValue,
-                password.Value
-            );
+            Assert.Equal(hashValue, password.Value);
         }
         #endregion
 
@@ -140,15 +84,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
                 }
             );
 
-            Assert.Equal(
-                expectedResult,
-                matches
-            );
-
-            Assert.Equal(
-                1,
-                callCount
-            );
+            Assert.Equal(expectedResult, matches);
+            Assert.Equal(1, callCount);
         }
 
         // Callback перевіряє делегування оригінальних об’єктів без власного хешування.
@@ -156,8 +93,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public void Matches_ValidArguments_PassesOriginalInstancesToVerifier(
-            bool useCreate)
+        public void Matches_ValidArguments_PassesOriginalInstancesToVerifier(bool useCreate)
         {
             var hash = PasswordHash.Create("TEST.HASH");
             var password = useCreate
@@ -183,15 +119,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
                 }
             );
 
-            Assert.Same(
-                plainPassword,
-                receivedPlain
-            );
-
-            Assert.Same(
-                hash,
-                receivedHash
-            );
+            Assert.Same(plainPassword, receivedPlain);
+            Assert.Same(hash, receivedHash);
         }
 
         [Fact]
@@ -201,51 +130,17 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
             var password = Password.Create(hash);
             var callCount = 0;
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                password.Matches(
-                    null!,
-                    (_, _) =>
-                    {
-                        callCount++;
-                        return true;
-                    }
-                )
+            var exception = Assert.Throws<DomainDataInconsistencyException>(
+                () => password.Matches(null!, (_, _) => { callCount++; return true; })
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Password",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "plainPassword",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Compare",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                0,
-                callCount
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Password", exception.Context["Type"]);
+            Assert.Equal("plainPassword", exception.Context["Field"]);
+            Assert.Equal("Compare", exception.Context["Operation"]);
+            Assert.Equal(0, callCount);
         }
 
         [Fact]
@@ -257,39 +152,15 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(plainResult.IsSuccess);
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                password.Matches(plainResult.Value, null!)
-            );
+            var exception =
+                Assert.Throws<DomainDataInconsistencyException>(() => password.Matches(plainResult.Value, null!));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Password",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "verifier",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Compare",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Password", exception.Context["Type"]);
+            Assert.Equal("verifier", exception.Context["Field"]);
+            Assert.Equal("Compare", exception.Context["Operation"]);
         }
 
         [Fact]
@@ -298,29 +169,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
             var hash = PasswordHash.Create("TEST.HASH");
             var password = Password.Create(hash);
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() =>
-                password.Matches(null!, null!)
-            );
+            var exception = Assert.Throws<DomainDataInconsistencyException>(() => password.Matches(null!, null!));
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                "Password",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "plainPassword",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Compare",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal("Password", exception.Context["Type"]);
+            Assert.Equal("plainPassword", exception.Context["Field"]);
+            Assert.Equal("Compare", exception.Context["Operation"]);
         }
 
         [Fact]
@@ -332,21 +186,13 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.True(plainResult.IsSuccess);
 
-            var expectedException = new InvalidOperationException(
-                "Test verifier failure."
+            var expectedException = new InvalidOperationException("Test verifier failure.");
+
+            var thrown = Assert.Throws<InvalidOperationException>(
+                () => password.Matches(plainResult.Value, (_, _) => throw expectedException)
             );
 
-            var thrown = Assert.Throws<InvalidOperationException>(() =>
-                password.Matches(
-                    plainResult.Value,
-                    (_, _) => throw expectedException
-                )
-            );
-
-            Assert.Same(
-                expectedException,
-                thrown
-            );
+            Assert.Same(expectedException, thrown);
         }
 
         [Fact]
@@ -393,36 +239,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
 
             Assert.False(firstMatches);
             Assert.True(secondMatches);
-
-            Assert.Equal(
-                1,
-                firstCallCount
-            );
-
-            Assert.Equal(
-                1,
-                secondCallCount
-            );
-
-            Assert.Same(
-                firstPlainResult.Value,
-                firstReceivedPlain
-            );
-
-            Assert.Same(
-                secondPlainResult.Value,
-                secondReceivedPlain
-            );
-
-            Assert.Same(
-                hash,
-                firstReceivedHash
-            );
-
-            Assert.Same(
-                hash,
-                secondReceivedHash
-            );
+            Assert.Equal(1, firstCallCount);
+            Assert.Equal(1, secondCallCount);
+            Assert.Same(firstPlainResult.Value, firstReceivedPlain);
+            Assert.Same(secondPlainResult.Value, secondReceivedPlain);
+            Assert.Same(hash, firstReceivedHash);
+            Assert.Same(hash, secondReceivedHash);
         }
         #endregion
 
@@ -430,17 +252,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
         [Fact]
         public void GetEqualityComponents_ValidPassword_ReturnsSingleHashString()
         {
-            var password = Password.Create(
-                PasswordHash.Create("TEST.HASH")
-            );
+            var password = Password.Create(PasswordHash.Create("TEST.HASH"));
 
             var component = Assert.Single(password.GetEqualityComponents());
 
-            Assert.Equal(
-                "TEST.HASH",
-                component
-            );
-
+            Assert.Equal("TEST.HASH", component);
             Assert.IsType<string>(component);
         }
 
@@ -448,16 +264,10 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
         [InlineData("TEST.HASH.1", "TEST.HASH.2")]
         [InlineData("TEST.HASH", "test.hash")]
         [InlineData("TEST.HASH", " TEST.HASH ")]
-        public void Equals_DifferentHashValues_ReturnsFalse(
-            string firstHashValue,
-            string secondHashValue)
+        public void Equals_DifferentHashValues_ReturnsFalse(string firstHashValue, string secondHashValue)
         {
-            var first = Password.Create(
-                PasswordHash.Create(firstHashValue)
-            );
-            var second = Password.Create(
-                PasswordHash.Create(secondHashValue)
-            );
+            var first = Password.Create(PasswordHash.Create(firstHashValue));
+            var second = Password.Create(PasswordHash.Create(secondHashValue));
 
             Assert.False(first.Equals((object)second));
             Assert.False(second.Equals((object)first));
@@ -474,33 +284,13 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects.PasswordUser
             var created = Password.Create(firstHash);
             var restored = Password.Restore(secondHash);
 
-            Assert.Equal(
-                "TEST.HASH",
-                created.Value
-            );
-
-            Assert.Equal(
-                "TEST.HASH",
-                restored.Value
-            );
-
-            Assert.NotSame(
-                firstHash,
-                secondHash
-            );
-
-            Assert.NotSame(
-                created,
-                restored
-            );
-
+            Assert.Equal("TEST.HASH", created.Value);
+            Assert.Equal("TEST.HASH", restored.Value);
+            Assert.NotSame(firstHash, secondHash);
+            Assert.NotSame(created, restored);
             Assert.True(created.Equals((object)restored));
             Assert.True(restored.Equals((object)created));
-
-            Assert.Equal(
-                created.GetHashCode(),
-                restored.GetHashCode()
-            );
+            Assert.Equal(created.GetHashCode(), restored.GetHashCode());
         }
         #endregion
     }

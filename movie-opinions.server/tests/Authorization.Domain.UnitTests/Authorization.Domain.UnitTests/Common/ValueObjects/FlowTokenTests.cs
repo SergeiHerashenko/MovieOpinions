@@ -35,10 +35,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects
         {
             var bytes = new byte[64];
 
-            Array.Fill(
-                bytes,
-                fillValue
-            );
+            Array.Fill(bytes, fillValue);
 
             return Convert.ToBase64String(bytes);
         }
@@ -52,10 +49,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects
 
             var token = new TestFlowToken(value);
 
-            Assert.Equal(
-                value,
-                token.Value
-            );
+            Assert.Equal(value, token.Value);
         }
         #endregion
 
@@ -76,15 +70,8 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects
 
             var decoded = Convert.FromBase64String(value);
 
-            Assert.Equal(
-                64,
-                decoded.Length
-            );
-
-            Assert.EndsWith(
-                "==",
-                value
-            );
+            Assert.Equal(64, decoded.Length);
+            Assert.EndsWith("==", value);
         }
         #endregion
 
@@ -149,15 +136,11 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects
         [Theory]
         [InlineData(65)]
         [InlineData(66)]
-        public void HasValidFormat_SameEncodedLengthWithWrongDecodedSize_ReturnsFalse(
-            int byteCount)
+        public void HasValidFormat_SameEncodedLengthWithWrongDecodedSize_ReturnsFalse(int byteCount)
         {
             var value = Convert.ToBase64String(new byte[byteCount]);
 
-            Assert.Equal(
-                88,
-                value.Length
-            );
+            Assert.Equal(88, value.Length);
 
             Assert.True(TestFlowToken.CheckLength(value));
             Assert.False(TestFlowToken.CheckFormat(value));
@@ -190,6 +173,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects
 
             var chars = value.ToCharArray();
             chars[0] = '=';
+
             Assert.False(TestFlowToken.CheckFormat(new string(chars)));
         }
 
@@ -242,10 +226,7 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects
 
             var component = Assert.Single(token.GetEqualityComponents());
 
-            Assert.Equal(
-                value,
-                component
-            );
+            Assert.Equal(value, component);
 
             Assert.IsType<string>(component);
         }
@@ -257,18 +238,12 @@ namespace Authorization.Domain.UnitTests.Common.ValueObjects
             var first = new TestFlowToken(value);
             var second = new TestFlowToken(value);
 
-            Assert.NotSame(
-                first,
-                second
-            );
+            Assert.NotSame(first, second);
 
             Assert.True(first.Equals((object)second));
             Assert.True(second.Equals((object)first));
 
-            Assert.Equal(
-                first.GetHashCode(),
-                second.GetHashCode()
-            );
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
         }
 
         [Fact]

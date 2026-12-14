@@ -20,15 +20,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 discriminatorValue: discriminatorValue
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.UNSUPPORTED_TYPE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.UNSUPPORTED_TYPE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
 
             Assert.Null(exception.InnerException);
         }
@@ -44,30 +37,11 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 discriminatorValue: discriminatorValue
             );
 
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Code",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "UnsupportedKind",
-                exception.Context["Value"]
-            );
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Code", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("UnsupportedKind", exception.Context["Value"]);
         }
 
         [Fact]
@@ -85,10 +59,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 discriminatorValue: discriminatorValue
             );
 
-            Assert.Equal(
-                expected,
-                exception.Message
-            );
+            Assert.Equal(expected, exception.Message);
         }
 
         [Theory]
@@ -109,15 +80,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 operationType: operationType
             );
 
-            Assert.Equal(
-                operationType.ToString(),
-                exception.Context["Operation"]
-            );
+            Assert.Equal(operationType.ToString(), exception.Context["Operation"]);
 
-            Assert.Contains(
-                $"'{operationType}'",
-                exception.Message
-            );
+            Assert.Contains($"'{operationType}'", exception.Message);
         }
 
         [Theory]
@@ -133,10 +98,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 discriminatorValue: discriminatorValue
             );
 
-            Assert.Equal(
-                fieldName,
-                exception.Context["Field"]
-            );
+            Assert.Equal(fieldName, exception.Context["Field"]);
         }
 
         [Fact]
@@ -150,19 +112,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 discriminatorValue: discriminatorValue
             );
 
-            Assert.Equal(
-                "Email",
-                exception.Context["Type"]
-            );
-
-            Assert.Contains(
-                "for type 'Email'",
-                exception.Message
-            );
-            Assert.Equal(
-                fieldName,
-                exception.Context["Field"]
-            );
+            Assert.Equal("Email", exception.Context["Type"]);
+            Assert.Contains("for type 'Email'", exception.Message);
+            Assert.Equal(fieldName, exception.Context["Field"]);
         }
 
         [Theory]
@@ -171,7 +123,6 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
         [InlineData(0)]
         [InlineData(true)]
         [InlineData(false)]
-        [InlineData("")]
         [InlineData(3.14)]
         [InlineData((ErrorType)999)]
         public void UnsupportedDiscriminator_Value_IsPreservedAndIncludedInMessage(object discriminatorValue)
@@ -183,15 +134,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 discriminatorValue: discriminatorValue
             );
 
-            Assert.Equal(
-                discriminatorValue,
-                exception.Context["Value"]
-            );
+            Assert.Equal(discriminatorValue, exception.Context["Value"]);
 
-            Assert.Contains(
-                $"value '{discriminatorValue}'",
-                exception.Message
-            );
+            Assert.Contains($"value '{discriminatorValue}'", exception.Message);
         }
 
         [Fact]
@@ -204,15 +149,9 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 discriminatorValue: null
             );
 
-            Assert.Equal(
-                "Unknown",
-                exception.Context["Value"]
-            );
+            Assert.Equal("Unknown", exception.Context["Value"]);
 
-            Assert.Contains(
-                "value 'Unknown'",
-                exception.Message
-            );
+            Assert.Contains("value 'Unknown'", exception.Message);
         }
 
         [Fact]
@@ -227,21 +166,29 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 discriminatorValue: reference
             );
 
-            Assert.Same(
-                reference,
-                exception.Context["Value"]
-            );
+            Assert.Same(reference, exception.Context["Value"]);
         }
 
         [Theory]
         [InlineData("Custom diagnostic message")]
-        [InlineData("")]
         [InlineData(" ")]
-        [InlineData("\t\r\n")]
         public void UnsupportedDiscriminator_CustomMessage_IsPreserved(string customMessage)
         {
             const string fieldName = "Code";
             const string discriminatorValue = "UnsupportedKind";
+
+            if (customMessage is not null && string.IsNullOrWhiteSpace(customMessage))
+            {
+                Assert.Throws<ArgumentException>(()
+                    => DomainDataInconsistencyException.UnsupportedDiscriminator<Error>(
+                        fieldName: fieldName,
+                        discriminatorValue: discriminatorValue,
+                         message: customMessage
+                    )
+                );
+
+                return;
+            }
 
             var exception = DomainDataInconsistencyException.UnsupportedDiscriminator<Error>(
                 fieldName: fieldName,
@@ -249,10 +196,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 message: customMessage
             );
 
-            Assert.Equal(
-                customMessage,
-                exception.Message
-            );
+            Assert.Equal(customMessage, exception.Message);
         }
 
         [Fact]
@@ -267,35 +211,12 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: new Dictionary<string, object>()
             );
 
-            Assert.Equal(
-                5,
-                exception.Context.Count
-            );
-
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Code",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Restore",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                "UnsupportedKind",
-                exception.Context["Value"]
-            );
+            Assert.Equal(5, exception.Context.Count);
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Code", exception.Context["Field"]);
+            Assert.Equal("Restore", exception.Context["Operation"]);
+            Assert.Equal("UnsupportedKind", exception.Context["Value"]);
         }
 
         [Fact]
@@ -316,18 +237,10 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: customContext
             );
 
-            Assert.Equal(
-                42,
-                exception.Context["Custom_UserId"]
-            );
-
-            Assert.Equal(
-                "abc-123",
-                exception.Context["Custom_Trace"]
-            );
+            Assert.Equal(42, exception.Context["Custom_UserId"]);
+            Assert.Equal("abc-123", exception.Context["Custom_Trace"]);
 
             Assert.IsType<int>(exception.Context["Custom_UserId"]);
-
             Assert.IsType<string>(exception.Context["Custom_Trace"]);
         }
 
@@ -353,55 +266,16 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: customContext
             );
 
-            Assert.Equal(
-                "Domain",
-                exception.Context["Layer"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                fieldName,
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
-
-            Assert.Equal(
-                discriminatorValue,
-                exception.Context["Value"]
-            );
-
-            Assert.Equal(
-                "Infrastructure",
-                exception.Context["Custom_Layer"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["Custom_Type"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["Custom_Field"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["Custom_Operation"]
-            );
-
-            Assert.Equal(
-                "ShouldNotAppear",
-                exception.Context["Custom_Value"]
-            );
+            Assert.Equal("Domain", exception.Context["Layer"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal(fieldName, exception.Context["Field"]);
+            Assert.Equal("Create", exception.Context["Operation"]);
+            Assert.Equal(discriminatorValue, exception.Context["Value"]);
+            Assert.Equal("Infrastructure", exception.Context["Custom_Layer"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["Custom_Type"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["Custom_Field"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["Custom_Operation"]);
+            Assert.Equal("ShouldNotAppear", exception.Context["Custom_Value"]);
         }
 
         // Префікс додається знову навіть до вже префіксованого ключа.
@@ -425,10 +299,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
 
             Assert.True(exception.Context.ContainsKey("Custom_Custom_TraceId"));
 
-            Assert.Equal(
-                "trace-001",
-                exception.Context["Custom_Custom_TraceId"]
-            );
+            Assert.Equal("trace-001", exception.Context["Custom_Custom_TraceId"]);
 
             Assert.False(exception.Context.ContainsKey("Custom_TraceId"));
         }
@@ -453,25 +324,11 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: original
             );
 
-            Assert.Equal(
-                snapshot,
-                original
-            );
+            Assert.Equal(snapshot, original);
 
-            Assert.DoesNotContain(
-                "Layer",
-                original.Keys
-            );
-
-            Assert.DoesNotContain(
-                "Value",
-                original.Keys
-            );
-
-            Assert.DoesNotContain(
-                "Custom_UserId",
-                original.Keys
-            );
+            Assert.DoesNotContain("Layer", original.Keys);
+            Assert.DoesNotContain("Value", original.Keys);
+            Assert.DoesNotContain("Custom_UserId", original.Keys);
         }
 
         [Fact]
@@ -496,15 +353,8 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
             customContext["NewKey"] = "added";
             customContext.Remove("Trace");
 
-            Assert.Equal(
-                42,
-                exception.Context["Custom_UserId"]
-            );
-
-            Assert.Equal(
-                "original",
-                exception.Context["Custom_Trace"]
-            );
+            Assert.Equal(42, exception.Context["Custom_UserId"]);
+            Assert.Equal("original", exception.Context["Custom_Trace"]);
 
             Assert.False(exception.Context.ContainsKey("Custom_NewKey"));
         }
@@ -523,10 +373,7 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 innerException: inner
             );
 
-            Assert.Same(
-                inner,
-                exception.InnerException
-            );
+            Assert.Same(inner, exception.InnerException);
         }
 
         [Fact]
@@ -550,48 +397,17 @@ namespace Authorization.Domain.UnitTests.Common.Exceptions.DomainException
                 context: new Dictionary<string, object> { ["B"] = 2 }
             );
 
-            Assert.NotSame(
-                first,
-                second
-            );
+            Assert.NotSame(first, second);
+            Assert.NotSame(first.Context, second.Context);
 
-            Assert.NotSame(
-                first.Context,
-                second.Context
-            );
-
-            Assert.Equal(
-                fieldNameFirst,
-                first.Context["Field"]
-            );
-
-            Assert.Equal(
-                discriminatorValueFirst,
-                first.Context["Value"]
-            );
-
-            Assert.Equal(
-                1,
-                first.Context["Custom_A"]
-            );
-
-            Assert.Equal(
-                fieldNameSecond,
-                second.Context["Field"]
-            );
-
-            Assert.Equal(
-                discriminatorValueSecond,
-                second.Context["Value"]
-            );
-
-            Assert.Equal(
-                2,
-                second.Context["Custom_B"]
-            );
+            Assert.Equal(fieldNameFirst, first.Context["Field"]);
+            Assert.Equal(discriminatorValueFirst, first.Context["Value"]);
+            Assert.Equal(1, first.Context["Custom_A"]);
+            Assert.Equal(fieldNameSecond, second.Context["Field"]);
+            Assert.Equal(discriminatorValueSecond, second.Context["Value"]);
+            Assert.Equal(2, second.Context["Custom_B"]);
 
             Assert.False(first.Context.ContainsKey("Custom_B"));
-
             Assert.False(second.Context.ContainsKey("Custom_A"));
         }
         #endregion

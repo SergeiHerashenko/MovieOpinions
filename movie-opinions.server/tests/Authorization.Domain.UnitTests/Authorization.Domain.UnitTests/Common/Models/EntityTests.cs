@@ -3,14 +3,12 @@ using Authorization.Domain.Common.Models.Interfaces;
 
 namespace Authorization.Domain.UnitTests.Common.Models
 {
-    public class EntityTests
+    public partial class EntityTests
     {
         #region Helpers
         private class TestEntity : Entity<Guid>
         {
-            public TestEntity(
-                Guid id,
-                DateTimeOffset? createdAt = null)
+            public TestEntity(Guid id, DateTimeOffset? createdAt = null)
                 : base(id, createdAt) { }
 
             public void RegisterDomainEvent(IDomainEvent domainEvent)
@@ -18,15 +16,16 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             public void RegisterAggregateChange(IAggregateChange aggregateChange)
                 => AddAggregateChange(aggregateChange);
+
+            public void RegisterOrReplace(IAggregateChange change, Predicate<IAggregateChange> matches)
+                => AddOrReplaceAggregateChange(change, matches);
         }
 
         // Окремий конкретний тип для перевірок рівності.
         // A distinct concrete type used in equality tests.
         private sealed class DerivedTestEntity : TestEntity
         {
-            public DerivedTestEntity(
-                Guid id,
-                DateTimeOffset? createdAt = null)
+            public DerivedTestEntity(Guid id, DateTimeOffset? createdAt = null)
                 : base(id, createdAt)
             {
             }
@@ -60,25 +59,11 @@ namespace Authorization.Domain.UnitTests.Common.Models
                 TimeSpan.FromHours(2)
             );
 
-            var entity = new TestEntity(
-                id,
-                createdAt
-            );
+            var entity = new TestEntity(id, createdAt);
 
-            Assert.Equal(
-                id,
-                entity.Id
-            );
-
-            Assert.Equal(
-                createdAt,
-                entity.CreatedAt
-            );
-
-            Assert.Equal(
-                createdAt.Offset,
-                entity.CreatedAt.Offset
-            );
+            Assert.Equal(id, entity.Id);
+            Assert.Equal(createdAt, entity.CreatedAt);
+            Assert.Equal(createdAt.Offset, entity.CreatedAt.Offset);
         }
 
         // Поточний час перевіряється в межах вікна до та після виклику.
@@ -89,23 +74,13 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
             var before = DateTimeOffset.UtcNow;
 
-            var entity = new TestEntity(
-                id,
-                createdAt: null
-            );
+            var entity = new TestEntity(id, createdAt: null);
 
             var after = DateTimeOffset.UtcNow;
 
-            Assert.InRange(
-                entity.CreatedAt,
-                before,
-                after
-            );
+            Assert.InRange(entity.CreatedAt, before, after);
 
-            Assert.Equal(
-                TimeSpan.Zero,
-                entity.CreatedAt.Offset
-            );
+            Assert.Equal(TimeSpan.Zero, entity.CreatedAt.Offset);
         }
 
         [Fact]
@@ -551,15 +526,8 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var second = entity.GetHashCode();
             var third = entity.GetHashCode();
 
-            Assert.Equal(
-                first,
-                second
-            );
-
-            Assert.Equal(
-                second,
-                third
-            );
+            Assert.Equal(first, second);
+            Assert.Equal(second, third);
         }
 
         [Fact]
@@ -572,19 +540,10 @@ namespace Authorization.Domain.UnitTests.Common.Models
                 TimeSpan.Zero
             );
 
-            var first = new TestEntity(
-                id,
-                createdAt
-            );
-            var second = new TestEntity(
-                id,
-                createdAt
-            );
+            var first = new TestEntity(id, createdAt);
+            var second = new TestEntity(id, createdAt);
 
-            Assert.Equal(
-                first.GetHashCode(),
-                second.GetHashCode()
-            );
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
         }
 
         // Час створення не входить до ідентичності сутності.
@@ -600,19 +559,10 @@ namespace Authorization.Domain.UnitTests.Common.Models
             );
             var secondCreatedAt = firstCreatedAt.AddMinutes(10);
 
-            var first = new TestEntity(
-                id,
-                firstCreatedAt
-            );
-            var second = new TestEntity(
-                id,
-                secondCreatedAt
-            );
+            var first = new TestEntity(id, firstCreatedAt);
+            var second = new TestEntity(id, secondCreatedAt);
 
-            Assert.Equal(
-                first.GetHashCode(),
-                second.GetHashCode()
-            );
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
         }
 
         [Fact]
@@ -625,6 +575,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var domainEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var aggregateChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -632,18 +583,12 @@ namespace Authorization.Domain.UnitTests.Common.Models
             entity.RegisterDomainEvent(domainEvent);
             entity.RegisterAggregateChange(aggregateChange);
 
-            Assert.Equal(
-                initialHash,
-                entity.GetHashCode()
-            );
+            Assert.Equal(initialHash, entity.GetHashCode());
 
             entity.ClearDomainEvents();
             entity.ClearAggregateChanges();
 
-            Assert.Equal(
-                initialHash,
-                entity.GetHashCode()
-            );
+            Assert.Equal(initialHash, entity.GetHashCode());
         }
 
         [Fact]
@@ -663,6 +608,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
                 id,
                 firstCreatedAt)
             );
+
             var secondAdded = set.Add(new TestEntity(
                 id,
                 secondCreatedAt)
@@ -691,10 +637,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
                 new DerivedTestEntity(firstId, createdAt)
             };
 
-            Assert.Equal(
-                3,
-                set.Count
-            );
+            Assert.Equal(3, set.Count);
         }
         #endregion
 
@@ -712,10 +655,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(entity.DomainEvents);
 
-            Assert.Same(
-                domainEvent,
-                entity.DomainEvents[0]
-            );
+            Assert.Same(domainEvent, entity.DomainEvents[0]);
         }
 
         [Fact]
@@ -727,9 +667,11 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 30, 0, TimeSpan.Zero)
             );
+
             var second = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var third = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 15, 0, TimeSpan.Zero)
             );
@@ -738,25 +680,11 @@ namespace Authorization.Domain.UnitTests.Common.Models
             entity.RegisterDomainEvent(second);
             entity.RegisterDomainEvent(third);
 
-            Assert.Equal(
-                3,
-                entity.DomainEvents.Count
-            );
+            Assert.Equal(3, entity.DomainEvents.Count);
 
-            Assert.Same(
-                first,
-                entity.DomainEvents[0]
-            );
-
-            Assert.Same(
-                second,
-                entity.DomainEvents[1]
-            );
-
-            Assert.Same(
-                third,
-                entity.DomainEvents[2]
-            );
+            Assert.Same(first, entity.DomainEvents[0]);
+            Assert.Same(second, entity.DomainEvents[1]);
+            Assert.Same(third, entity.DomainEvents[2]);
         }
 
         [Fact]
@@ -771,20 +699,10 @@ namespace Authorization.Domain.UnitTests.Common.Models
             entity.RegisterDomainEvent(domainEvent);
             entity.RegisterDomainEvent(domainEvent);
 
-            Assert.Equal(
-                2,
-                entity.DomainEvents.Count
-            );
+            Assert.Equal(2, entity.DomainEvents.Count);
 
-            Assert.Same(
-                domainEvent,
-                entity.DomainEvents[0]
-            );
-
-            Assert.Same(
-                domainEvent,
-                entity.DomainEvents[1]
-            );
+            Assert.Same(domainEvent, entity.DomainEvents[0]);
+            Assert.Same(domainEvent, entity.DomainEvents[1]);
         }
 
         [Fact]
@@ -796,6 +714,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             entity.RegisterDomainEvent(
                 new TestDomainEvent(new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero))
             );
+
             entity.RegisterDomainEvent(
                 new TestDomainEvent(new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero))
             );
@@ -826,6 +745,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var second = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -836,10 +756,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(entity.DomainEvents);
 
-            Assert.Same(
-                second,
-                entity.DomainEvents[0]
-            );
+            Assert.Same(second, entity.DomainEvents[0]);
         }
 
         [Fact]
@@ -852,6 +769,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var firstEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var secondEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -861,27 +779,18 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(first.DomainEvents);
 
-            Assert.Same(
-                firstEvent,
-                first.DomainEvents[0]
-            );
+            Assert.Same(firstEvent, first.DomainEvents[0]);
 
             Assert.Single(second.DomainEvents);
 
-            Assert.Same(
-                secondEvent,
-                second.DomainEvents[0]
-            );
+            Assert.Same(secondEvent, second.DomainEvents[0]);
 
             first.ClearDomainEvents();
 
             Assert.Empty(first.DomainEvents);
             Assert.Single(second.DomainEvents);
 
-            Assert.Same(
-                secondEvent,
-                second.DomainEvents[0]
-            );
+            Assert.Same(secondEvent, second.DomainEvents[0]);
         }
 
         // Це живе read-only представлення, а не незалежний знімок.
@@ -915,6 +824,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var originalEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var anotherEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -940,10 +850,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(entity.DomainEvents);
 
-            Assert.Same(
-                originalEvent,
-                entity.DomainEvents[0]
-            );
+            Assert.Same(originalEvent, entity.DomainEvents[0]);
         }
         #endregion
 
@@ -961,10 +868,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(entity.AggregateChanges);
 
-            Assert.Same(
-                aggregateChange,
-                entity.AggregateChanges[0]
-            );
+            Assert.Same(aggregateChange, entity.AggregateChanges[0]);
         }
 
         [Fact]
@@ -976,9 +880,11 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 30, 0, TimeSpan.Zero)
             );
+
             var second = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var third = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 15, 0, TimeSpan.Zero)
             );
@@ -987,25 +893,11 @@ namespace Authorization.Domain.UnitTests.Common.Models
             entity.RegisterAggregateChange(second);
             entity.RegisterAggregateChange(third);
 
-            Assert.Equal(
-                3,
-                entity.AggregateChanges.Count
-            );
+            Assert.Equal(3, entity.AggregateChanges.Count);
 
-            Assert.Same(
-                first,
-                entity.AggregateChanges[0]
-            );
-
-            Assert.Same(
-                second,
-                entity.AggregateChanges[1]
-            );
-
-            Assert.Same(
-                third,
-                entity.AggregateChanges[2]
-            );
+            Assert.Same(first, entity.AggregateChanges[0]);
+            Assert.Same(second, entity.AggregateChanges[1]);
+            Assert.Same(third, entity.AggregateChanges[2]);
         }
 
         [Fact]
@@ -1020,20 +912,10 @@ namespace Authorization.Domain.UnitTests.Common.Models
             entity.RegisterAggregateChange(aggregateChange);
             entity.RegisterAggregateChange(aggregateChange);
 
-            Assert.Equal(
-                2,
-                entity.AggregateChanges.Count
-            );
+            Assert.Equal(2, entity.AggregateChanges.Count);
 
-            Assert.Same(
-                aggregateChange,
-                entity.AggregateChanges[0]
-            );
-
-            Assert.Same(
-                aggregateChange,
-                entity.AggregateChanges[1]
-            );
+            Assert.Same(aggregateChange, entity.AggregateChanges[0]);
+            Assert.Same(aggregateChange, entity.AggregateChanges[1]);
         }
 
         [Fact]
@@ -1045,6 +927,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             entity.RegisterAggregateChange(
                 new TestAggregateChange(new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero))
             );
+
             entity.RegisterAggregateChange(
                 new TestAggregateChange(new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero))
             );
@@ -1075,6 +958,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var first = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var second = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -1085,10 +969,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(entity.AggregateChanges);
 
-            Assert.Same(
-                second,
-                entity.AggregateChanges[0]
-            );
+            Assert.Same(second, entity.AggregateChanges[0]);
         }
 
         [Fact]
@@ -1101,6 +982,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var firstChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var secondChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -1110,27 +992,18 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(first.AggregateChanges);
 
-            Assert.Same(
-                firstChange,
-                first.AggregateChanges[0]
-            );
+            Assert.Same(firstChange, first.AggregateChanges[0]);
 
             Assert.Single(second.AggregateChanges);
 
-            Assert.Same(
-                secondChange,
-                second.AggregateChanges[0]
-            );
+            Assert.Same(secondChange, second.AggregateChanges[0]);
 
             first.ClearAggregateChanges();
 
             Assert.Empty(first.AggregateChanges);
             Assert.Single(second.AggregateChanges);
 
-            Assert.Same(
-                secondChange,
-                second.AggregateChanges[0]
-            );
+            Assert.Same(secondChange, second.AggregateChanges[0]);
         }
 
         [Fact]
@@ -1148,10 +1021,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(changes);
 
-            Assert.Same(
-                aggregateChange,
-                changes[0]
-            );
+            Assert.Same(aggregateChange, changes[0]);
 
             entity.ClearAggregateChanges();
 
@@ -1166,6 +1036,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var originalChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var anotherChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -1191,10 +1062,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(entity.AggregateChanges);
 
-            Assert.Same(
-                originalChange,
-                entity.AggregateChanges[0]
-            );
+            Assert.Same(originalChange, entity.AggregateChanges[0]);
         }
         #endregion
 
@@ -1208,6 +1076,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var aggregateChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var domainEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -1217,10 +1086,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(entity.AggregateChanges);
 
-            Assert.Same(
-                aggregateChange,
-                entity.AggregateChanges[0]
-            );
+            Assert.Same(aggregateChange, entity.AggregateChanges[0]);
         }
 
         [Fact]
@@ -1232,6 +1098,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var domainEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var aggregateChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -1241,10 +1108,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
 
             Assert.Single(entity.DomainEvents);
 
-            Assert.Same(
-                domainEvent,
-                entity.DomainEvents[0]
-            );
+            Assert.Same(domainEvent, entity.DomainEvents[0]);
         }
 
         [Fact]
@@ -1256,6 +1120,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var domainEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var aggregateChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -1267,10 +1132,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             Assert.Empty(entity.DomainEvents);
             Assert.Single(entity.AggregateChanges);
 
-            Assert.Same(
-                aggregateChange,
-                entity.AggregateChanges[0]
-            );
+            Assert.Same(aggregateChange, entity.AggregateChanges[0]);
         }
 
         [Fact]
@@ -1282,6 +1144,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             var domainEvent = new TestDomainEvent(
                 new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)
             );
+
             var aggregateChange = new TestAggregateChange(
                 new DateTimeOffset(2026, 10, 30, 12, 5, 0, TimeSpan.Zero)
             );
@@ -1293,10 +1156,7 @@ namespace Authorization.Domain.UnitTests.Common.Models
             Assert.Empty(entity.AggregateChanges);
             Assert.Single(entity.DomainEvents);
 
-            Assert.Same(
-                domainEvent,
-                entity.DomainEvents[0]
-            );
+            Assert.Same(domainEvent, entity.DomainEvents[0]);
         }
         #endregion
     }

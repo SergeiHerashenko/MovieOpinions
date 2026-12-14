@@ -55,30 +55,11 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE",
-                exception.ExceptionCode
-            );
-
-            Assert.Equal(
-                ExceptionType.DataInconsistency,
-                exception.ExceptionType
-            );
-
-            Assert.Equal(
-                "Login",
-                exception.Context["Field"]
-            );
-
-            Assert.Equal(
-                "Error",
-                exception.Context["Type"]
-            );
-
-            Assert.Equal(
-                "Create",
-                exception.Context["Operation"]
-            );
+            Assert.Equal("DOMAIN.DATA_INCONSISTENCY.EMPTY_VALUE", exception.ExceptionCode.Code);
+            Assert.Equal(ExceptionType.DataInconsistency, exception.ExceptionType);
+            Assert.Equal("Login", exception.Context["Field"]);
+            Assert.Equal("Error", exception.Context["Type"]);
+            Assert.Equal("Create", exception.Context["Operation"]);
         }
 
         [Fact]
@@ -93,10 +74,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "Password",
-                exception.Context["Field"]
-            );
+            Assert.Equal("Password", exception.Context["Field"]);
         }
 
         [Fact]
@@ -111,10 +89,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "Password",
-                exception.Context["Field"]
-            );
+            Assert.Equal("Password", exception.Context["Field"]);
         }
 
         [Theory]
@@ -133,10 +108,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                operationType.ToString(),
-                exception.Context["Operation"]
-            );
+            Assert.Equal(operationType.ToString(), exception.Context["Operation"]);
         }
 
         [Fact]
@@ -179,10 +151,7 @@ namespace Authorization.Domain.UnitTests.Common.Guard
                 )
             );
 
-            Assert.Equal(
-                "Attempts",
-                exception.Context["Field"]
-            );
+            Assert.Equal("Attempts", exception.Context["Field"]);
         }
         #endregion
     }
