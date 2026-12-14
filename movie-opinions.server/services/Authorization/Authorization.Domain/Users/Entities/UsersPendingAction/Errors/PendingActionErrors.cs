@@ -12,6 +12,21 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Errors
     /// </summary>
     public static class PendingActionErrors
     {
+        /// <summary>
+        /// Створює очікувану помилку для випадку завершення строку дії відкладеної дії.
+        ///
+        /// (Creates an expected error for an expired pending action.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Conflict зі стабільним доменним кодом.
+        ///
+        /// (An error in the Conflict category with a stable domain code.)
+        /// </returns>
         public static Error ExpiredAction<TType>()
             => new(
                 DomainErrorCodes.PendingAction.ExpiredAction,
@@ -20,6 +35,21 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Errors
                 ErrorType.Conflict
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку наявності чинної відкладеної дії.
+        ///
+        /// (Creates an expected error for an existing unexpired pending action.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Conflict зі стабільним доменним кодом.
+        ///
+        /// (An error in the Conflict category with a stable domain code.)
+        /// </returns>
         public static Error ActionAlreadyExists<TType>()
             => new(
                 DomainErrorCodes.PendingAction.ActionAlreadyExists,
@@ -27,6 +57,21 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Errors
                 ErrorType.Conflict
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку відсутності поточної відкладеної дії.
+        ///
+        /// (Creates an expected error for a missing current pending action.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії NotFound зі стабільним доменним кодом.
+        ///
+        /// (An error in the NotFound category with a stable domain code.)
+        /// </returns>
         public static Error EmptyAction<TType>()
             => new(
                 DomainErrorCodes.PendingAction.EmptyAction,
@@ -34,6 +79,22 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Errors
                 ErrorType.NotFound
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку невідповідності ідентифікатора поточної
+        /// дії.
+        ///
+        /// (Creates an expected error for a current pending action identifier mismatch.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії NotFound зі стабільним доменним кодом.
+        ///
+        /// (An error in the NotFound category with a stable domain code.)
+        /// </returns>
         public static Error NotFoundAction<TType>()
             => new(
                 DomainErrorCodes.PendingAction.NotFoundAction,
@@ -41,6 +102,22 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Errors
                 ErrorType.NotFound
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку невідповідності типу поточної
+        /// відкладеної дії.
+        ///
+        /// (Creates an expected error for a current pending action type mismatch.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Conflict зі стабільним доменним кодом.
+        ///
+        /// (An error in the Conflict category with a stable domain code.)
+        /// </returns>
         public static Error InvalidActionType<TType>()
             => new(
                 DomainErrorCodes.PendingAction.InvalidActionType,

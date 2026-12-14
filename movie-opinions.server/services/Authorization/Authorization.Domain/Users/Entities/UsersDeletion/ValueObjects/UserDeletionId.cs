@@ -90,6 +90,16 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects
         /// (Implicitly converts a user deletion record identifier
         /// to its Guid value.)
         /// </summary>
+        /// <param name="data">
+        /// Типізований ідентифікатор для перетворення.
+        ///
+        /// (The typed identifier to convert.)
+        /// </param>
+        /// <returns>
+        /// Скалярне значення Guid ідентифікатора.
+        ///
+        /// (The scalar identifier Guid value.)
+        /// </returns>
         public static implicit operator Guid(UserDeletionId data)
             => data.Value;
     }

@@ -50,6 +50,33 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
         public string DeviceModel { get; }
         #endregion
 
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="deviceType">
+        /// Тип пристрою з визначеного переліку.
+        ///
+        /// (The device type from the declared enumeration.)
+        /// </param>
+        /// <param name="operatingSystem">
+        /// Назва операційної системи.
+        ///
+        /// (The operating system name.)
+        /// </param>
+        /// <param name="browser">
+        /// Назва браузера.
+        ///
+        /// (The browser name.)
+        /// </param>
+        /// <param name="deviceModel">
+        /// Модель пристрою.
+        ///
+        /// (The device model.)
+        /// </param>
         private DeviceInfo(
             DeviceType deviceType,
             string operatingSystem,
@@ -197,6 +224,7 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
@@ -205,5 +233,6 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
             yield return Browser;
             yield return DeviceModel;
         }
+        #endregion
     }
 }

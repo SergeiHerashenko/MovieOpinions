@@ -59,6 +59,32 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// (Builds the diagnostic context for the type, field, and operation
         /// and adds extra values with the Custom_ prefix.)
         /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <param name="fieldName">
+        /// Назва поля, значення або колбека для діагностики.
+        ///
+        /// (The field, value, or callback name used in diagnostics.)
+        /// </param>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="context">
+        /// Додаткові значення діагностичного контексту.
+        ///
+        /// (The additional diagnostic context values.)
+        /// </param>
+        /// <returns>
+        /// Словник діагностичних даних із контекстом доменного типу й операції.
+        ///
+        /// (The diagnostic data dictionary containing the domain type and operation
+        /// context.)
+        /// </returns>
         private static Dictionary<string, object> BuildContext<TType>(
             string fieldName,
             OperationType operationType = OperationType.Restore,

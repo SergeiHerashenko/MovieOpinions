@@ -27,15 +27,31 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
         /// </summary>
         private sealed class FieldLengthsRule : IValidationRule<DeviceInfoValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Максимальна довжина назви операційної системи: 100 символів.
+            ///
+            /// (The maximum operating system name length: 100 characters.)
+            /// </summary>
             private const int MAX_OPERATING_SYSTEM_LENGTH = 100;
 
+            /// <summary>
+            /// Максимальна довжина назви браузера: 100 символів.
+            ///
+            /// (The maximum browser name length: 100 characters.)
+            /// </summary>
             private const int MAX_BROWSER_LENGTH = 100;
 
+            /// <summary>
+            /// Максимальна довжина моделі пристрою: 200 символів.
+            ///
+            /// (The maximum device model length: 200 characters.)
+            /// </summary>
             private const int MAX_DEVICE_MODEL_LENGTH = 200;
 
             /// <inheritdoc/>
             public ValidationPriority Priority => ValidationPriority.Length;
 
+            #region Validation
             /// <inheritdoc/>
             public ValidationResult<ValidationFailure> Validate(DeviceInfoValidationData data)
             {
@@ -64,15 +80,27 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
             /// after required-field validation.)
             /// </summary>
             /// <returns>
-            /// Порушення максимальної довжини або null, якщо довжина допустима.
+            /// Успішний ValidationResult, якщо правило виконане; інакше невдалий
+            /// ValidationResult з описом порушення.
             ///
-            /// (A maximum-length violation, or null when the length is allowed.)
+            /// (A valid ValidationResult when the rule is satisfied; otherwise an invalid
+            /// ValidationResult containing the failure description.)
             /// </returns>
             /// <remarks>
             /// Відсутнє значення порушує передумову порядку правил і спричиняє виняток.
             ///
             /// (A missing value violates the rule-ordering precondition and causes an exception.)
             /// </remarks>
+            /// <param name="operationType">
+            /// Тип доменної операції для діагностики.
+            ///
+            /// (The domain operation type used in diagnostics.)
+            /// </param>
+            /// <param name="operatingSystem">
+            /// Назва операційної системи.
+            ///
+            /// (The operating system name.)
+            /// </param>
             private static ValidationResult<ValidationFailure> ValidateOperatingSystemLength(
                 OperationType operationType,
                 string operatingSystem)
@@ -109,15 +137,27 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
             /// after required-field validation.)
             /// </summary>
             /// <returns>
-            /// Порушення максимальної довжини або null, якщо довжина допустима.
+            /// Успішний ValidationResult, якщо правило виконане; інакше невдалий
+            /// ValidationResult з описом порушення.
             ///
-            /// (A maximum-length violation, or null when the length is allowed.)
+            /// (A valid ValidationResult when the rule is satisfied; otherwise an invalid
+            /// ValidationResult containing the failure description.)
             /// </returns>
             /// <remarks>
             /// Відсутнє значення порушує передумову порядку правил і спричиняє виняток.
             ///
             /// (A missing value violates the rule-ordering precondition and causes an exception.)
             /// </remarks>
+            /// <param name="operationType">
+            /// Тип доменної операції для діагностики.
+            ///
+            /// (The domain operation type used in diagnostics.)
+            /// </param>
+            /// <param name="browser">
+            /// Назва браузера.
+            ///
+            /// (The browser name.)
+            /// </param>
             private static ValidationResult<ValidationFailure> ValidateBrowserLength(
                 OperationType operationType,
                 string browser)
@@ -154,15 +194,27 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
             /// after required-field validation.)
             /// </summary>
             /// <returns>
-            /// Порушення максимальної довжини або null, якщо довжина допустима.
+            /// Успішний ValidationResult, якщо правило виконане; інакше невдалий
+            /// ValidationResult з описом порушення.
             ///
-            /// (A maximum-length violation, or null when the length is allowed.)
+            /// (A valid ValidationResult when the rule is satisfied; otherwise an invalid
+            /// ValidationResult containing the failure description.)
             /// </returns>
             /// <remarks>
             /// Відсутнє значення порушує передумову порядку правил і спричиняє виняток.
             ///
             /// (A missing value violates the rule-ordering precondition and causes an exception.)
             /// </remarks>
+            /// <param name="operationType">
+            /// Тип доменної операції для діагностики.
+            ///
+            /// (The domain operation type used in diagnostics.)
+            /// </param>
+            /// <param name="deviceModel">
+            /// Модель пристрою.
+            ///
+            /// (The device model.)
+            /// </param>
             private static ValidationResult<ValidationFailure> ValidateDeviceModelLength(
                 OperationType operationType,
                 string deviceModel)
@@ -190,7 +242,9 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                     )
                 );
             }
+            #endregion
 
+            #region Failure Construction
             /// <summary>
             /// Поєднує помилку довжини поля з фабрикою винятку
             /// та діагностичними значеннями фактичної й максимальної довжини.
@@ -198,6 +252,32 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
             /// (Combines a field-length error with its exception factory
             /// and diagnostic actual and maximum length values.)
             /// </summary>
+            /// <param name="fieldName">
+            /// Назва поля, значення або колбека для діагностики.
+            ///
+            /// (The field, value, or callback name used in diagnostics.)
+            /// </param>
+            /// <param name="actualLength">
+            /// Фактична довжина значення, для якого створюється помилка.
+            ///
+            /// (The actual length of the value described by the error.)
+            /// </param>
+            /// <param name="maximumLength">
+            /// Максимально дозволена довжина.
+            ///
+            /// (The maximum allowed length.)
+            /// </param>
+            /// <param name="error">
+            /// Очікувана помилка порушеного правила.
+            ///
+            /// (The expected error describing the violated rule.)
+            /// </param>
+            /// <returns>
+            /// Опис порушення з очікуваною помилкою та фабрикою доменного винятку.
+            ///
+            /// (The failure description containing the expected error and domain exception
+            /// factory.)
+            /// </returns>
             private static ValidationResult<ValidationFailure> CreateFailure(
                 string fieldName,
                 int actualLength,
@@ -229,6 +309,21 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
             /// (Creates a precondition exception:
             /// a required field must be validated before its length is checked.)
             /// </summary>
+            /// <param name="fieldName">
+            /// Назва поля, значення або колбека для діагностики.
+            ///
+            /// (The field, value, or callback name used in diagnostics.)
+            /// </param>
+            /// <param name="operationType">
+            /// Тип доменної операції для діагностики.
+            ///
+            /// (The domain operation type used in diagnostics.)
+            /// </param>
+            /// <returns>
+            /// Об’єкт винятку порушеної передумови; метод сам його не кидає.
+            ///
+            /// (The precondition exception object; the method does not throw it itself.)
+            /// </returns>
             private static DomainInvalidOperationException CreatePreconditionException(
                 string fieldName,
                 OperationType operationType)
@@ -243,6 +338,7 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                     }
                 );
             }
+            #endregion
         }
     }
 }

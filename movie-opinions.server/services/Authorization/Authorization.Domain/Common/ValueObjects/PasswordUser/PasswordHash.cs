@@ -128,10 +128,12 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return Value;
         }
+        #endregion
     }
 }

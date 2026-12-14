@@ -19,6 +19,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
     /// </summary>
     internal static class PhoneNumberingPlanCatalog
     {
+        #region Catalog
         /// <summary>
         /// Зберігає довідкові записи за назвами країн і територій.
         /// Кожен запис містить телефонні коди та допустимі довжини
@@ -2049,7 +2050,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                 }
             }
         };
+        #endregion
 
+        #region Queries
         /// <summary>
         /// Перевіряє поєднання міжнародного коду країни
         /// та довжини національного номера.
@@ -2147,5 +2150,6 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
 
             return new PhoneNumberingPlanCheckResult(PhoneNumberingPlanCheckStatus.UnsupportedNationalNumberLength);
         }
+        #endregion
     }
 }

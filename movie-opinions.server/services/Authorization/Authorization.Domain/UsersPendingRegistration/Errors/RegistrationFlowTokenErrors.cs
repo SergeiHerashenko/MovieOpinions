@@ -20,6 +20,21 @@ namespace Authorization.Domain.UsersPendingRegistration.Errors
     /// </remarks>
     public static class RegistrationFlowTokenErrors
     {
+        /// <summary>
+        /// Створює очікувану помилку для випадку відсутнього значення токена реєстрації.
+        ///
+        /// (Creates an expected error for a missing registration token.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error Empty<TType>()
             => new(
                 DomainErrorCodes.RegistrationFlowToken.Empty,
@@ -27,6 +42,31 @@ namespace Authorization.Domain.UsersPendingRegistration.Errors
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку неправильної довжини токена реєстрації.
+        ///
+        /// (Creates an expected error for an invalid registration token length.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <param name="actualLength">
+        /// Фактична довжина значення, для якого створюється помилка.
+        ///
+        /// (The actual length of the value described by the error.)
+        /// </param>
+        /// <param name="expectedLength">
+        /// Очікувана довжина закодованого токена.
+        ///
+        /// (The expected encoded token length.)
+        /// </param>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error InvalidLength<TType>(int actualLength, int expectedLength)
             => new(
                 DomainErrorCodes.RegistrationFlowToken.InvalidLength,
@@ -36,6 +76,21 @@ namespace Authorization.Domain.UsersPendingRegistration.Errors
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку неправильного формату токена реєстрації.
+        ///
+        /// (Creates an expected error for an invalid registration token format.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error InvalidFormat<TType>()
             => new(
                 DomainErrorCodes.RegistrationFlowToken.InvalidFormat,

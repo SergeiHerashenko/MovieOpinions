@@ -23,6 +23,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
         /// </summary>
         private sealed class TooShortCountryCodeRule : IValidationRule<CountryCodeValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Мінімальна довжина міжнародного коду разом із символом +: 2 символи.
+            ///
+            /// (The minimum calling-code length including the + sign: 2 characters.)
+            /// </summary>
             private const int MIN_LENGTH_PHONE_COUNTRY_CODE = 2;
 
             /// <inheritdoc/>

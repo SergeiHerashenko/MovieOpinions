@@ -29,6 +29,18 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
         /// </summary>
         public LoginType LoginType => NewLogin.Type;
 
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="newLogin">
+        /// Логін, використаний у відповідній операції.
+        ///
+        /// (The login used by the corresponding operation.)
+        /// </param>
         private ChangeLoginAction(Login newLogin)
         {
             NewLogin = newLogin;
@@ -125,10 +137,12 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object> GetEqualityComponents()
         {
             yield return NewLogin;
         }
+        #endregion
     }
 }

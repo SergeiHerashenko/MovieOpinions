@@ -82,6 +82,48 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction
         #endregion
 
         #region Creation
+        /// <summary>
+        /// Заповнює нове активне обмеження та залишає RevokedAt порожнім.
+        ///
+        /// (Initializes a new active restriction with no RevokedAt value.)
+        /// </summary>
+        /// <param name="userRestrictionId">
+        /// Ідентифікатор обмеження.
+        ///
+        /// (The restriction identifier.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="restrictionRule">
+        /// Правило з назвою та тривалістю обмеження.
+        ///
+        /// (The rule containing the restriction name and duration.)
+        /// </param>
+        /// <param name="restrictionType">
+        /// Тип обмеження або сесії обмежень.
+        ///
+        /// (The restriction or restriction session type.)
+        /// </param>
+        /// <param name="imposedBy">
+        /// Позначення ініціатора обмеження.
+        ///
+        /// (The identifier or label of the restriction issuer.)
+        /// </param>
+        /// <param name="reason">
+        /// Причина, що використовується відповідною операцією або діагностикою.
+        ///
+        /// (The reason used by the corresponding operation or diagnostic.)
+        /// </param>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
         private UserRestriction(
             UserRestrictionId userRestrictionId,
             UserId userId,
@@ -188,6 +230,58 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction
         #endregion
 
         #region Restoration
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="userRestrictionId">
+        /// Ідентифікатор обмеження.
+        ///
+        /// (The restriction identifier.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="restrictionRule">
+        /// Правило з назвою та тривалістю обмеження.
+        ///
+        /// (The rule containing the restriction name and duration.)
+        /// </param>
+        /// <param name="restrictionType">
+        /// Тип обмеження або сесії обмежень.
+        ///
+        /// (The restriction or restriction session type.)
+        /// </param>
+        /// <param name="imposedBy">
+        /// Позначення ініціатора обмеження.
+        ///
+        /// (The identifier or label of the restriction issuer.)
+        /// </param>
+        /// <param name="reason">
+        /// Причина, що використовується відповідною операцією або діагностикою.
+        ///
+        /// (The reason used by the corresponding operation or diagnostic.)
+        /// </param>
+        /// <param name="restrictionStatus">
+        /// Статус обмеження.
+        ///
+        /// (The restriction status.)
+        /// </param>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="revokedAt">
+        /// Час відкликання або null, якщо відкликання не виконувалося.
+        ///
+        /// (The revocation time, or null if no revocation occurred.)
+        /// </param>
         private UserRestriction(
             UserRestrictionId userRestrictionId,
             UserId userId,
@@ -325,11 +419,70 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction
         #endregion
 
         #region Behavior (Complete)
+        /// <summary>
+        /// Перевіряє, що час не передує створенню та обмеження перебуває в Active для
+        /// переходу в Completed.
+        ///
+        /// (Checks that time is not before creation and the restriction is Active before
+        /// transitioning to Completed.)
+        /// </summary>
+        /// <remarks>
+        /// Рішення про завершення за часом належить сценарію сесії з її сумарною
+        /// тривалістю, а не цьому обмеженню.
+        ///
+        /// (The session flow decides when completion is due using its cumulative
+        /// duration; this restriction does not decide that deadline.)
+        /// </remarks>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         internal void ValidateCanComplete(DateTimeOffset now)
         {
             EnsureActiveRestrictionState(now, RestrictionStatus.Completed);
         }
 
+        /// <summary>
+        /// Після перевірки активного стану переводить обмеження в Completed без
+        /// встановлення RevokedAt.
+        ///
+        /// (After validating Active state, transitions the restriction to Completed
+        /// without setting RevokedAt.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         internal void MarkAsCompleted(DateTimeOffset now)
         {
             TransitionFromActive(RestrictionStatus.Completed, now);
@@ -337,18 +490,98 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction
         #endregion
 
         #region Behavior (Revoke)
+        /// <summary>
+        /// Без зміни стану перевіряє часову межу та Active перед відкликанням обмеження.
+        ///
+        /// (Without changing state, checks the time boundary and Active status before
+        /// restriction revocation.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         internal void ValidateRevocation(DateTimeOffset now)
         {
             EnsureActiveRestrictionState(now, RestrictionStatus.Revoked);
         }
 
+        /// <summary>
+        /// Після перевірки активного стану встановлює Revoked і час RevokedAt.
+        ///
+        /// (After validating Active state, sets Revoked and the RevokedAt time.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         internal void MarkAsRevoke(DateTimeOffset now)
         {
             TransitionFromActive(RestrictionStatus.Revoked, now);
         }
         #endregion
 
-        #region Behavior
+        #region Helpers
+        /// <summary>
+        /// Перевіряє час відносно CreatedAt, визначеність поточного статусу та його
+        /// відповідність Active.
+        ///
+        /// (Checks time against CreatedAt, validates the current status, and requires
+        /// Active.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <param name="restrictionStatus">
+        /// Статус обмеження.
+        ///
+        /// (The restriction status.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         private void EnsureActiveRestrictionState(DateTimeOffset now, RestrictionStatus restrictionStatus)
         {
             DomainGuard.AgainstEarlierThan<UserRestriction>(
@@ -379,6 +612,37 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction
             );
         }
 
+        /// <summary>
+        /// Виконує дозволений перехід з Active: у Revoked із часом відкликання або у
+        /// Completed.
+        ///
+        /// (Performs an allowed transition from Active: to Revoked with its revocation
+        /// time, or to Completed.)
+        /// </summary>
+        /// <param name="targetStatus">
+        /// Цільовий статус переходу.
+        ///
+        /// (The target transition status.)
+        /// </param>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує CreatedAt, поточний статус не визначений або цільовий
+        /// статус не є Revoked чи Completed.
+        ///
+        /// (The operation time precedes CreatedAt, the current status is undefined, or
+        /// the target status is neither Revoked nor Completed.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         private void TransitionFromActive(RestrictionStatus targetStatus, DateTimeOffset now)
         {
             EnsureActiveRestrictionState(now, targetStatus);
@@ -404,12 +668,37 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction
         }
         #endregion
 
-        #region Guard
+        #region Validation
         /// <summary>
         /// Перевіряє консистентність відновленого стану обмеження.
         ///
         /// (Validates the consistency of the restored restriction state.)
         /// </summary>
+        /// <param name="restrictionType">
+        /// Тип обмеження або сесії обмежень.
+        ///
+        /// (The restriction or restriction session type.)
+        /// </param>
+        /// <param name="restrictionStatus">
+        /// Статус обмеження.
+        ///
+        /// (The restriction status.)
+        /// </param>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="revokedAt">
+        /// Час відкликання або null, якщо відкликання не виконувалося.
+        ///
+        /// (The revocation time, or null if no revocation occurred.)
+        /// </param>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
         private static void ValidateState(
             RestrictionType restrictionType,
             RestrictionStatus restrictionStatus,

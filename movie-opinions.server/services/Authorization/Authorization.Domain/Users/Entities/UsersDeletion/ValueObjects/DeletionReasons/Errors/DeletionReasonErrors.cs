@@ -12,6 +12,23 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.Deletio
     /// </summary>
     public static class DeletionReasonErrors
     {
+        /// <summary>
+        /// Створює очікувану помилку для випадку перевищення максимальної довжини причини
+        /// видалення.
+        ///
+        /// (Creates an expected error for a deletion reason exceeding its maximum
+        /// length.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error TooLongReason<TType>()
             => new(
                 DomainErrorCodes.DeletionReason.TooLongReason,

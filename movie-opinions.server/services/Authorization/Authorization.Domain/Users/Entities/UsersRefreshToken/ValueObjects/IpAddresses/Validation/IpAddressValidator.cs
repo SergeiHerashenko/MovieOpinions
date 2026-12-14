@@ -14,6 +14,7 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
     /// </summary>
     internal static partial class IpAddressValidator
     {
+        #region Rules
         /// <summary>
         /// Містить упорядкований набір правил перевірки
         /// наявності значення та канонічного формату IPv4-адреси.
@@ -27,13 +28,15 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
                 new ValidFormatRule()
             ]
         );
+        #endregion
 
+        #region Validation
         /// <summary>
-        /// Перевіряє значення IPv4-адреси та повертає
-        /// першу виявлену очікувану доменну помилку.
+        /// Перевіряє дані та повертає ValidationResult з очікуваною помилкою першого
+        /// порушеного правила або без порушення.
         ///
-        /// (Validates an IPv4-address value and returns
-        /// the first detected expected domain error.)
+        /// (Validates the data and returns a ValidationResult with the expected error of
+        /// the first violated rule, or with no failure.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, під час якої виконується валідація.
@@ -46,11 +49,11 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
         /// (The IPv4-address representation to validate.)
         /// </param>
         /// <returns>
-        /// Обгортка з першою виявленою помилкою або null,
-        /// якщо всі правила виконані.
+        /// Успішний ValidationResult без порушення або невдалий ValidationResult із
+        /// першою доменною помилкою.
         ///
-        /// (A wrapper containing the first detected error,
-        /// or null when all rules pass.)
+        /// (A valid ValidationResult with no failure, or an invalid ValidationResult
+        /// containing the first domain error.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -69,17 +72,12 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
         }
 
         /// <summary>
-        /// Перевіряє значення IPv4-адреси та для першого порушення
-        /// створює об’єкт доменного винятку, не кидаючи його.
+        /// Перевіряє дані та повертає результат валідації; за порушення створює об’єкт
+        /// винятку, але самостійно його не кидає. Прямі винятки правил не перехоплюються.
         ///
-        /// Винятки порушення внутрішніх передумов правил
-        /// передаються безпосередньо виклику.
-        ///
-        /// (Validates an IPv4-address value and creates a domain exception
-        /// object for the first validation failure without throwing it.
-        ///
-        /// Internal rule-precondition exceptions propagate directly
-        /// to the caller.)
+        /// (Validates the data and returns a validation result; on failure, constructs an
+        /// exception object without throwing it. Exceptions thrown directly by rules are
+        /// not caught.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, під час якої виконується валідація.
@@ -92,11 +90,11 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
         /// (The IPv4-address representation to validate.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним винятком або null,
-        /// якщо всі правила виконані.
+        /// Успішний ValidationResult без порушення або невдалий ValidationResult зі
+        /// створеним об’єктом винятку; результат не є null.
         ///
-        /// (A wrapper containing the constructed exception,
-        /// or null when all rules pass.)
+        /// (A valid ValidationResult with no failure, or an invalid ValidationResult
+        /// containing the constructed exception object; the result is never null.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -113,7 +111,9 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
 
             return DomainValidationExecutor.ValidateForException(_validation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Об’єднує вхідні значення IP-адреси та тип операції
         /// у дані для виконання правил валідації.
@@ -121,6 +121,21 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
         /// (Combines the incoming IP address values and operation type
         /// into the data used by validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="value">
+        /// Значення, яке перевіряється або зберігається відповідною операцією.
+        ///
+        /// (The value validated or stored by the corresponding operation.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static IpAddressValidationData BuildData(OperationType operationType, string value)
         {
             return new IpAddressValidationData()
@@ -129,5 +144,6 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
                 Value = value
             };
         }
+        #endregion
     }
 }

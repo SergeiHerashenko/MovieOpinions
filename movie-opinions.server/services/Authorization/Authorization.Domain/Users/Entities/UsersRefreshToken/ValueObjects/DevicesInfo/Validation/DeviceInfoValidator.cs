@@ -15,6 +15,7 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
     /// </summary>
     internal static partial class DeviceInfoValidator
     {
+        #region Rules
         /// <summary>
         /// Містить упорядкований набір правил перевірки обов’язкових
         /// текстових полів, типу пристрою та довжини значень.
@@ -29,13 +30,15 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 new FieldLengthsRule()
             ]
         );
+        #endregion
 
+        #region Validation
         /// <summary>
-        /// Перевіряє дані DeviceInfo та повертає очікувану доменну помилку.
-        /// Використовується під час обробки зовнішніх вхідних даних.
+        /// Перевіряє дані та повертає ValidationResult з очікуваною помилкою першого
+        /// порушеного правила або без порушення.
         ///
-        /// (Validates DeviceInfo data and returns an expected domain error.
-        /// Used when processing external input.)
+        /// (Validates the data and returns a ValidationResult with the expected error of
+        /// the first violated rule, or with no failure.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, під час якої виконується валідація.
@@ -63,11 +66,11 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
         /// (The device name or model.)
         /// </param>
         /// <returns>
-        /// Обгортка з першою виявленою доменною помилкою
-        /// або null, якщо всі правила виконані.
+        /// Успішний ValidationResult без порушення або невдалий ValidationResult із
+        /// першою доменною помилкою.
         ///
-        /// (A wrapper containing the first detected domain error,
-        /// or null when all rules pass.)
+        /// (A valid ValidationResult with no failure, or an invalid ValidationResult
+        /// containing the first domain error.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -89,17 +92,12 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
         }
 
         /// <summary>
-        /// Перевіряє дані DeviceInfo та для звичайного порушення створює
-        /// відповідний об’єкт доменного винятку, не кидаючи його.
+        /// Перевіряє дані та повертає результат валідації; за порушення створює об’єкт
+        /// винятку, але самостійно його не кидає. Прямі винятки правил не перехоплюються.
         ///
-        /// Винятки, спричинені порушенням внутрішніх передумов правил,
-        /// передаються безпосередньо виклику.
-        ///
-        /// (Validates DeviceInfo data and creates the corresponding domain
-        /// exception object for a regular validation failure without throwing it.
-        ///
-        /// Exceptions caused by violated internal rule preconditions
-        /// propagate directly to the caller.)
+        /// (Validates the data and returns a validation result; on failure, constructs an
+        /// exception object without throwing it. Exceptions thrown directly by rules are
+        /// not caught.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, під час якої виконується валідація.
@@ -127,11 +125,11 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
         /// (The persisted device name or model.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним винятком, якщо правило порушено;
-        /// інакше null.
+        /// Успішний ValidationResult без порушення або невдалий ValidationResult зі
+        /// створеним об’єктом винятку; результат не є null.
         ///
-        /// (A wrapper containing the exception constructed for the
-        /// first detected failure, or null when all rules pass.)
+        /// (A valid ValidationResult with no failure, or an invalid ValidationResult
+        /// containing the constructed exception object; the result is never null.)
         /// </returns>
         /// <exception cref="DomainInvalidOperationException">
         /// Виникає, якщо порушено внутрішню передумову
@@ -151,7 +149,9 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
 
             return DomainValidationExecutor.ValidateForException(_validation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Об’єднує вхідні значення даних пристрою та тип операції
         /// у дані для виконання правил валідації.
@@ -159,6 +159,36 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
         /// (Combines the incoming device information values and operation type
         /// into the data used by validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="deviceType">
+        /// Тип пристрою з визначеного переліку.
+        ///
+        /// (The device type from the declared enumeration.)
+        /// </param>
+        /// <param name="operatingSystem">
+        /// Назва операційної системи.
+        ///
+        /// (The operating system name.)
+        /// </param>
+        /// <param name="browser">
+        /// Назва браузера.
+        ///
+        /// (The browser name.)
+        /// </param>
+        /// <param name="deviceModel">
+        /// Модель пристрою.
+        ///
+        /// (The device model.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static DeviceInfoValidationData BuildData(
             OperationType operationType,
             DeviceType deviceType,
@@ -175,5 +205,6 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Dev
                 OperationType = operationType
             };
         }
+        #endregion
     }
 }

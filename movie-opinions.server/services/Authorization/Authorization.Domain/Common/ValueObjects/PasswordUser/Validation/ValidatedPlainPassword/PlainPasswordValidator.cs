@@ -24,6 +24,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
     /// </summary>
     internal static partial class PlainPasswordValidator
     {
+        #region Rules
         /// <summary>
         /// Містить упорядкований набір правил перевірки пароля
         /// у відкритому вигляді.
@@ -41,7 +42,9 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                     new TooShortPlainPasswordRule()
                 ]
             );
+        #endregion
 
+        #region Validation
         /// <summary>
         /// Перевіряє новий пароль і формує результат перевірки.
         ///
@@ -87,7 +90,9 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
 
             return DomainValidationExecutor.ValidateForError(_validation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Створює виняток, що описує порушення внутрішньої
         /// передумови правила валідації.
@@ -124,5 +129,6 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.Valid
                 }
             );
         }
+        #endregion
     }
 }

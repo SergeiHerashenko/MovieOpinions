@@ -23,6 +23,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
         /// </summary>
         private sealed class TooLongCountryCodeRule : IValidationRule<CountryCodeValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Максимальна довжина міжнародного коду разом із символом +: 4 символи.
+            ///
+            /// (The maximum calling-code length including the + sign: 4 characters.)
+            /// </summary>
             private const int MAX_LENGTH_PHONE_COUNTRY_CODE = 4;
 
             /// <inheritdoc/>

@@ -22,6 +22,11 @@ namespace Authorization.Domain.Users.Aggregate
 {
     public partial class User
     {
+        /// <summary>
+        /// Поріг системного бану: третя невдала перевірка пароля.
+        ///
+        /// (The system-ban threshold: the third failed password verification.)
+        /// </summary>
         private const int MAX_FAILED_ATTEMPTS = 3;
 
         #region Restoration
@@ -32,6 +37,78 @@ namespace Authorization.Domain.Users.Aggregate
         /// (Populates the aggregate from validated stored state
         /// without recording domain events.)
         /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="login">
+        /// Логін, використаний у відповідній операції.
+        ///
+        /// (The login used by the corresponding operation.)
+        /// </param>
+        /// <param name="password">
+        /// Доменне представлення хешованого пароля.
+        ///
+        /// (The domain representation of the hashed password.)
+        /// </param>
+        /// <param name="role">
+        /// Збережена роль користувача.
+        ///
+        /// (The persisted user role.)
+        /// </param>
+        /// <param name="updatedAt">
+        /// Час останньої зміни агрегату, включно з дочірніми сутностями, або null до
+        /// першої зміни.
+        ///
+        /// (The last aggregate modification time, including child changes, or null before
+        /// the first modification.)
+        /// </param>
+        /// <param name="lastLoginAt">
+        /// Час останнього успішного входу або null, якщо входу ще не було.
+        ///
+        /// (The last successful sign-in time, or null if no sign-in has occurred.)
+        /// </param>
+        /// <param name="failedPasswordAttempts">
+        /// Лічильник невдалих перевірок пароля до застосування системного бану.
+        ///
+        /// (The failed password verification count before a system ban is applied.)
+        /// </param>
+        /// <param name="restrictions">
+        /// Обмеження, що перевіряються або обробляються.
+        ///
+        /// (The restrictions to validate or process.)
+        /// </param>
+        /// <param name="restrictionSessions">
+        /// Поточні сесії обмежень агрегату.
+        ///
+        /// (The current aggregate restriction sessions.)
+        /// </param>
+        /// <param name="refreshTokens">
+        /// Поточні refresh-токени агрегату зі збереженим статусом Active.
+        ///
+        /// (The current aggregate refresh tokens with persisted Active status.)
+        /// </param>
+        /// <param name="pendingAction">
+        /// Поточна відкладена дія або null, якщо її немає.
+        ///
+        /// (The current pending action, or null if absent.)
+        /// </param>
+        /// <param name="deletion">
+        /// Запис видалення користувача.
+        ///
+        /// (The user deletion record.)
+        /// </param>
+        /// <param name="userPasswordReset">
+        /// Поточний запит скидання пароля.
+        ///
+        /// (The current password reset request.)
+        /// </param>
         private User(
             UserId userId,
             DateTimeOffset createdAt,
@@ -176,6 +253,20 @@ namespace Authorization.Domain.Users.Aggregate
         /// violate requirements for collection contents, ownership,
         /// statuses, or mutual consistency.)
         /// </exception>
+        /// <param name="userPasswordReset">
+        /// Поточний запит скидання пароля.
+        ///
+        /// (The current password reset request.)
+        /// </param>
+        /// <remarks>
+        /// Відновлення не додає DomainEvents або AggregateChanges. Поточні дочірні записи
+        /// зі статусом Active можуть мати завершений за часом строк; доступ визначається
+        /// окремими часовими перевірками.
+        ///
+        /// (Restoration adds no DomainEvents or AggregateChanges. Current child records
+        /// with Active status may have an elapsed lifetime; separate time checks
+        /// determine access.)
+        /// </remarks>
         public static User Restore(
             UserId userId,
             DateTimeOffset createdAt,
@@ -275,9 +366,30 @@ namespace Authorization.Domain.Users.Aggregate
         }
         #endregion
 
-        private static void ValidateCoreState(
-            Role role,
-            int failedPasswordAttempts)
+        #region Validation
+        /// <summary>
+        /// Перевіряє визначеність ролі та межі лічильника невдалих спроб: від нуля
+        /// включно до порогу бану невключно.
+        ///
+        /// (Validates that the role is defined and the failed-attempt count is at least
+        /// zero and below the ban threshold.)
+        /// </summary>
+        /// <param name="role">
+        /// Збережена роль користувача.
+        ///
+        /// (The persisted user role.)
+        /// </param>
+        /// <param name="failedPasswordAttempts">
+        /// Лічильник невдалих перевірок пароля до застосування системного бану.
+        ///
+        /// (The failed password verification count before a system ban is applied.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Роль не визначена в enum або лічильник виходить за допустимі межі.
+        ///
+        /// (The role is undefined or the count is outside the allowed range.)
+        /// </exception>
+        private static void ValidateCoreState(Role role, int failedPasswordAttempts)
         {
             DomainGuard.AgainstUndefinedEnum<User>(
                 OperationType.Restore,
@@ -299,6 +411,35 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Перевіряє порядок часових позначок користувача: CreatedAt, LastLoginAt і
+        /// UpdatedAt та наявність UpdatedAt після входу.
+        ///
+        /// (Validates ordering of the user timestamps CreatedAt, LastLoginAt, and
+        /// UpdatedAt, including the required update time after sign-in.)
+        /// </summary>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="updatedAt">
+        /// Час останньої зміни агрегату, включно з дочірніми сутностями, або null до
+        /// першої зміни.
+        ///
+        /// (The last aggregate modification time, including child changes, or null before
+        /// the first modification.)
+        /// </param>
+        /// <param name="lastLoginAt">
+        /// Час останнього успішного входу або null, якщо входу ще не було.
+        ///
+        /// (The last successful sign-in time, or null if no sign-in has occurred.)
+        /// </param>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateUserTimestamps(
             DateTimeOffset createdAt,
             DateTimeOffset? updatedAt,
@@ -358,6 +499,38 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Перевіряє непорожність елементів, відсутність дублікатів, належність
+        /// користувачу, час створення та статус Active поточних обмежень.
+        ///
+        /// (Validates non-null entries, uniqueness, ownership, creation times, and Active
+        /// status of current restrictions.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="userCreatedAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="restrictions">
+        /// Обмеження, що перевіряються або обробляються.
+        ///
+        /// (The restrictions to validate or process.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений час порушує перевірювану нижню часову межу.
+        ///
+        /// (A persisted timestamp violates the checked lower time boundary.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateRestrictions(
             UserId userId,
             DateTimeOffset userCreatedAt,
@@ -430,6 +603,38 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Перевіряє непорожність елементів, унікальність ідентифікаторів і типів,
+        /// належність та час створення сесій обмежень.
+        ///
+        /// (Validates non-null entries, unique identifiers and types, ownership, and
+        /// creation times of restriction sessions.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="userCreatedAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="restrictionSessions">
+        /// Поточні сесії обмежень агрегату.
+        ///
+        /// (The current aggregate restriction sessions.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений час порушує перевірювану нижню часову межу.
+        ///
+        /// (A persisted timestamp violates the checked lower time boundary.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateRestrictionSessions(
             UserId userId,
             DateTimeOffset userCreatedAt,
@@ -506,6 +711,28 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Зіставляє поточні обмеження із сесіями: типи, точний набір ідентифікаторів,
+        /// суму тривалостей та часові межі створення обмежень.
+        ///
+        /// (Matches current restrictions to sessions by type, exact identifier set,
+        /// duration sum, and restriction creation time boundaries.)
+        /// </summary>
+        /// <param name="restrictions">
+        /// Обмеження, що перевіряються або обробляються.
+        ///
+        /// (The restrictions to validate or process.)
+        /// </param>
+        /// <param name="restrictionSessions">
+        /// Поточні сесії обмежень агрегату.
+        ///
+        /// (The current aggregate restriction sessions.)
+        /// </param>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateRestrictionConsistency(
             IReadOnlyCollection<UserRestriction> restrictions,
             IReadOnlyCollection<UserRestrictionSession> restrictionSessions)
@@ -648,6 +875,43 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Перевіряє, що останній вхід і створення поточної дії або скидання пароля не
+        /// припадають строго всередину періоду поточного бану.
+        ///
+        /// (Checks that the last sign-in and creation of the current action or password
+        /// reset do not fall strictly inside the current ban period.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="lastLoginAt">
+        /// Час останнього успішного входу або null, якщо входу ще не було.
+        ///
+        /// (The last successful sign-in time, or null if no sign-in has occurred.)
+        /// </param>
+        /// <param name="restrictionSessions">
+        /// Поточні сесії обмежень агрегату.
+        ///
+        /// (The current aggregate restriction sessions.)
+        /// </param>
+        /// <param name="pendingAction">
+        /// Поточна відкладена дія або null, якщо її немає.
+        ///
+        /// (The current pending action, or null if absent.)
+        /// </param>
+        /// <param name="passwordReset">
+        /// Поточний запит скидання пароля.
+        ///
+        /// (The current password reset request.)
+        /// </param>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateActivitiesAgainstCurrentBan(
             UserId userId,
             DateTimeOffset? lastLoginAt,
@@ -665,6 +929,8 @@ namespace Authorization.Domain.Users.Aggregate
 
             var banEnd = ban.GetExpirationDate();
 
+            // Перевіряє потрапляння строго всередину бану; null і обидві часові межі не входять до інтервалу.
+            // (Tests whether a timestamp falls strictly inside the ban; null and both boundaries are excluded.)
             bool OccurredInsideBan(DateTimeOffset? timestamp) =>
                 timestamp is not null && timestamp.Value > ban.CreatedAt && timestamp.Value < banEnd;
 
@@ -691,6 +957,38 @@ namespace Authorization.Domain.Users.Aggregate
             );
         }
 
+        /// <summary>
+        /// Перевіряє склад поточних refresh-токенів: елементи, унікальність, належність,
+        /// час створення та збережений статус Active.
+        ///
+        /// (Validates current refresh token entries, uniqueness, ownership, creation
+        /// times, and persisted Active status.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="userCreatedAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="refreshTokens">
+        /// Поточні refresh-токени агрегату зі збереженим статусом Active.
+        ///
+        /// (The current aggregate refresh tokens with persisted Active status.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений час порушує перевірювану нижню часову межу.
+        ///
+        /// (A persisted timestamp violates the checked lower time boundary.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateRefreshTokens(
             UserId userId,
             DateTimeOffset userCreatedAt,
@@ -781,6 +1079,38 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Для наявної поточної дії перевіряє належність користувачу, час створення й
+        /// збережений статус Active.
+        ///
+        /// (For an existing current action, validates user ownership, creation time, and
+        /// persisted Active status.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="userCreatedAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="pendingAction">
+        /// Поточна відкладена дія або null, якщо її немає.
+        ///
+        /// (The current pending action, or null if absent.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений час порушує перевірювану нижню часову межу.
+        ///
+        /// (A persisted timestamp violates the checked lower time boundary.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidatePendingAction(
             UserId userId,
             DateTimeOffset userCreatedAt,
@@ -815,10 +1145,39 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
-        private static void ValidateDeletion(
-            UserId userId,
-            DateTimeOffset userCreatedAt,
-            UserDeletion? userDeletion)
+        /// <summary>
+        /// Для наявного запису видалення перевіряє належність користувачу, час створення
+        /// та допустимість збереженого стану видалення.
+        ///
+        /// (For an existing deletion record, validates user ownership, creation time, and
+        /// the allowed persisted deletion state.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="userCreatedAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="userDeletion">
+        /// Запис видалення користувача.
+        ///
+        /// (The user deletion record.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений час порушує перевірювану нижню часову межу.
+        ///
+        /// (A persisted timestamp violates the checked lower time boundary.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
+        private static void ValidateDeletion(UserId userId, DateTimeOffset userCreatedAt, UserDeletion? userDeletion)
         {
             if (userDeletion is not null)
             {
@@ -850,6 +1209,38 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Для наявного поточного скидання пароля перевіряє належність користувачу, час
+        /// створення та збережений статус Active.
+        ///
+        /// (For an existing current password reset, validates user ownership, creation
+        /// time, and persisted Active status.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="userCreatedAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="userPasswordReset">
+        /// Поточний запит скидання пароля.
+        ///
+        /// (The current password reset request.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений час порушує перевірювану нижню часову межу.
+        ///
+        /// (A persisted timestamp violates the checked lower time boundary.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidatePasswordReset(
             UserId userId,
             DateTimeOffset userCreatedAt,
@@ -881,6 +1272,53 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Перевіряє узгодженість видаленого користувача: знімок логіна, відсутність
+        /// поточних токенів і часові межі входу, дії та скидання пароля щодо видалення.
+        ///
+        /// (Validates a deleted user: the login snapshot, absence of current tokens, and
+        /// sign-in/action/password-reset time boundaries relative to deletion.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="login">
+        /// Логін, використаний у відповідній операції.
+        ///
+        /// (The login used by the corresponding operation.)
+        /// </param>
+        /// <param name="lastLoginAt">
+        /// Час останнього успішного входу або null, якщо входу ще не було.
+        ///
+        /// (The last successful sign-in time, or null if no sign-in has occurred.)
+        /// </param>
+        /// <param name="refreshTokens">
+        /// Поточні refresh-токени агрегату зі збереженим статусом Active.
+        ///
+        /// (The current aggregate refresh tokens with persisted Active status.)
+        /// </param>
+        /// <param name="pendingAction">
+        /// Поточна відкладена дія або null, якщо її немає.
+        ///
+        /// (The current pending action, or null if absent.)
+        /// </param>
+        /// <param name="deletion">
+        /// Запис видалення користувача.
+        ///
+        /// (The user deletion record.)
+        /// </param>
+        /// <param name="passwordReset">
+        /// Поточний запит скидання пароля.
+        ///
+        /// (The current password reset request.)
+        /// </param>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateDeletedUserConsistency(
             UserId userId,
             Login login,
@@ -922,9 +1360,32 @@ namespace Authorization.Domain.Users.Aggregate
             );
         }
 
-        private static void EnsureOwnedByUser<TEntity>(
-            UserId expectedUserId,
-            TEntity entity)
+        /// <summary>
+        /// Перевіряє належність дочірньої сутності очікуваному користувачу.
+        ///
+        /// (Validates that a child entity belongs to the expected user.)
+        /// </summary>
+        /// <typeparam name="TEntity">
+        /// Тип дочірньої сутності, що містить ідентифікатор власника.
+        ///
+        /// (The child entity type that exposes its owner identifier.)
+        /// </typeparam>
+        /// <param name="expectedUserId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="entity">
+        /// Дочірня сутність, належність якої перевіряється.
+        ///
+        /// (The child entity whose ownership is being checked.)
+        /// </param>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
+        private static void EnsureOwnedByUser<TEntity>(UserId expectedUserId, TEntity entity)
             where TEntity : IUserOwned
         {
             if (entity.UserId == expectedUserId)
@@ -945,6 +1406,33 @@ namespace Authorization.Domain.Users.Aggregate
             );
         }
 
+        /// <summary>
+        /// Перевіряє, що поточні refresh-токени за наявності сесії Ban створені не раніше
+        /// завершення її строку.
+        ///
+        /// (When a Ban session exists, checks that current refresh tokens were created no
+        /// earlier than its expiration time.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="restrictionSessions">
+        /// Поточні сесії обмежень агрегату.
+        ///
+        /// (The current aggregate restriction sessions.)
+        /// </param>
+        /// <param name="refreshTokens">
+        /// Поточні refresh-токени агрегату зі збереженим статусом Active.
+        ///
+        /// (The current aggregate refresh tokens with persisted Active status.)
+        /// </param>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateRefreshTokensAgainstBan(
             UserId userId,
             IReadOnlyCollection<UserRestrictionSession> restrictionSessions,
@@ -982,6 +1470,70 @@ namespace Authorization.Domain.Users.Aggregate
             }
         }
 
+        /// <summary>
+        /// Перевіряє наявність UpdatedAt після змін агрегату та його узгодженість із
+        /// часом поточних дочірніх сутностей, зокрема оновленням запису видалення.
+        ///
+        /// (Checks that UpdatedAt exists after aggregate changes and is consistent with
+        /// current child timestamps, including the deletion record update time.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="userUpdatedAt">
+        /// Час останньої зміни агрегату, включно з дочірніми сутностями, або null до
+        /// першої зміни.
+        ///
+        /// (The last aggregate modification time, including child changes, or null before
+        /// the first modification.)
+        /// </param>
+        /// <param name="failedPasswordAttempts">
+        /// Лічильник невдалих перевірок пароля до застосування системного бану.
+        ///
+        /// (The failed password verification count before a system ban is applied.)
+        /// </param>
+        /// <param name="restrictions">
+        /// Обмеження, що перевіряються або обробляються.
+        ///
+        /// (The restrictions to validate or process.)
+        /// </param>
+        /// <param name="restrictionSessions">
+        /// Поточні сесії обмежень агрегату.
+        ///
+        /// (The current aggregate restriction sessions.)
+        /// </param>
+        /// <param name="refreshTokens">
+        /// Поточні refresh-токени агрегату зі збереженим статусом Active.
+        ///
+        /// (The current aggregate refresh tokens with persisted Active status.)
+        /// </param>
+        /// <param name="pendingAction">
+        /// Поточна відкладена дія або null, якщо її немає.
+        ///
+        /// (The current pending action, or null if absent.)
+        /// </param>
+        /// <param name="deletion">
+        /// Запис видалення користувача.
+        ///
+        /// (The user deletion record.)
+        /// </param>
+        /// <param name="userPasswordReset">
+        /// Поточний запит скидання пароля.
+        ///
+        /// (The current password reset request.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений час порушує перевірювану нижню часову межу.
+        ///
+        /// (A persisted timestamp violates the checked lower time boundary.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Збережені дані порушують перевірювану узгодженість агрегату.
+        ///
+        /// (Persisted data violates the aggregate consistency being checked.)
+        /// </exception>
         private static void ValidateAggregateUpdateConsistency(
             UserId userId,
             DateTimeOffset? userUpdatedAt,
@@ -1092,5 +1644,6 @@ namespace Authorization.Domain.Users.Aggregate
                 );
             }
         }
+        #endregion
     }
 }

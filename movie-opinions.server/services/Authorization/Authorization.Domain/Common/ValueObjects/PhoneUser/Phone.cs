@@ -53,9 +53,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         ///
         /// (The validated canonical national part of the number.)
         /// </param>
-        private Phone(
-            PhoneCountryCode phoneCountryCode,
-            PhoneNationalNumber phoneNationalNumber)
+        private Phone(PhoneCountryCode phoneCountryCode, PhoneNationalNumber phoneNationalNumber)
         {
             PhoneCountryCode = phoneCountryCode;
             PhoneNationalNumber = phoneNationalNumber;
@@ -214,6 +212,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         }
         #endregion
 
+        #region Queries
         /// <summary>
         /// Повертає повний канонічний телефонний номер,
         /// об’єднуючи код країни та національну частину.
@@ -230,12 +229,15 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         {
             return $"{PhoneCountryCode.Value}{PhoneNationalNumber.Value}";
         }
+        #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return PhoneCountryCode;
             yield return PhoneNationalNumber;
         }
+        #endregion
     }
 }

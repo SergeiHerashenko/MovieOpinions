@@ -21,6 +21,18 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
         /// </summary>
         public DeletionReason Reason { get; }
 
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="reason">
+        /// Причина, що використовується відповідною операцією або діагностикою.
+        ///
+        /// (The reason used by the corresponding operation or diagnostic.)
+        /// </param>
         private DeleteUserAction(DeletionReason reason)
         {
             Reason = reason;
@@ -90,10 +102,12 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object> GetEqualityComponents()
         {
             yield return Reason;
         }
+        #endregion
     }
 }

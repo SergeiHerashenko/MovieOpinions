@@ -13,10 +13,25 @@ namespace Authorization.Domain.Common.Validation
     /// Returns a failed result containing the first detected violation,
     /// or a successful result when all rules succeed.)
     /// </summary>
+    /// <typeparam name="TData">
+    /// Тип даних, які перевіряють правила.
+    ///
+    /// (The data type validated by the rules.)
+    /// </typeparam>
+    /// <typeparam name="TFailure">
+    /// Тип опису виявленого порушення.
+    ///
+    /// (The type describing a detected validation failure.)
+    /// </typeparam>
     internal sealed class ValidationOrchestrator<TData, TFailure>
         where TData : class, IValidationData
         where TFailure : class, IValidationFailure
     {
+        /// <summary>
+        /// Правила, впорядковані за пріоритетом під час створення оркестратора.
+        ///
+        /// (The rules ordered by priority when the orchestrator is created.)
+        /// </summary>
         private readonly IReadOnlyCollection<IValidationRule<TData, TFailure>> _rules;
 
         /// <summary>

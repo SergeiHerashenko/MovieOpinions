@@ -20,6 +20,31 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         /// (Passes the typed code, category, message,
         /// diagnostic context, and original exception to the base constructor.)
         /// </summary>
+        /// <param name="exceptionCode">
+        /// Типізований діагностичний код винятку.
+        ///
+        /// (The typed diagnostic exception code.)
+        /// </param>
+        /// <param name="exceptionType">
+        /// Семантична категорія внутрішнього винятку.
+        ///
+        /// (The semantic internal exception category.)
+        /// </param>
+        /// <param name="message">
+        /// Повідомлення внутрішнього винятку.
+        ///
+        /// (The internal exception message.)
+        /// </param>
+        /// <param name="context">
+        /// Додаткові значення діагностичного контексту.
+        ///
+        /// (The additional diagnostic context values.)
+        /// </param>
+        /// <param name="innerException">
+        /// Початковий виняток або null, якщо його немає.
+        ///
+        /// (The original exception, or null when absent.)
+        /// </param>
         private DomainInvalidOperationException(
             DomainExceptionCode exceptionCode,
             ExceptionType exceptionType,
@@ -126,6 +151,21 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (Builds the default description of access to an unavailable value.)
         /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <param name="valueName">
+        /// Назва поля, значення або колбека для діагностики.
+        ///
+        /// (The field, value, or callback name used in diagnostics.)
+        /// </param>
+        /// <returns>
+        /// Сформоване діагностичне повідомлення.
+        ///
+        /// (The generated diagnostic message.)
+        /// </returns>
         private static string BuildValueAccessOnFailureMessage<TType>(string valueName)
         {
             return $"Unable to access the value '{valueName}' in type '{typeof(TType).Name}'!";
@@ -228,6 +268,26 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (Builds the default description of a missing callback for a domain operation.)
         /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <param name="callbackName">
+        /// Назва поля, значення або колбека для діагностики.
+        ///
+        /// (The field, value, or callback name used in diagnostics.)
+        /// </param>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <returns>
+        /// Сформоване діагностичне повідомлення.
+        ///
+        /// (The generated diagnostic message.)
+        /// </returns>
         private static string BuildNullCallbackMessage<TType>(string callbackName, OperationType operationType)
         {
             return $"The callback '{callbackName}' is null during {operationType} for type '{typeof(TType).Name}'!";
@@ -342,6 +402,26 @@ namespace Authorization.Domain.Common.Exceptions.DomainException
         ///
         /// (Builds a description of a violated precondition and its calling context.)
         /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <param name="sourceContext">
+        /// Додаткові значення діагностичного контексту.
+        ///
+        /// (The additional diagnostic context values.)
+        /// </param>
+        /// <param name="prerequisite">
+        /// Опис передумови, яка мала бути виконана.
+        ///
+        /// (The description of the precondition that should have been met.)
+        /// </param>
+        /// <returns>
+        /// Сформоване діагностичне повідомлення.
+        ///
+        /// (The generated diagnostic message.)
+        /// </returns>
         private static string BuildPreconditionFailedMessage<TType>(string sourceContext, string prerequisite)
         {
             return $"Precondition failed in '{sourceContext}' for type '{typeof(TType).Name}'. " +

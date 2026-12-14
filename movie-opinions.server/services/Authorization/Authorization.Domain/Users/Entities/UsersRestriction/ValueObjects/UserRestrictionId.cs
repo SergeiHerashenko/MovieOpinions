@@ -17,6 +17,18 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects
         /// </summary>
         public override Guid Value { get; }
 
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="value">
+        /// Попередньо перевірене значення Guid ідентифікатора.
+        ///
+        /// (The validated identifier Guid value.)
+        /// </param>
         private UserRestrictionId(Guid value)
         {
             Value = value;
@@ -78,6 +90,16 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects
         /// (Implicitly converts a user restriction identifier
         /// to its Guid value.)
         /// </summary>
+        /// <param name="data">
+        /// Типізований ідентифікатор для перетворення.
+        ///
+        /// (The typed identifier to convert.)
+        /// </param>
+        /// <returns>
+        /// Скалярне значення Guid ідентифікатора.
+        ///
+        /// (The scalar identifier Guid value.)
+        /// </returns>
         public static implicit operator Guid(UserRestrictionId data)
             => data.Value;
     }

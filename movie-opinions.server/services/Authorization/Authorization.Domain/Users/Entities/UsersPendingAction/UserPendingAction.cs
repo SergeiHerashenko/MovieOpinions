@@ -100,6 +100,38 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         /// sets its lifetime and initial Active status,
         /// and leaves terminal transition timestamps unset.)
         /// </summary>
+        /// <param name="userPendingActionId">
+        /// Ідентифікатор відкладеної дії.
+        ///
+        /// (The pending action identifier.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="confirmationFlowToken">
+        /// Токен процесу підтвердження дії.
+        ///
+        /// (The action confirmation flow token.)
+        /// </param>
+        /// <param name="userAction">
+        /// Незмінні дані конкретного виду відкладеної дії.
+        ///
+        /// (The immutable data for the concrete pending action type.)
+        /// </param>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Обчислений кінець строку дії виходить за допустимий діапазон DateTimeOffset.
+        ///
+        /// (The calculated deadline is outside the supported DateTimeOffset range.)
+        /// </exception>
         private UserPendingAction(
             UserPendingActionId userPendingActionId,
             UserId userId,
@@ -108,6 +140,15 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
             DateTimeOffset now)
             : base(userPendingActionId, now)
         {
+            if (DateTimeOffset.MaxValue - now < TimeSpan.FromMinutes(EXPIRATION_TIME_IN_MINUTES))
+            {
+                throw DomainDataInconsistencyException.ValueOutOfRange<UserPendingAction>(
+                    nameof(now),
+                    now,
+                    OperationType.Create
+                );
+            }
+
             UserId = userId;
             ConfirmationToken = confirmationFlowToken;
             UserAction = userAction;
@@ -150,14 +191,13 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         /// (The newly created active pending user action.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо обов’язковий доменний об’єкт відсутній.
+        /// Обов’язковий доменний об’єкт відсутній або строк дії нової дії не вміщується в
+        /// допустимий діапазон DateTimeOffset після now.
         ///
-        /// (Thrown when a required domain object is missing.)
+        /// (A required domain object is missing, or the new action lifetime does not fit
+        /// in the supported DateTimeOffset range after now.)
         /// </exception>
-        internal static UserPendingAction Create(
-            UserId userId,
-            UserAction userAction,
-            DateTimeOffset now)
+        internal static UserPendingAction Create(UserId userId, UserAction userAction, DateTimeOffset now)
         {
             DomainGuard.AgainstNull<UserPendingAction>(
                 OperationType.Create,
@@ -185,6 +225,58 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         /// (Initializes a pending action from persisted values
         /// previously validated by the Restore factory.)
         /// </summary>
+        /// <param name="userPendingActionId">
+        /// Ідентифікатор відкладеної дії.
+        ///
+        /// (The pending action identifier.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="confirmationFlowToken">
+        /// Токен процесу підтвердження дії.
+        ///
+        /// (The action confirmation flow token.)
+        /// </param>
+        /// <param name="userAction">
+        /// Незмінні дані конкретного виду відкладеної дії.
+        ///
+        /// (The immutable data for the concrete pending action type.)
+        /// </param>
+        /// <param name="expiresAt">
+        /// Кінець строку дії; цей момент уже не належить до дозволеного інтервалу
+        /// використання.
+        ///
+        /// (The expiration time; this instant is already outside the allowed usage
+        /// interval.)
+        /// </param>
+        /// <param name="confirmationTime">
+        /// Час підтвердження або null, якщо підтвердження не було.
+        ///
+        /// (The confirmation time, or null if confirmation has not occurred.)
+        /// </param>
+        /// <param name="expiredAt">
+        /// Час переходу в Expired або null, якщо такого переходу не було.
+        ///
+        /// (The Expired transition time, or null if that transition has not occurred.)
+        /// </param>
+        /// <param name="cancelledTime">
+        /// Час скасування або null, якщо скасування не було.
+        ///
+        /// (The cancellation time, or null if cancellation has not occurred.)
+        /// </param>
+        /// <param name="actionStatus">
+        /// Збережений статус відкладеної дії.
+        ///
+        /// (The persisted pending action status.)
+        /// </param>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
         private UserPendingAction(
             UserPendingActionId userPendingActionId,
             UserId userId,
@@ -419,6 +511,13 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         ///
         /// (Thrown when the action is not in the Active state.)
         /// </exception>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції, визначеність статусу або обов’язковий токен не проходять захисну
+        /// перевірку.
+        ///
+        /// (The operation time, status definition, or required token fails a guard
+        /// check.)
+        /// </exception>
         internal Result ValidateConfirmation(ConfirmationFlowToken confirmationFlowToken, DateTimeOffset now)
         {
             EnsureActiveState(now);
@@ -463,6 +562,13 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         /// Виникає, якщо дія не перебуває у стані Active.
         ///
         /// (Thrown when the action is not in the Active state.)
+        /// </exception>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції, визначеність статусу або обов’язковий токен не проходять захисну
+        /// перевірку.
+        ///
+        /// (The operation time, status definition, or required token fails a guard
+        /// check.)
         /// </exception>
         internal void MarkAsConfirmed(ConfirmationFlowToken confirmationToken, DateTimeOffset now)
         {
@@ -530,6 +636,13 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         ///
         /// (Thrown when the action is not in the Active state.)
         /// </exception>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції, визначеність статусу або обов’язковий токен не проходять захисну
+        /// перевірку.
+        ///
+        /// (The operation time, status definition, or required token fails a guard
+        /// check.)
+        /// </exception>
         internal Result ValidateCancellation(ConfirmationFlowToken confirmationFlowToken, DateTimeOffset now)
         {
             EnsureActiveState(now);
@@ -574,6 +687,13 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         /// Виникає, якщо дія не перебуває у стані Active.
         ///
         /// (Thrown when the action is not in the Active state.)
+        /// </exception>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції, визначеність статусу або обов’язковий токен не проходять захисну
+        /// перевірку.
+        ///
+        /// (The operation time, status definition, or required token fails a guard
+        /// check.)
         /// </exception>
         internal void MarkAsCancelled(ConfirmationFlowToken confirmationToken, DateTimeOffset now)
         {
@@ -632,6 +752,12 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         ///
         /// (Thrown when the action is not in the Active state.)
         /// </exception>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції або визначеність поточного статусу не проходять захисну
+        /// перевірку.
+        ///
+        /// (The operation time or current status definition fails a guard check.)
+        /// </exception>
         internal void ValidateCanExpire(DateTimeOffset now)
         {
             EnsureActiveState(now);
@@ -678,6 +804,12 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         ///
         /// (Thrown when the action is not in the Active state.)
         /// </exception>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції або визначеність поточного статусу не проходять захисну
+        /// перевірку.
+        ///
+        /// (The operation time or current status definition fails a guard check.)
+        /// </exception>
         internal void MarkAsExpired(DateTimeOffset now)
         {
             ValidateCanExpire(now);
@@ -687,7 +819,7 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction
         }
         #endregion
 
-        #region Behavior
+        #region Helpers
         /// <summary>
         /// Перевіряє часову послідовність операції, допустимість статусу
         /// та перебування дії у стані Active.

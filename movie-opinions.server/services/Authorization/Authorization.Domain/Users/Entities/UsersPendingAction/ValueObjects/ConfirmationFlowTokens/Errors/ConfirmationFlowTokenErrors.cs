@@ -10,6 +10,22 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects.Co
     /// </summary>
     public static class ConfirmationFlowTokenErrors
     {
+        /// <summary>
+        /// Створює очікувану помилку для випадку відсутнього значення токена
+        /// підтвердження дії.
+        ///
+        /// (Creates an expected error for a missing action confirmation token.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error Empty<TType>()
             => new(
                 DomainErrorCodes.ConfirmationFlowToken.Empty,
@@ -17,6 +33,32 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects.Co
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку неправильної довжини токена
+        /// підтвердження дії.
+        ///
+        /// (Creates an expected error for an invalid action confirmation token length.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <param name="actualLength">
+        /// Фактична довжина значення, для якого створюється помилка.
+        ///
+        /// (The actual length of the value described by the error.)
+        /// </param>
+        /// <param name="expectedLength">
+        /// Очікувана довжина закодованого токена.
+        ///
+        /// (The expected encoded token length.)
+        /// </param>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error InvalidLength<TType>(int actualLength, int expectedLength)
             => new(
                 DomainErrorCodes.ConfirmationFlowToken.InvalidLength,
@@ -26,6 +68,22 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects.Co
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку неправильного формату токена
+        /// підтвердження дії.
+        ///
+        /// (Creates an expected error for an invalid action confirmation token format.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error InvalidFormat<TType>()
             => new(
                 DomainErrorCodes.ConfirmationFlowToken.InvalidFormat,
@@ -34,6 +92,22 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects.Co
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку невідповідності токена підтвердження
+        /// дії.
+        ///
+        /// (Creates an expected error for an action confirmation token mismatch.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error ConfirmationTokenMismatch<TType>()
            => new(
                DomainErrorCodes.ConfirmationFlowToken.ConfirmationTokenMismatch,

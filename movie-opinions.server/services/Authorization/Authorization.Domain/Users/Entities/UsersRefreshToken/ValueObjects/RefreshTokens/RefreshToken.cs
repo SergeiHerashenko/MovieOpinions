@@ -18,8 +18,18 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
     /// </summary>
     public sealed class RefreshToken : ValueObject
     {
+        /// <summary>
+        /// Кількість криптографічно випадкових байтів у значенні refresh-токена: 64.
+        ///
+        /// (The number of cryptographically random bytes in a refresh token: 64.)
+        /// </summary>
         private const int REFRESH_TOKEN_SIZE_IN_BYTES = 64;
 
+        /// <summary>
+        /// Очікувана довжина Base64-представлення токена, включно із заповненням.
+        ///
+        /// (The expected length of the Base64-encoded token, including padding.)
+        /// </summary>
         private const int ENCODED_TOKEN_LENGTH = ((REFRESH_TOKEN_SIZE_IN_BYTES + 2) / 3) * 4;
 
         /// <summary>
@@ -29,6 +39,18 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
         /// </summary>
         public string Value { get; }
 
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="value">
+        /// Значення, яке перевіряється або зберігається відповідною операцією.
+        ///
+        /// (The value validated or stored by the corresponding operation.)
+        /// </param>
         private RefreshToken(string value)
         {
             Value = value;
@@ -168,10 +190,12 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return Value;
         }
+        #endregion
     }
 }

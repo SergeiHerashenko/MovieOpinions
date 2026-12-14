@@ -12,6 +12,21 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Errors
     /// </summary>
     public static class EmailErrors
     {
+        /// <summary>
+        /// Створює очікувану помилку для випадку відсутньої повної email-адреси.
+        ///
+        /// (Creates an expected error for a missing complete email address.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error EmptyEmail<TType>()
             => new(
                 DomainErrorCodes.Email.EmptyEmail,
@@ -19,6 +34,22 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Errors
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку неправильної структури повної
+        /// email-адреси.
+        ///
+        /// (Creates an expected error for an invalid complete email address structure.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error InvalidFormatEmail<TType>()
             => new(
                 DomainErrorCodes.Email.InvalidFormatEmail,
@@ -28,6 +59,33 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Errors
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку перевищення максимальної довжини повної
+        /// email-адреси.
+        ///
+        /// (Creates an expected error for a complete email address exceeding its maximum
+        /// length.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <param name="actualLength">
+        /// Фактична довжина значення, для якого створюється помилка.
+        ///
+        /// (The actual length of the value described by the error.)
+        /// </param>
+        /// <param name="maximumLength">
+        /// Максимально дозволена довжина.
+        ///
+        /// (The maximum allowed length.)
+        /// </param>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error TooLongEmail<TType>(int actualLength, int maximumLength)
             => new(
                 DomainErrorCodes.Email.TooLongEmail,

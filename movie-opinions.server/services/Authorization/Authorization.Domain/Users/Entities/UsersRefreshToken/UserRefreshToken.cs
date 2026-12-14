@@ -25,6 +25,11 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
     /// </summary>
     public sealed class UserRefreshToken : Entity<UserRefreshTokenId>, IUserOwned
     {
+        /// <summary>
+        /// Строк дії нового refresh-токена: сім діб від часу створення.
+        ///
+        /// (The lifetime of a new refresh token: seven days from creation.)
+        /// </summary>
         private static readonly TimeSpan ExpirationTime = TimeSpan.FromDays(7);
 
         #region Properties
@@ -95,6 +100,55 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         #endregion
 
         #region Creation
+        /// <summary>
+        /// Ініціалізує активний refresh-токен, обчислює семиденний строк дії та очищує
+        /// час використання й відкликання.
+        ///
+        /// (Initializes an active refresh token, calculates its seven-day lifetime, and
+        /// clears consumption and revocation timestamps.)
+        /// </summary>
+        /// <param name="userRefreshTokenId">
+        /// Ідентифікатор поточного refresh-токена для обробки.
+        ///
+        /// (The identifier of the current refresh token to process.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="refreshToken">
+        /// Секретне значення refresh-токена для порівняння.
+        ///
+        /// (The secret refresh token value to compare.)
+        /// </param>
+        /// <param name="deviceInfo">
+        /// Інформація про пристрій.
+        ///
+        /// (The device information.)
+        /// </param>
+        /// <param name="ipAddress">
+        /// IP-адреса пристрою.
+        ///
+        /// (The device IP address.)
+        /// </param>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <param name="city">
+        /// Місто, якщо воно відоме; інакше null.
+        ///
+        /// (The city when known; otherwise null.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Кінець строку дії виходить за діапазон DateTimeOffset.
+        ///
+        /// (The expiration time is outside the DateTimeOffset range.)
+        /// </exception>
         private UserRefreshToken(
             UserRefreshTokenId userRefreshTokenId,
             UserId userId,
@@ -105,6 +159,15 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
             string? city = null)
             : base(userRefreshTokenId, now)
         {
+            if (DateTimeOffset.MaxValue - now < ExpirationTime)
+            {
+                throw DomainDataInconsistencyException.ValueOutOfRange<UserRefreshToken>(
+                    nameof(now),
+                    now,
+                    OperationType.Create
+                );
+            }
+
             UserId = userId;
             RefreshToken = refreshToken;
             DeviceInfo = deviceInfo;
@@ -154,9 +217,11 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         /// (The newly created active refresh token.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо обов’язковий доменний об’єкт дорівнює null.
+        /// Обов’язковий доменний об’єкт відсутній або строк дії токена не вміщується в
+        /// допустимий діапазон DateTimeOffset після now.
         ///
-        /// (Thrown when a required domain object is null.)
+        /// (A required domain object is missing, or the token lifetime does not fit in
+        /// the supported DateTimeOffset range after now.)
         /// </exception>
         internal static UserRefreshToken Create(
             UserId userId,
@@ -185,6 +250,70 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         #endregion
 
         #region Restoration
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="userRefreshTokenId">
+        /// Ідентифікатор поточного refresh-токена для обробки.
+        ///
+        /// (The identifier of the current refresh token to process.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="refreshToken">
+        /// Секретне значення refresh-токена для порівняння.
+        ///
+        /// (The secret refresh token value to compare.)
+        /// </param>
+        /// <param name="deviceInfo">
+        /// Інформація про пристрій.
+        ///
+        /// (The device information.)
+        /// </param>
+        /// <param name="ipAddress">
+        /// IP-адреса пристрою.
+        ///
+        /// (The device IP address.)
+        /// </param>
+        /// <param name="city">
+        /// Місто, якщо воно відоме; інакше null.
+        ///
+        /// (The city when known; otherwise null.)
+        /// </param>
+        /// <param name="tokenStatus">
+        /// Статус токена, використаний у відповідному переході або перевірці.
+        ///
+        /// (The token status used by the corresponding transition or validation.)
+        /// </param>
+        /// <param name="expiresAt">
+        /// Кінець строку дії; цей момент уже не належить до дозволеного інтервалу
+        /// використання.
+        ///
+        /// (The expiration time; this instant is already outside the allowed usage
+        /// interval.)
+        /// </param>
+        /// <param name="consumedAt">
+        /// Час використання токена або null, якщо його не було використано.
+        ///
+        /// (The token consumption time, or null if it was not consumed.)
+        /// </param>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="revokedAt">
+        /// Час відкликання або null, якщо відкликання не виконувалося.
+        ///
+        /// (The revocation time, or null if no revocation occurred.)
+        /// </param>
         private UserRefreshToken(
             UserRefreshTokenId userRefreshTokenId,
             UserId userId,
@@ -341,6 +470,38 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         /// (Validates the token lifetime, the chronology of its consumption
         /// and revocation, and the consistency of its status with its timestamps.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="tokenStatus">
+        /// Статус токена, використаний у відповідному переході або перевірці.
+        ///
+        /// (The token status used by the corresponding transition or validation.)
+        /// </param>
+        /// <param name="expiresAt">
+        /// Кінець строку дії; цей момент уже не належить до дозволеного інтервалу
+        /// використання.
+        ///
+        /// (The expiration time; this instant is already outside the allowed usage
+        /// interval.)
+        /// </param>
+        /// <param name="consumedAt">
+        /// Час використання токена або null, якщо його не було використано.
+        ///
+        /// (The token consumption time, or null if it was not consumed.)
+        /// </param>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="revokedAt">
+        /// Час відкликання або null, якщо відкликання не виконувалося.
+        ///
+        /// (The revocation time, or null if no revocation occurred.)
+        /// </param>
         private static void ValidateState(
             OperationType operationType,
             TokenStatus tokenStatus,
@@ -539,6 +700,37 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         #endregion
 
         #region Behavior (Consume)
+        /// <summary>
+        /// Без зміни стану перевіряє Active та нижню часову межу; відмовляє, якщо now не
+        /// менше ExpiresAt.
+        ///
+        /// (Without changing state, checks Active status and the lower time boundary;
+        /// rejects when now is at least ExpiresAt.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <returns>
+        /// Успіх для непростроченого токена або помилка ExpiredToken.
+        ///
+        /// (Success for an unexpired token or an ExpiredToken error.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         internal Result ValidateConsume(DateTimeOffset now)
         {
             EnsureActiveTokenState(now, TokenStatus.Consumed);
@@ -551,6 +743,37 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
             return Result.Success();
         }
 
+        /// <summary>
+        /// Повторно перевіряє можливість використання й лише після успіху встановлює
+        /// Consumed та ConsumedAt.
+        ///
+        /// (Revalidates consumption eligibility and sets Consumed and ConsumedAt only
+        /// after success.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
+        /// <exception cref="DomainInvalidOperationException">
+        /// Перевірка використання повернула помилку строку дії.
+        ///
+        /// (Consumption validation returned an expiration error.)
+        /// </exception>
         internal void MarkAsConsumed(DateTimeOffset now)
         {
             ExecuteStateTransition(
@@ -568,11 +791,61 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         #endregion
 
         #region Behavior (Revoke)
+        /// <summary>
+        /// Перевіряє нижню часову межу та статус Active для відкликання; завершення
+        /// строку дії саме по собі відкликанню не заважає.
+        ///
+        /// (Checks the lower time boundary and Active status for revocation; expiration
+        /// alone does not prevent entity-level revocation.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         internal void ValidateRevoke(DateTimeOffset now)
         {
             EnsureActiveTokenState(now, TokenStatus.Revoked);
         }
 
+        /// <summary>
+        /// Перевіряє передумови відкликання, встановлює Revoked і записує RevokedAt.
+        ///
+        /// (Validates revocation preconditions, sets Revoked, and records RevokedAt.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         internal void MarkAsRevoked(DateTimeOffset now)
         {
             ValidateRevoke(now);
@@ -583,6 +856,37 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         #endregion
 
         #region Behavior (Expired)
+        /// <summary>
+        /// Без зміни стану перевіряє Active, нижню часову межу та завершення строку дії
+        /// за now не менше ExpiresAt.
+        ///
+        /// (Without changing state, checks Active status, the lower time boundary, and
+        /// elapsed lifetime when now is at least ExpiresAt.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <returns>
+        /// Успіх або помилка UnexpiredToken, якщо строк ще не завершився.
+        ///
+        /// (Success or an UnexpiredToken error when the lifetime has not elapsed.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         internal Result ValidateExpired(DateTimeOffset now)
         {
             EnsureActiveTokenState(now, TokenStatus.Expired);
@@ -595,6 +899,35 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
             return Result.Success();
         }
 
+        /// <summary>
+        /// Повторно перевіряє завершення строку дії та після успіху встановлює Expired.
+        ///
+        /// (Revalidates elapsed lifetime and sets Expired after success.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
+        /// <exception cref="DomainInvalidOperationException">
+        /// Перевірка прострочення повернула UnexpiredToken.
+        ///
+        /// (Expiration validation returned UnexpiredToken.)
+        /// </exception>
         internal void MarkAsExpired(DateTimeOffset now)
         {
             ExecuteStateTransition(
@@ -610,7 +943,38 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
         }
         #endregion
 
-        #region Behavior
+        #region Helpers
+        /// <summary>
+        /// Перевіряє час відносно CreatedAt, визначеність поточного статусу та його
+        /// відповідність Active; цільовий статус використовується для діагностики.
+        ///
+        /// (Checks time against CreatedAt, validates the current status, and requires
+        /// Active; the target status is used for diagnostics.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <param name="tokenStatus">
+        /// Статус токена, використаний у відповідному переході або перевірці.
+        ///
+        /// (The token status used by the corresponding transition or validation.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
+        /// <exception cref="DomainInvariantViolationException">
+        /// Поточна сутність не перебуває у стані Active.
+        ///
+        /// (The current entity is not in the Active state.)
+        /// </exception>
         private void EnsureActiveTokenState(DateTimeOffset now, TokenStatus tokenStatus)
         {
             DomainGuard.AgainstEarlierThan<UserRefreshToken>(
@@ -638,6 +1002,52 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken
             }
         }
 
+        /// <summary>
+        /// Виконує перевірку передумов переходу й застосовує передану зміну стану лише за
+        /// успішного результату.
+        ///
+        /// (Validates transition preconditions and applies the supplied state change only
+        /// when validation succeeds.)
+        /// </summary>
+        /// <remarks>
+        /// Винятки перевірки передаються викликачеві без перехоплення. Колбеки передають
+        /// внутрішні сценарії сутності.
+        ///
+        /// (Validation exceptions propagate to the caller. Callbacks are supplied by
+        /// internal entity operations.)
+        /// </remarks>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <param name="validate">
+        /// Перевірка передумов переходу для переданого часу.
+        ///
+        /// (The transition precondition validation for the supplied time.)
+        /// </param>
+        /// <param name="operationName">
+        /// Назва операції для діагностичного контексту.
+        ///
+        /// (The operation name used in diagnostics.)
+        /// </param>
+        /// <param name="preconditionMessage">
+        /// Опис передумови для винятку у разі невдалої перевірки.
+        ///
+        /// (The precondition description used in the exception when validation fails.)
+        /// </param>
+        /// <param name="applyTransition">
+        /// Зміна стану, яка виконується лише після успішної перевірки.
+        ///
+        /// (The state change performed only after successful validation.)
+        /// </param>
+        /// <exception cref="DomainInvalidOperationException">
+        /// Перевірка повернула невдалий Result.
+        ///
+        /// (Validation returned a failed Result.)
+        /// </exception>
         private void ExecuteStateTransition(
             DateTimeOffset now,
             Func<DateTimeOffset, Result> validate,

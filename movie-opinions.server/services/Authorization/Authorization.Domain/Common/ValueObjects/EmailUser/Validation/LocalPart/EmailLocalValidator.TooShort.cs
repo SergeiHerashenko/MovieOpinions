@@ -23,6 +23,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// </summary>
         private sealed class TooShortEmailLocalRule : IValidationRule<EmailLocalValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Мінімальна довжина локальної частини: 2 символи.
+            ///
+            /// (The minimum local-part length: 2 characters.)
+            /// </summary>
             private const int MIN_LENGTH_EMAIL_LOCAL_PART = 2;
 
             /// <inheritdoc/>

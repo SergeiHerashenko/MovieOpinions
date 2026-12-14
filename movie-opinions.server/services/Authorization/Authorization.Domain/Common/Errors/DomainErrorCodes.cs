@@ -1,17 +1,17 @@
 namespace Authorization.Domain.Common.Errors
 {
     /// <summary>
-    /// Містить централізований каталог стабільних машинозчитуваних
-    /// кодів очікуваних доменних помилок.
+    /// Містить централізований каталог стабільних кодів
+    /// очікуваних доменних помилок.
     ///
     /// Коди використовуються для ідентифікації, мапінгу та локалізації
-    /// помилок незалежно від їхнього текстового повідомлення.
+    /// помилок незалежно від їхніх текстових повідомлень.
     ///
-    /// (Provides a centralized catalog of stable machine-readable codes
+    /// (Provides a centralized catalog of stable codes
     /// for expected domain errors.
     ///
     /// The codes are used for error identification, mapping, and localization
-    /// independently of their human-readable messages.)
+    /// independently of their text messages.)
     /// </summary>
     /// <remarks>
     /// Після використання коду в API-контрактах, логах або клієнтських
@@ -23,7 +23,7 @@ namespace Authorization.Domain.Common.Errors
     public static class DomainErrorCodes
     {
         /// <summary>
-        /// Коди помилок валідації локальної частини електронної адреси.
+        /// Коди помилок валідації локальної частини email-адреси.
         ///
         /// (Validation error codes for the local part of an email address.)
         /// </summary>
@@ -364,9 +364,9 @@ namespace Authorization.Domain.Common.Errors
         }
 
         /// <summary>
-        /// Коди помилок перетворення вхідного refresh-токена.
+        /// Коди помилок перевірки, пошуку та строку дії refresh-токенів.
         ///
-        /// (Error codes for parsing an incoming refresh token.)
+        /// (Error codes for refresh token validation, lookup, and expiration.)
         /// </summary>
         public static class RefreshToken
         {
@@ -392,9 +392,9 @@ namespace Authorization.Domain.Common.Errors
         }
 
         /// <summary>
-        /// Коди помилок пошуку токена, його строку дії та переходів між статусами.
+        /// Коди помилок переходів між статусами refresh-токена.
         ///
-        /// (Error codes for token lookup, expiration, and status transitions.)
+        /// (Error codes for refresh token status transitions.)
         /// </summary>
         public static class TokenStatus
         {
@@ -404,6 +404,11 @@ namespace Authorization.Domain.Common.Errors
                 new($"{ErrorPrefix}.INVALID_STATUS_TRANSITION");
         }
 
+        /// <summary>
+        /// Коди очікуваних помилок правила обмеження.
+        ///
+        /// (Expected error codes for the restriction rule.)
+        /// </summary>
         public static class RestrictionRule
         {
             private static string ErrorPrefix = "RESTRICTION_RULE";
@@ -416,9 +421,9 @@ namespace Authorization.Domain.Common.Errors
         }
 
         /// <summary>
-        /// Коди помилок валідації та зміни стану обмеження.
+        /// Коди помилок пошуку обмежень і повторюваних ідентифікаторів.
         ///
-        /// (Error codes for restriction validation and state changes.)
+        /// (Error codes for restriction lookup and duplicate identifiers.)
         /// </summary>
         public static class Restriction
         {
@@ -431,6 +436,11 @@ namespace Authorization.Domain.Common.Errors
                 new($"{ErrorPrefix}.NOT_FOUND_RESTRICTION");
         }
 
+        /// <summary>
+        /// Коди очікуваних помилок токена скидання пароля.
+        ///
+        /// (Expected error codes for the password reset token.)
+        /// </summary>
         public static class PasswordResetFlowToken
         {
             private static string ErrorPrefix = "PASSWORD_RESET_FLOW_TOKEN";
@@ -448,6 +458,11 @@ namespace Authorization.Domain.Common.Errors
                 new($"{ErrorPrefix}.RESET_TOKEN_MISMATCH");
         }
 
+        /// <summary>
+        /// Коди очікуваних помилок запиту скидання пароля.
+        ///
+        /// (Expected error codes for the password reset request.)
+        /// </summary>
         public static class PasswordReset
         {
             private static string ErrorPrefix = "PASSWORD_RESET";
@@ -479,6 +494,33 @@ namespace Authorization.Domain.Common.Errors
 
             public static readonly DomainErrorCode UserBlocked =
                 new($"{ErrorPrefix}.USER_BLOCKED");
+        }
+
+        /// <summary>
+        /// Коди помилок запитів щодо обмежень користувача.
+        ///
+        /// (Error codes for requests concerning user restrictions.)
+        /// </summary>
+        public static class RestrictionUser
+        {
+            private static string ErrorPrefix = "RESTRICTION_USER";
+
+            public static readonly DomainErrorCode EmptyRestrictionList =
+                new($"{ErrorPrefix}.EMPTY_RESTRICTION_LIST");
+
+        }
+
+        /// <summary>
+        /// Коди очікуваних помилок сесії обмежень.
+        ///
+        /// (Expected error codes for the restriction session.)
+        /// </summary>
+        public static class RestrictionSession
+        {
+            private static string ErrorPrefix = "RESTRICTION_SESSION";
+
+            public static readonly DomainErrorCode NotFoundSession =
+                new($"{ErrorPrefix}.NOT_FOUND_SESSION");
         }
     }
 }

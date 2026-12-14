@@ -23,6 +23,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// </summary>
         private sealed class TooLongEmailLocalRule : IValidationRule<EmailLocalValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Максимальна довжина локальної частини: 50 символів.
+            ///
+            /// (The maximum local-part length: 50 characters.)
+            /// </summary>
             private const int MAX_LENGTH_EMAIL_LOCAL_PART = 50;
 
             /// <inheritdoc/>

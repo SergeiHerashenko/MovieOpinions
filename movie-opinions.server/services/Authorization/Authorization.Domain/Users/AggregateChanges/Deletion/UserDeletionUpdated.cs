@@ -34,9 +34,7 @@ namespace Authorization.Domain.Users.AggregateChanges.Deletion
         /// Час оновлення запису про видалення.
         /// (Time the deletion record was updated.)
         /// </param>
-        public UserDeletionUpdated(
-            UserDeletion userDeletion,
-            DateTimeOffset occurredOn)
+        public UserDeletionUpdated(UserDeletion userDeletion, DateTimeOffset occurredOn)
             : base(occurredOn)
         {
             UserDeletion = userDeletion;

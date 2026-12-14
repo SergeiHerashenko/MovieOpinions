@@ -47,6 +47,28 @@ namespace Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.Pa
         #endregion
 
         #region Restoration
+        /// <summary>
+        /// Відновлює збережений токен скидання пароля, перевіряючи наявність, очікувану
+        /// довжину та Base64-формат без нормалізації.
+        ///
+        /// (Restores a persisted password reset token by validating presence, expected
+        /// length, and Base64 format without normalization.)
+        /// </summary>
+        /// <param name="passwordResetFlowToken">
+        /// Токен процесу скидання пароля.
+        ///
+        /// (The password reset flow token.)
+        /// </param>
+        /// <returns>
+        /// Відновлений токен зі збереженим секретним значенням.
+        ///
+        /// (The restored token containing the persisted secret value.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений токен відсутній або має неправильну довжину чи формат.
+        ///
+        /// (The persisted token is missing or has an invalid length or format.)
+        /// </exception>
         public static PasswordResetFlowToken Restore(string passwordResetFlowToken)
         {
             if (string.IsNullOrWhiteSpace(passwordResetFlowToken))

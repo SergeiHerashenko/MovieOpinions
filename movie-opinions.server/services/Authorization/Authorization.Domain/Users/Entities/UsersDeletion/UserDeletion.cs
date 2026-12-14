@@ -110,6 +110,38 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
         /// (Initializes a new deletion record in the Deleted state
         /// and establishes its restoration period.)
         /// </summary>
+        /// <param name="userDeletionId">
+        /// Ідентифікатор запису видалення користувача.
+        ///
+        /// (The user deletion record identifier.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="login">
+        /// Логін, використаний у відповідній операції.
+        ///
+        /// (The login used by the corresponding operation.)
+        /// </param>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <param name="reason">
+        /// Причина, що використовується відповідною операцією або діагностикою.
+        ///
+        /// (The reason used by the corresponding operation or diagnostic.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Обчислений кінець строку дії виходить за допустимий діапазон DateTimeOffset.
+        ///
+        /// (The calculated deadline is outside the supported DateTimeOffset range.)
+        /// </exception>
         private UserDeletion(
             UserDeletionId userDeletionId,
             UserId userId,
@@ -118,6 +150,15 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
             DeletionReason reason)
             : base(userDeletionId, now)
         {
+            if (DateTimeOffset.MaxValue - now < TimeSpan.FromDays(RESTORATION_PERIOD_IN_DAYS))
+            {
+                throw DomainDataInconsistencyException.ValueOutOfRange<UserDeletion>(
+                    nameof(now),
+                    now,
+                    OperationType.Create
+                );
+            }
+
             UserId = userId;
             Login = login;
             Reason = reason;
@@ -160,9 +201,11 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
         /// (The newly created user deletion record.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо обов’язковий доменний об’єкт дорівнює null.
+        /// Обов’язковий доменний об’єкт відсутній або період відновлення не вміщується в
+        /// допустимий діапазон DateTimeOffset після now.
         ///
-        /// (Thrown when a required domain object is null.)
+        /// (A required domain object is missing, or the restoration period does not fit
+        /// in the supported DateTimeOffset range after now.)
         /// </exception>
         internal static UserDeletion Create(UserId userId, Login login, DateTimeOffset now, DeletionReason reason)
         {
@@ -185,6 +228,54 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
         /// (Initializes a deletion record from persisted values
         /// previously validated by the Restore factory.)
         /// </summary>
+        /// <param name="userDeletionId">
+        /// Ідентифікатор запису видалення користувача.
+        ///
+        /// (The user deletion record identifier.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="login">
+        /// Логін, використаний у відповідній операції.
+        ///
+        /// (The login used by the corresponding operation.)
+        /// </param>
+        /// <param name="reason">
+        /// Причина, що використовується відповідною операцією або діагностикою.
+        ///
+        /// (The reason used by the corresponding operation or diagnostic.)
+        /// </param>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="restoreUntil">
+        /// Кінець періоду відновлення; у цей момент відновлення вже заборонене.
+        ///
+        /// (The end of the restoration period; restoration is already disallowed at this
+        /// instant.)
+        /// </param>
+        /// <param name="restoredAt">
+        /// Час відновлення або null, якщо запис не відновлювався.
+        ///
+        /// (The restoration time, or null if the record has not been restored.)
+        /// </param>
+        /// <param name="deletionStatus">
+        /// Збережений статус запису видалення.
+        ///
+        /// (The persisted deletion record status.)
+        /// </param>
+        /// <param name="updatedAt">
+        /// Час останньої зміни агрегату, включно з дочірніми сутностями, або null до
+        /// першої зміни.
+        ///
+        /// (The last aggregate modification time, including child changes, or null before
+        /// the first modification.)
+        /// </param>
         private UserDeletion(
             UserDeletionId userDeletionId,
             UserId userId,
@@ -313,6 +404,32 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
         #endregion
 
         #region Behavior (Undelete)
+        /// <summary>
+        /// Перевіряє нижню часову межу й намагається відновити запис видалення.
+        ///
+        /// (Checks the lower time boundary and attempts to restore the deletion record.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <returns>
+        /// Успіх для Deleted за now менше RestoreUntil; інакше відповідна помилка
+        /// відновлення.
+        ///
+        /// (Success for Deleted when now is before RestoreUntil; otherwise the
+        /// corresponding restoration error.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
         internal Result Undelete(DateTimeOffset now)
         {
             DomainGuard.AgainstEarlierThan<UserDeletion>(
@@ -324,6 +441,25 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
             return TryRestore(now);
         }
 
+        /// <summary>
+        /// За допустимого відновлення встановлює Restored, RestoredAt і UpdatedAt; за
+        /// відмови стан не змінює.
+        ///
+        /// (When restoration is permitted, sets Restored, RestoredAt, and UpdatedAt; a
+        /// rejection leaves state unchanged.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <returns>
+        /// Успіх або причина недоступного відновлення.
+        ///
+        /// (Success or the reason restoration is unavailable.)
+        /// </returns>
         private Result TryRestore(DateTimeOffset now)
         {
             if (!CanBeRestored(now))
@@ -338,6 +474,30 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
             return Result.Success();
         }
 
+        /// <summary>
+        /// Перевіряє визначеність статусу й допустимість відновлення: Deleted та now
+        /// менше RestoreUntil.
+        ///
+        /// (Validates the status and tests restoration eligibility: Deleted and now
+        /// before RestoreUntil.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <returns>
+        /// true, якщо відновлення дозволене; інакше false.
+        ///
+        /// (true when restoration is allowed; otherwise false.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений статус не визначений у переліку.
+        ///
+        /// (The stored status is not declared in the enumeration.)
+        /// </exception>
         private bool CanBeRestored(DateTimeOffset now)
         {
             DomainGuard.AgainstUndefinedEnum<UserDeletion>(
@@ -348,6 +508,20 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
             return Status is DeletionStatus.Deleted && now < RestoreUntil;
         }
 
+        /// <summary>
+        /// Вибирає причину відмови відновлення за поточним статусом після невдалої
+        /// перевірки допустимості.
+        ///
+        /// (Selects the restoration rejection reason from the current status after an
+        /// unsuccessful eligibility check.)
+        /// </summary>
+        /// <returns>
+        /// AlreadyRestored для Restored; RestorationPeriodExpired для інших випадків
+        /// відмови.
+        ///
+        /// (AlreadyRestored for Restored; RestorationPeriodExpired for other rejection
+        /// cases.)
+        /// </returns>
         private Error GetRestoreFailureReason()
             => Status switch
             {
@@ -362,6 +536,32 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
         #endregion
 
         #region Behavior (Try Mark As Permanently Deleted)
+        /// <summary>
+        /// Перевіряє нижню часову межу й намагається остаточно завершити видалення.
+        ///
+        /// (Checks the lower time boundary and attempts to finalize deletion.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <returns>
+        /// Успіх для Deleted за now не менше RestoreUntil; інакше відповідна помилка
+        /// переходу.
+        ///
+        /// (Success for Deleted when now is at least RestoreUntil; otherwise the
+        /// corresponding transition error.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Час операції передує дозволеній нижній межі або обов’язкові доменні дані
+        /// відсутні чи некоректні.
+        ///
+        /// (The operation time precedes its allowed lower bound, or required domain data
+        /// is missing or invalid.)
+        /// </exception>
         internal Result MarkAsPermanentlyDeleted(DateTimeOffset now)
         {
             DomainGuard.AgainstEarlierThan<UserDeletion>(
@@ -373,6 +573,25 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
             return TryMarkAsPermanentlyDeleted(now);
         }
 
+        /// <summary>
+        /// За допустимого переходу встановлює PermanentlyDeleted і UpdatedAt; за відмови
+        /// стан не змінює.
+        ///
+        /// (When the transition is allowed, sets PermanentlyDeleted and UpdatedAt; a
+        /// rejection leaves state unchanged.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <returns>
+        /// Успіх або причина недоступного остаточного видалення.
+        ///
+        /// (Success or the reason finalization is unavailable.)
+        /// </returns>
         private Result TryMarkAsPermanentlyDeleted(DateTimeOffset now)
         {
             if (!CanBePermanentlyDeleted(now))
@@ -386,6 +605,30 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
             return Result.Success();
         }
 
+        /// <summary>
+        /// Перевіряє визначеність статусу й умову остаточного видалення: Deleted та now
+        /// не менше RestoreUntil.
+        ///
+        /// (Validates the status and tests finalization eligibility: Deleted and now at
+        /// least RestoreUntil.)
+        /// </summary>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
+        /// <returns>
+        /// true, якщо перехід дозволений; інакше false.
+        ///
+        /// (true when the transition is allowed; otherwise false.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений статус не визначений у переліку.
+        ///
+        /// (The stored status is not declared in the enumeration.)
+        /// </exception>
         private bool CanBePermanentlyDeleted(DateTimeOffset now)
         {
             DomainGuard.AgainstUndefinedEnum<UserDeletion>(
@@ -396,6 +639,18 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion
             return Status is DeletionStatus.Deleted && now >= RestoreUntil;
         }
 
+        /// <summary>
+        /// Вибирає причину відмови остаточного видалення за поточним статусом.
+        ///
+        /// (Selects the finalization rejection reason from the current status.)
+        /// </summary>
+        /// <returns>
+        /// AlreadyRestored, AlreadyPermanentlyDeleted або CannotPermanentlyDeleted
+        /// відповідно до стану.
+        ///
+        /// (AlreadyRestored, AlreadyPermanentlyDeleted, or CannotPermanentlyDeleted
+        /// according to state.)
+        /// </returns>
         private Error GetPermanentDeletionFailureReason()
             => Status switch
             {

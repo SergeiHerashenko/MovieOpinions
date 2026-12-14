@@ -23,6 +23,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
         /// </summary>
         private sealed class TooLongEmailRule : IValidationRule<EmailValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Максимальна довжина повної email-адреси: 254 символи.
+            ///
+            /// (The maximum complete email address length: 254 characters.)
+            /// </summary>
             private const int MAX_LENGTH_EMAIL = 254;
 
             /// <inheritdoc/>

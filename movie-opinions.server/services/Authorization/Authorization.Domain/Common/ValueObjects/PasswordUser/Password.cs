@@ -15,6 +15,11 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
     /// </summary>
     public sealed class Password : ValueObject
     {
+        /// <summary>
+        /// Хеш пароля, що порівнюється через переданий зовнішній verifier.
+        ///
+        /// (The password hash checked through the supplied external verifier.)
+        /// </summary>
         private readonly PasswordHash _hash;
 
         /// <summary>
@@ -156,9 +161,7 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         /// Exceptions from the verification function propagate
         /// to the caller without being caught.)
         /// </remarks>
-        internal bool Matches(
-            PlainPassword plainPassword,
-            Func<PlainPassword, PasswordHash, bool> verifier)
+        internal bool Matches(PlainPassword plainPassword, Func<PlainPassword, PasswordHash, bool> verifier)
         {
             DomainGuard.AgainstNull<Password>(
                 OperationType.Compare,
@@ -170,10 +173,12 @@ namespace Authorization.Domain.Common.ValueObjects.PasswordUser
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return _hash.Value;
         }
+        #endregion
     }
 }

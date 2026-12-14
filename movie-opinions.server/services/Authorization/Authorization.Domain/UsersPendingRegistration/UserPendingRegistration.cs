@@ -138,12 +138,10 @@ namespace Authorization.Domain.UsersPendingRegistration
         ///
         /// (The aggregate creation time and the start of its lifetime.)
         /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Додавання строку реєстрації до now виходить за допустимий діапазон
-        /// DateTimeOffset.
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Обчислений кінець строку дії виходить за допустимий діапазон DateTimeOffset.
         ///
-        /// (Adding the registration lifetime to now exceeds the supported DateTimeOffset
-        /// range.)
+        /// (The calculated deadline is outside the supported DateTimeOffset range.)
         /// </exception>
         private UserPendingRegistration(
             UserPendingRegistrationId userPendingRegistrationId,
@@ -153,6 +151,15 @@ namespace Authorization.Domain.UsersPendingRegistration
             DateTimeOffset now)
             : base(userPendingRegistrationId, now)
         {
+            if (DateTimeOffset.MaxValue - now < RegistrationLifetime)
+            {
+                throw DomainDataInconsistencyException.ValueOutOfRange<UserPendingRegistration>(
+                    nameof(now),
+                    now,
+                    OperationType.Create
+                );
+            }
+
             Login = login;
             Password = password;
             RegistrationFlowToken = registrationFlowToken;
@@ -199,16 +206,11 @@ namespace Authorization.Domain.UsersPendingRegistration
         /// request domain event.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Логін або пароль дорівнює null.
+        /// Логін або пароль відсутній або строк реєстрації не вміщується в допустимий
+        /// діапазон DateTimeOffset після now.
         ///
-        /// (The login or password is null.)
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Додавання строку реєстрації до now виходить за допустимий діапазон
-        /// DateTimeOffset.
-        ///
-        /// (Adding the registration lifetime to now exceeds the supported DateTimeOffset
-        /// range.)
+        /// (The login or password is missing, or the registration lifetime does not fit
+        /// in the supported DateTimeOffset range after now.)
         /// </exception>
         public static UserPendingRegistration Create(Login login, Password password, DateTimeOffset now)
         {
@@ -570,16 +572,12 @@ namespace Authorization.Domain.UsersPendingRegistration
         /// without changing the state.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Токен або пароль дорівнює null; або now передує CreatedAt.
+        /// Токен або пароль відсутній, now передує CreatedAt або новий строк чинної чи
+        /// замінної реєстрації не вміщується в допустимий діапазон DateTimeOffset.
         ///
-        /// (The token or password is null; or now precedes CreatedAt.)
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Додавання строку реєстрації до now виходить за допустимий діапазон
-        /// DateTimeOffset.
-        ///
-        /// (Adding the registration lifetime to now exceeds the supported DateTimeOffset
-        /// range.)
+        /// (The token or password is missing, now precedes CreatedAt, or the new lifetime
+        /// of the refreshed or replacement registration does not fit in the supported
+        /// DateTimeOffset range.)
         /// </exception>
         public Result<UserPendingRegistration> Refresh(
             RegistrationFlowToken registrationFlowToken,
@@ -614,6 +612,15 @@ namespace Authorization.Domain.UsersPendingRegistration
             if (Status == PendingRegistrationStatus.Expired || IsExpired(now))
             {
                 return Result<UserPendingRegistration>.Success(ReplaceExpiredRegistration(password, now));
+            }
+
+            if (DateTimeOffset.MaxValue - now < RegistrationLifetime)
+            {
+                throw DomainDataInconsistencyException.ValueOutOfRange<UserPendingRegistration>(
+                    nameof(now),
+                    now,
+                    OperationType.Update
+                );
             }
 
             Password = password;
@@ -925,7 +932,7 @@ namespace Authorization.Domain.UsersPendingRegistration
             => pointInTime >= ExpiresAt;
         #endregion
 
-        #region Behavior
+        #region Helpers
         /// <summary>
         /// Перевіряє обов'язковий токен і часову допустимість аргументів операції зміни
         /// агрегату.
@@ -1164,12 +1171,12 @@ namespace Authorization.Domain.UsersPendingRegistration
         /// (A new active aggregate with a new Id and token, its own request event, and
         /// changes to create the new record and delete the old one.)
         /// </returns>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Додавання строку реєстрації до now виходить за допустимий діапазон
-        /// DateTimeOffset.
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Строк дії нової реєстрації не вміщується в допустимий діапазон DateTimeOffset
+        /// після now.
         ///
-        /// (Adding the registration lifetime to now exceeds the supported DateTimeOffset
-        /// range.)
+        /// (The new registration lifetime does not fit in the supported DateTimeOffset
+        /// range after now.)
         /// </exception>
         private UserPendingRegistration ReplaceExpiredRegistration(Password password, DateTimeOffset now)
         {

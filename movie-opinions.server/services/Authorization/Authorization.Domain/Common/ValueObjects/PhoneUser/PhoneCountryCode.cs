@@ -139,10 +139,12 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object> GetEqualityComponents()
         {
             yield return Value;
         }
+        #endregion
     }
 }

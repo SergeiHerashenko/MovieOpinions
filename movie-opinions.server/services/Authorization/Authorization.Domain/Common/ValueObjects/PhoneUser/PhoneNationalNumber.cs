@@ -144,10 +144,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
 
             var normalizedNationalNumber = Normalize(storedNationalNumber);
 
-            if (!string.Equals(
-                storedNationalNumber,
-                normalizedNationalNumber,
-                StringComparison.Ordinal))
+            if (!string.Equals(storedNationalNumber, normalizedNationalNumber, StringComparison.Ordinal))
             {
                 throw DomainDataInconsistencyException.InvalidFieldFormat<PhoneNationalNumber>(
                     nameof(PhoneNationalNumber.Value),
@@ -192,10 +189,12 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser
             );
         }
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return Value;
         }
+        #endregion
     }
 }

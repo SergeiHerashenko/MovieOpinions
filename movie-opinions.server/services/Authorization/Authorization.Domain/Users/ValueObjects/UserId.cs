@@ -91,6 +91,16 @@ namespace Authorization.Domain.Users.ValueObjects
         ///
         /// (Implicitly converts a user identifier to its Guid value.)
         /// </summary>
+        /// <param name="data">
+        /// Типізований ідентифікатор для перетворення.
+        ///
+        /// (The typed identifier to convert.)
+        /// </param>
+        /// <returns>
+        /// Скалярне значення Guid ідентифікатора.
+        ///
+        /// (The scalar identifier Guid value.)
+        /// </returns>
         public static implicit operator Guid(UserId data)
             => data.Value;
     }

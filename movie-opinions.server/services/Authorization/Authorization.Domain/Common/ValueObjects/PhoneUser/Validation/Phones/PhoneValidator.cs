@@ -22,6 +22,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
     /// </summary>
     internal static partial class PhoneValidator
     {
+        #region Rules
         /// <summary>
         /// Містить політики, що застосовуються лише під час
         /// створення нового телефонного номера.
@@ -51,7 +52,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
                     new NumberingPlanPhoneRule()
                 ]
             );
+        #endregion
 
+        #region Validation
         /// <summary>
         /// Перевіряє телефонний номер під час створення.
         ///
@@ -191,7 +194,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
 
             return DomainValidationExecutor.ValidateForException(_structuralValidation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Об’єднує міжнародний код країни, національну частину номера
         /// та тип доменної операції у дані для виконання правил валідації.
@@ -199,6 +204,26 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
         /// (Combines the international country code, national number,
         /// and domain operation type into the data used by validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="countryCode">
+        /// Канонічний міжнародний код, включно із символом +.
+        ///
+        /// (The canonical international calling code, including the + sign.)
+        /// </param>
+        /// <param name="nationalNumber">
+        /// Канонічна національна частина номера без міжнародного коду.
+        ///
+        /// (The canonical national number without its international calling code.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static PhoneValidationData BuildData(
             OperationType operationType,
             string countryCode,
@@ -211,5 +236,6 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
                 NationalNumber = nationalNumber
             };
         }
+        #endregion
     }
 }

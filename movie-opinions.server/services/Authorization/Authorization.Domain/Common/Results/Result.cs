@@ -46,6 +46,7 @@ namespace Authorization.Domain.Common.Results
         public IReadOnlyCollection<Error> Errors { get; }
         #endregion
 
+        #region Creation
         /// <summary>
         /// Ініціалізує результат і перевіряє узгодженість
         /// його статусу з переданою колекцією помилок.
@@ -185,6 +186,7 @@ namespace Authorization.Domain.Common.Results
         /// (A failed result.)
         /// </returns>
         public static Result Failure(IEnumerable<Error> errors) => new(false, errors);
+        #endregion
     }
 
     /// <summary>
@@ -201,6 +203,12 @@ namespace Authorization.Domain.Common.Results
     /// </typeparam>
     public class Result<T> : Result
     {
+        #region Properties
+        /// <summary>
+        /// Значення успішного результату; за невдачі не надається через Value.
+        ///
+        /// (The successful result value; Value does not expose it on failure.)
+        /// </summary>
         private readonly T? _value;
 
         /// <summary>
@@ -216,7 +224,9 @@ namespace Authorization.Domain.Common.Results
         public T Value => IsSuccess
             ? _value!
             : throw DomainInvalidOperationException.ValueAccessOnFailure<Result<T>>(nameof(Value));
+        #endregion
 
+        #region Creation
         /// <summary>
         /// Ініціалізує успішний результат із переданим значенням.
         ///
@@ -304,5 +314,6 @@ namespace Authorization.Domain.Common.Results
         /// </returns>
         public static new Result<T> Failure(IEnumerable<Error> errors)
             => new(errors);
+        #endregion
     }
 }

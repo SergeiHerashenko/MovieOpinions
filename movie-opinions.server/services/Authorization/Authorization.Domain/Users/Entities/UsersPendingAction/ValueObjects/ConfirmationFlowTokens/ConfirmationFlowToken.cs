@@ -14,6 +14,18 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects.Co
     /// </summary>
     public sealed class ConfirmationFlowToken : FlowToken
     {
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="value">
+        /// Значення, яке перевіряється або зберігається відповідною операцією.
+        ///
+        /// (The value validated or stored by the corresponding operation.)
+        /// </param>
         private ConfirmationFlowToken(string value)
             : base(value) { }
 
@@ -37,6 +49,28 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.ValueObjects.Co
         #endregion
 
         #region Restoration
+        /// <summary>
+        /// Відновлює збережений токен підтвердження дії, перевіряючи наявність, очікувану
+        /// довжину та Base64-формат без нормалізації.
+        ///
+        /// (Restores a persisted action confirmation token by validating presence,
+        /// expected length, and Base64 format without normalization.)
+        /// </summary>
+        /// <param name="confirmationFlowToken">
+        /// Токен процесу підтвердження дії.
+        ///
+        /// (The action confirmation flow token.)
+        /// </param>
+        /// <returns>
+        /// Відновлений токен зі збереженим секретним значенням.
+        ///
+        /// (The restored token containing the persisted secret value.)
+        /// </returns>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Збережений токен відсутній або має неправильну довжину чи формат.
+        ///
+        /// (The persisted token is missing or has an invalid length or format.)
+        /// </exception>
         public static ConfirmationFlowToken Restore(string confirmationFlowToken)
         {
             if (string.IsNullOrWhiteSpace(confirmationFlowToken))

@@ -17,6 +17,18 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession.ValueObjec
         /// </summary>
         public override Guid Value { get; }
 
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="value">
+        /// Попередньо перевірене значення Guid ідентифікатора.
+        ///
+        /// (The validated identifier Guid value.)
+        /// </param>
         private UserRestrictionSessionId(Guid value)
         {
             Value = value;
@@ -28,6 +40,11 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession.ValueObjec
         ///
         /// (Creates a new identifier based on a version 7 UUID.)
         /// </summary>
+        /// <returns>
+        /// Новий ідентифікатор на основі UUID версії 7.
+        ///
+        /// (The new UUID version 7 identifier.)
+        /// </returns>
         internal static UserRestrictionSessionId Create()
         {
             return new(Guid.CreateVersion7());
@@ -73,6 +90,16 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession.ValueObjec
         /// (Implicitly converts the restriction session identifier
         /// to its Guid value.)
         /// </summary>
+        /// <param name="data">
+        /// Типізований ідентифікатор для перетворення.
+        ///
+        /// (The typed identifier to convert.)
+        /// </param>
+        /// <returns>
+        /// Скалярне значення Guid ідентифікатора.
+        ///
+        /// (The scalar identifier Guid value.)
+        /// </returns>
         public static implicit operator Guid(UserRestrictionSessionId data)
             => data.Value;
     }

@@ -23,6 +23,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         /// </summary>
         private sealed class TooShortEmailDomainRule : IValidationRule<EmailDomainValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Мінімальна довжина доменної частини: 4 символи.
+            ///
+            /// (The minimum domain-part length: 4 characters.)
+            /// </summary>
             private const int MIN_LENGTH_EMAIL_DOMAIN = 4;
 
             /// <inheritdoc/>

@@ -30,6 +30,13 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// </summary>
         private sealed class RegexEmailLocalRule : IValidationRule<EmailLocalValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Шаблон локальної частини: літери, цифри й одиночні роздільники між непорожніми
+            /// групами.
+            ///
+            /// (The local-part pattern: letters, digits, and single separators between
+            /// non-empty groups.)
+            /// </summary>
             private static readonly Regex EmailLocalRegex = new(
                 @"\A[a-zA-Z0-9]+(?:[._-][a-zA-Z0-9]+)*\z",
                 RegexOptions.Compiled

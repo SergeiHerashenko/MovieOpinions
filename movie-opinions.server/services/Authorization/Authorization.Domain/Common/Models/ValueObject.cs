@@ -19,6 +19,11 @@ namespace Authorization.Domain.Common.Models
         /// (Returns an ordered sequence of immutable components that fully
         /// define value-object equality. Component order must remain stable.)
         /// </summary>
+        /// <returns>
+        /// Впорядкована послідовність компонентів рівності.
+        ///
+        /// (The ordered sequence of equality components.)
+        /// </returns>
         public abstract IEnumerable<object?> GetEqualityComponents();
 
         /// <summary>

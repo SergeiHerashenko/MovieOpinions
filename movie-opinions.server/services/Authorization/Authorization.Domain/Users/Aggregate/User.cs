@@ -56,11 +56,11 @@ namespace Authorization.Domain.Users.Aggregate
         public Role Role { get; private set; }
 
         /// <summary>
-        /// Час останнього зафіксованого оновлення стану користувача
-        /// або null, якщо оновлення ще не зафіксоване.
+        /// Час останньої фактичної зміни користувача або будь-якої його дочірньої
+        /// сутності; null до першого оновлення агрегату.
         ///
-        /// (Time of the last recorded user state update,
-        /// or null if no update has been recorded.)
+        /// (The time of the last actual change to the user or any child entity; null
+        /// before the first aggregate update.)
         /// </summary>
         public DateTimeOffset? UpdatedAt { get; private set; }
 
@@ -80,6 +80,13 @@ namespace Authorization.Domain.Users.Aggregate
         /// </summary>
         public int FailedPasswordAttempts { get; private set; }
 
+        /// <summary>
+        /// Поточні токени зі статусом Active; їхній строк дії може вже завершитися до
+        /// обробки.
+        ///
+        /// (Current tokens with Active status; their lifetime may have elapsed before
+        /// processing.)
+        /// </summary>
         private readonly List<UserRefreshToken> _refreshTokens;
 
         /// <summary>
@@ -90,6 +97,13 @@ namespace Authorization.Domain.Users.Aggregate
         public IReadOnlyCollection<UserRefreshToken> RefreshTokens
             => _refreshTokens.AsReadOnly();
 
+        /// <summary>
+        /// Поточні сесії обмежень; завершення строку саме по собі не вилучає запис із
+        /// колекції.
+        ///
+        /// (Current restriction sessions; expiration alone does not remove an entry from
+        /// the collection.)
+        /// </summary>
         private readonly List<UserRestrictionSession> _restrictionSessions;
 
         /// <summary>
@@ -100,6 +114,11 @@ namespace Authorization.Domain.Users.Aggregate
         public IReadOnlyCollection<UserRestrictionSession> RestrictionSessions
             => _restrictionSessions.AsReadOnly();
 
+        /// <summary>
+        /// Поточні обмеження зі статусом Active, пов’язані із сесіями за типом.
+        ///
+        /// (Current restrictions with Active status, associated with sessions by type.)
+        /// </summary>
         private readonly List<UserRestriction> _restrictions;
 
         /// <summary>
@@ -110,6 +129,11 @@ namespace Authorization.Domain.Users.Aggregate
         public IReadOnlyCollection<UserRestriction> Restrictions
             => _restrictions.AsReadOnly();
 
+        /// <summary>
+        /// Поточний запис видалення або null, якщо користувач не видалений.
+        ///
+        /// (The current deletion record, or null when the user is not deleted.)
+        /// </summary>
         private UserDeletion? _deletion;
 
         /// <summary>
@@ -117,8 +141,18 @@ namespace Authorization.Domain.Users.Aggregate
         ///
         /// (Indicates whether the aggregate contains a current user deletion record.)
         /// </summary>
+        /// <remarks>
+        /// Перевіряє лише наявність запису, а не чинність його строку.
+        ///
+        /// (Checks only whether the record is present, not whether it has expired.)
+        /// </remarks>
         public bool IsDeleted => _deletion is not null;
 
+        /// <summary>
+        /// Поточна відкладена дія зі статусом Active або null.
+        ///
+        /// (The current pending action with Active status, or null.)
+        /// </summary>
         private UserPendingAction? _action;
 
         /// <summary>
@@ -126,8 +160,18 @@ namespace Authorization.Domain.Users.Aggregate
         ///
         /// (Indicates whether the aggregate contains a pending user action.)
         /// </summary>
+        /// <remarks>
+        /// Перевіряє лише наявність запису, а не чинність його строку.
+        ///
+        /// (Checks only whether the record is present, not whether it has expired.)
+        /// </remarks>
         public bool IsAction => _action is not null;
 
+        /// <summary>
+        /// Поточний запит скидання пароля зі статусом Active або null.
+        ///
+        /// (The current password reset request with Active status, or null.)
+        /// </summary>
         private UserPasswordReset? _resetPassword;
 
         /// <summary>
@@ -149,6 +193,28 @@ namespace Authorization.Domain.Users.Aggregate
         ///
         /// (Initializes the state of a new user.)
         /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="login">
+        /// Логін, використаний у відповідній операції.
+        ///
+        /// (The login used by the corresponding operation.)
+        /// </param>
+        /// <param name="password">
+        /// Доменне представлення хешованого пароля.
+        ///
+        /// (The domain representation of the hashed password.)
+        /// </param>
+        /// <param name="now">
+        /// Час операції, переданий викликачем; для сценарію слід використовувати один і
+        /// той самий момент UTC.
+        ///
+        /// (The caller-supplied operation time; use the same UTC instant throughout the
+        /// operation.)
+        /// </param>
         private User(UserId userId, Login login, Password password, DateTimeOffset now)
             : base(userId, now)
         {

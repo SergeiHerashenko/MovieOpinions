@@ -2,8 +2,23 @@ using System.Text.RegularExpressions;
 
 namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.Catalog
 {
+    /// <summary>
+    /// Перевіряє однозначну належність номера до мобільних за поточним вбудованим
+    /// набором шаблонів.
+    ///
+    /// (Checks whether a number is unambiguously mobile using the current embedded
+    /// pattern set.)
+    /// </summary>
     internal static class PhoneMobilePatternsCatalog
     {
+        #region Catalog
+        /// <summary>
+        /// Вбудовані шаблони мобільних і стаціонарних номерів, згруповані за міжнародним
+        /// кодом.
+        ///
+        /// (The embedded mobile and fixed-line patterns grouped by international calling
+        /// code.)
+        /// </summary>
         private static IReadOnlyDictionary<string, NumberingPlan> Catalog = new Dictionary<string, NumberingPlan>()
         {
             ["+1"] = new NumberingPlan
@@ -2516,7 +2531,33 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
                     @"457])|9(?:22|5[1-9])))[0-9]{5})\z",
             },
         };
+        #endregion
 
+        #region Queries
+        /// <summary>
+        /// Зіставляє національну частину з мобільним шаблоном і виключає збіг зі
+        /// стаціонарним шаблоном для переданого коду.
+        ///
+        /// (Matches the national number against the mobile pattern and excludes matches
+        /// against the fixed-line pattern for the calling code.)
+        /// </summary>
+        /// <param name="countryCode">
+        /// Канонічний міжнародний код, включно із символом +.
+        ///
+        /// (The canonical international calling code, including the + sign.)
+        /// </param>
+        /// <param name="nationalNumber">
+        /// Канонічна національна частина номера без міжнародного коду.
+        ///
+        /// (The canonical national number without its international calling code.)
+        /// </param>
+        /// <returns>
+        /// true лише за збігу з мобільним і відсутності збігу зі стаціонарним шаблоном;
+        /// для невідомого коду — false.
+        ///
+        /// (true only for a mobile-pattern match without a fixed-line-pattern match;
+        /// false for an unknown calling code.)
+        /// </returns>
         internal static bool IsUnambiguouslyMobile(string countryCode, string nationalNumber)
         {
             if (!Catalog.TryGetValue(countryCode, out var plan))
@@ -2531,5 +2572,6 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones.C
 
             return matchesMobile && !matchesFixedLine;
         }
+        #endregion
     }
 }

@@ -34,9 +34,7 @@ namespace Authorization.Domain.Users.AggregateChanges.RefreshTokens
         ///
         /// (The token creation time.)
         /// </param>
-        public UserRefreshTokenCreated(
-            UserRefreshToken userRefreshToken,
-            DateTimeOffset occurredOn)
+        public UserRefreshTokenCreated(UserRefreshToken userRefreshToken, DateTimeOffset occurredOn)
             : base(occurredOn)
         {
             UserRefreshToken = userRefreshToken;

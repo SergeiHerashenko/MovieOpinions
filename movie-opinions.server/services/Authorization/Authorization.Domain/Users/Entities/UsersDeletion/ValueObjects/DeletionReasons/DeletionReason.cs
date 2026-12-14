@@ -138,10 +138,12 @@ namespace Authorization.Domain.Users.Entities.UsersDeletion.ValueObjects.Deletio
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object> GetEqualityComponents()
         {
             yield return Value;
         }
+        #endregion
     }
 }

@@ -23,6 +23,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
     /// </summary>
     internal static partial class EmailDomainValidator
     {
+        #region Rules
         /// <summary>
         /// Містить політики, які застосовуються лише до створення
         /// нових доменних частин email-адрес.
@@ -53,7 +54,9 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
                     new TooShortEmailDomainRule()
                 ]
             );
+        #endregion
 
+        #region Validation
         /// <summary>
         /// Перевіряє нормалізоване значення під час створення.
         ///
@@ -158,12 +161,29 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
 
             return DomainValidationExecutor.ValidateForException(_structuralValidation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Формує незмінний набір даних для виконання правил валідації.
         ///
         /// (Builds an immutable data set used by the validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="value">
+        /// Значення, яке перевіряється або зберігається відповідною операцією.
+        ///
+        /// (The value validated or stored by the corresponding operation.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static EmailDomainValidationData BuildData(OperationType operationType, string value)
         {
             return new EmailDomainValidationData()
@@ -172,5 +192,6 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
                 Value = value
             };
         }
+        #endregion
     }
 }

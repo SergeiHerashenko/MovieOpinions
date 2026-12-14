@@ -19,8 +19,18 @@ namespace Authorization.Domain.Common.Models
     public abstract class Entity<TId> : IEquatable<Entity<TId>>, IHasDomainEvents, IHasAggregateChanges
         where TId : notnull
     {
+        /// <summary>
+        /// Черга доменних фактів, накопичених до публікації або очищення.
+        ///
+        /// (The queue of domain facts awaiting dispatch or clearing.)
+        /// </summary>
         private readonly List<IDomainEvent> _domainEvents = new();
 
+        /// <summary>
+        /// Черга змін для збереження стану агрегату.
+        ///
+        /// (The queue of changes used to persist aggregate state.)
+        /// </summary>
         private readonly List<IAggregateChange> _aggregateChanges = new();
 
         #region Properties
@@ -53,6 +63,7 @@ namespace Authorization.Domain.Common.Models
         public IReadOnlyList<IAggregateChange> AggregateChanges => _aggregateChanges.AsReadOnly();
         #endregion
 
+        #region Creation
         /// <summary>
         /// Ініціалізує новий екземпляр сутності.
         ///
@@ -73,7 +84,9 @@ namespace Authorization.Domain.Common.Models
             Id = id;
             CreatedAt = createdAt ?? DateTimeOffset.UtcNow;
         }
+        #endregion
 
+        #region Equality
         /// <summary>
         /// Порівнює сутності за однаковим конкретним типом та ідентифікатором.
         ///
@@ -154,7 +167,9 @@ namespace Authorization.Domain.Common.Models
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(GetType(), Id);
+        #endregion
 
+        #region Change Tracking
         /// <summary>
         /// Реєструє нову доменну подію.
         ///
@@ -196,5 +211,40 @@ namespace Authorization.Domain.Common.Models
         /// </summary>
         public void ClearAggregateChanges()
             => _aggregateChanges.Clear();
+
+        /// <summary>
+        /// Видаляє всі накопичені зміни, що відповідають предикату, і додає нову зміну в
+        /// кінець черги.
+        ///
+        /// (Removes every pending change matching the predicate and appends the new
+        /// change to the queue.)
+        /// </summary>
+        /// <remarks>
+        /// Згортання визначає викликач. Порядок решти змін зберігається; доменні події не
+        /// обробляються. Колбеки та зміна мають бути підготовлені викликачем.
+        ///
+        /// (The caller defines which changes to coalesce. Other changes retain their
+        /// order; domain events are not processed. The caller must supply a valid
+        /// predicate and change.)
+        /// </remarks>
+        /// <param name="aggregateChange">
+        /// Нова зміна агрегату для додавання в кінець черги.
+        ///
+        /// (The new aggregate change to append to the queue.)
+        /// </param>
+        /// <param name="matches">
+        /// Умова відбору накопичених змін, які потрібно видалити перед додаванням нової.
+        ///
+        /// (The predicate selecting pending changes to remove before appending the new
+        /// one.)
+        /// </param>
+        protected void AddOrReplaceAggregateChange(
+            IAggregateChange aggregateChange,
+            Predicate<IAggregateChange> matches)
+        {
+            _aggregateChanges.RemoveAll(matches);
+            _aggregateChanges.Add(aggregateChange);
+        }
+        #endregion
     }
 }

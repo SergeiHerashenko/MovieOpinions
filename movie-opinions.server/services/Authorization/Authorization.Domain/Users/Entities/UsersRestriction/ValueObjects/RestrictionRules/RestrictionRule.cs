@@ -29,6 +29,23 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
         /// </summary>
         public int DurationMinutes { get; }
 
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="name">
+        /// Назва правила обмеження.
+        ///
+        /// (The restriction rule name.)
+        /// </param>
+        /// <param name="durationMinutes">
+        /// Тривалість обмеження у хвилинах.
+        ///
+        /// (The restriction duration in minutes.)
+        /// </param>
         private RestrictionRule(string name, int durationMinutes)
         {
             Name = name;
@@ -108,11 +125,13 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object> GetEqualityComponents()
         {
             yield return Name;
             yield return DurationMinutes;
         }
+        #endregion
     }
 }

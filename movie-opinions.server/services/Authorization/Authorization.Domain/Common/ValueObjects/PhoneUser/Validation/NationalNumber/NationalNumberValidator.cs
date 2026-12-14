@@ -14,6 +14,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
     /// </summary>
     internal static partial class NationalNumberValidator
     {
+        #region Rules
         /// <summary>
         /// Містить упорядкований набір правил валідації
         /// національного телефонного номера.
@@ -30,7 +31,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
                     new TooShortNationalNumberRule()
                 ]
             );
+        #endregion
 
+        #region Validation
         /// <summary>
         /// Перевіряє представлення національного номера та формує
         /// результат із доменною помилкою, якщо виявлено порушення.
@@ -114,7 +117,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
 
             return DomainValidationExecutor.ValidateForException(_validation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Об’єднує представлення національного номера та тип доменної
         /// операції у дані для виконання правил валідації.
@@ -122,6 +127,21 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
         /// (Combines the national-number representation and domain operation type
         /// into the data used by validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="value">
+        /// Значення, яке перевіряється або зберігається відповідною операцією.
+        ///
+        /// (The value validated or stored by the corresponding operation.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static NationalNumberValidationData BuildData(OperationType operationType, string value)
         {
             return new NationalNumberValidationData()
@@ -130,5 +150,6 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
                 Value = value
             };
         }
+        #endregion
     }
 }

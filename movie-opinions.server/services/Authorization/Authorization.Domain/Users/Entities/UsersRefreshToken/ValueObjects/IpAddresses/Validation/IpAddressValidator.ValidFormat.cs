@@ -25,8 +25,18 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpA
         /// </summary>
         private sealed class ValidFormatRule : IValidationRule<IpAddressValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Необхідна кількість октетів IPv4-адреси: 4.
+            ///
+            /// (The required IPv4 address octet count: 4.)
+            /// </summary>
             private const int IPV4_OCTET_COUNT = 4;
 
+            /// <summary>
+            /// Максимальна довжина десяткового октету IPv4: 3 цифри.
+            ///
+            /// (The maximum decimal IPv4 octet length: 3 digits.)
+            /// </summary>
             private const int MAX_IPV4_OCTET_LENGTH = 3;
 
             /// <inheritdoc/>

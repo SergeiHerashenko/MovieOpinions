@@ -13,6 +13,7 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
     /// </summary>
     internal static partial class RestrictionRuleValidator
     {
+        #region Rules
         /// <summary>
         /// Містить правила перевірки назви та тривалості обмеження,
         /// упорядковані за пріоритетом.
@@ -28,11 +29,15 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
                     new MinDurationMinutesRule()
                 ]
             );
+        #endregion
 
+        #region Validation
         /// <summary>
-        /// Перевіряє вхідні дані та повертає очікувану доменну помилку.
+        /// Перевіряє дані та повертає ValidationResult з очікуваною помилкою першого
+        /// порушеного правила або без порушення.
         ///
-        /// (Validates input data and returns an expected domain error.)
+        /// (Validates the data and returns a ValidationResult with the expected error of
+        /// the first violated rule, or with no failure.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, під час якої виконується валідація.
@@ -50,11 +55,11 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
         /// (The restriction duration in minutes.)
         /// </param>
         /// <returns>
-        /// Обгортка з першою виявленою доменною помилкою
-        /// або null, якщо всі правила виконані.
+        /// Успішний ValidationResult без порушення або невдалий ValidationResult із
+        /// першою доменною помилкою.
         ///
-        /// (A wrapper containing the first detected domain error,
-        /// or null if all rules succeed.)
+        /// (A valid ValidationResult with no failure, or an invalid ValidationResult
+        /// containing the first domain error.)
         /// </returns>
         internal static ValidationResult<Error> ValidateForError(
             OperationType operationType,
@@ -67,11 +72,12 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
         }
 
         /// <summary>
-        /// Перевіряє відновлені дані та створює відповідний доменний виняток.
-        /// Метод повертає об’єкт винятку, але самостійно його не кидає.
+        /// Перевіряє дані та повертає результат валідації; за порушення створює об’єкт
+        /// винятку, але самостійно його не кидає. Прямі винятки правил не перехоплюються.
         ///
-        /// (Validates restored data and creates the corresponding domain exception.
-        /// The method returns the exception object but does not throw it.)
+        /// (Validates the data and returns a validation result; on failure, constructs an
+        /// exception object without throwing it. Exceptions thrown directly by rules are
+        /// not caught.)
         /// </summary>
         /// <param name="operationType">
         /// Операція, для якої створюється виняток.
@@ -89,11 +95,11 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
         /// (The restored restriction duration in minutes.)
         /// </param>
         /// <returns>
-        /// Обгортка зі створеним винятком або null,
-        /// якщо всі правила виконані.
+        /// Успішний ValidationResult без порушення або невдалий ValidationResult зі
+        /// створеним об’єктом винятку; результат не є null.
         ///
-        /// (A wrapper containing the constructed exception,
-        /// or null if all rules succeed.)
+        /// (A valid ValidationResult with no failure, or an invalid ValidationResult
+        /// containing the constructed exception object; the result is never null.)
         /// </returns>
         internal static ValidationResult<Exception> ValidateForException(
             OperationType operationType,
@@ -104,7 +110,9 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
 
             return DomainValidationExecutor.ValidateForException(_validation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Об’єднує вхідні значення правила обмеження та тип операції
         /// у дані для виконання правил валідації.
@@ -112,6 +120,26 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
         /// (Combines the incoming restriction rule values and operation type
         /// into the data used by validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="name">
+        /// Назва правила обмеження.
+        ///
+        /// (The restriction rule name.)
+        /// </param>
+        /// <param name="durationMinutes">
+        /// Тривалість обмеження у хвилинах.
+        ///
+        /// (The restriction duration in minutes.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static RestrictionRuleValidationData BuildData(
             OperationType operationType,
             string name,
@@ -124,5 +152,6 @@ namespace Authorization.Domain.Users.Entities.UsersRestriction.ValueObjects.Rest
                 DurationMinutes = durationMinutes
             };
         }
+        #endregion
     }
 }

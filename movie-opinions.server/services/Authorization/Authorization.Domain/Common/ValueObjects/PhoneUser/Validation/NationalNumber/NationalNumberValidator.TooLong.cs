@@ -26,6 +26,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
         private sealed class TooLongNationalNumberRule
             : IValidationRule<NationalNumberValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Максимальна кількість ASCII-цифр національної частини: 13.
+            ///
+            /// (The maximum count of ASCII digits in the national number: 13.)
+            /// </summary>
             private const int MAX_LENGTH_PHONE_NATIONAL_NUMBER = 13;
 
             /// <inheritdoc/>

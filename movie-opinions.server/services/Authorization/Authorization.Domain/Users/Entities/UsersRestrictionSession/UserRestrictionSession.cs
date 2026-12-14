@@ -34,6 +34,11 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         /// </summary>
         public UserId UserId { get; }
 
+        /// <summary>
+        /// Ідентифікатори обмежень у поточному складі сесії без дублікатів.
+        ///
+        /// (The unique restriction identifiers currently belonging to the session.)
+        /// </summary>
         private readonly HashSet<UserRestrictionId> _activeRestrictionIds = new();
 
         /// <summary>
@@ -59,6 +64,43 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         #endregion
 
         #region Constructor
+        /// <summary>
+        /// Заповнює сесію перевіреними значеннями та копіює ідентифікатори в її власну
+        /// множину.
+        ///
+        /// (Initializes the session with validated values and copies the identifiers into
+        /// its own set.)
+        /// </summary>
+        /// <param name="userRestrictionSessionId">
+        /// Ідентифікатор сесії обмежень.
+        ///
+        /// (The restriction session identifier.)
+        /// </param>
+        /// <param name="userId">
+        /// Ідентифікатор користувача, якому мають належати дані.
+        ///
+        /// (The identifier of the user who must own the data.)
+        /// </param>
+        /// <param name="userRestrictionIds">
+        /// Ідентифікатори обмежень, до яких належить перевірка або повідомлення.
+        ///
+        /// (The restriction identifiers relevant to the validation or message.)
+        /// </param>
+        /// <param name="restrictionType">
+        /// Тип обмеження або сесії обмежень.
+        ///
+        /// (The restriction or restriction session type.)
+        /// </param>
+        /// <param name="totalBlockedMinutes">
+        /// Тривалість обмеження у хвилинах.
+        ///
+        /// (The restriction duration in minutes.)
+        /// </param>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
         private UserRestrictionSession(
             UserRestrictionSessionId userRestrictionSessionId,
             UserId userId,
@@ -104,11 +146,12 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         /// (The created restriction session.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо обов’язкові дані відсутні або набір обмежень
-        /// порожній чи містить null-елементи.
+        /// Обов’язкові дані відсутні, початковий набір обмежень порожній чи містить null
+        /// або дата завершення сесії виходить за допустимий діапазон DateTimeOffset.
         ///
-        /// (Thrown when required data is missing or the restriction collection
-        /// is empty or contains null entries.)
+        /// (Required data is missing, the initial restriction collection is empty or
+        /// contains null, or the session expiration exceeds the supported DateTimeOffset
+        /// range.)
         /// </exception>
         /// <exception cref="DomainInvariantViolationException">
         /// Виникає, якщо хоча б одне обмеження не належить власнику сесії,
@@ -116,11 +159,6 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         ///
         /// (Thrown when a restriction does not belong to the session owner,
         /// restriction types differ, or identifiers are duplicated.)
-        /// </exception>
-        /// <exception cref="OverflowException">
-        /// Виникає, якщо сумарна тривалість виходить за межі Int32.
-        ///
-        /// (Thrown when the total restriction duration is outside the Int32 range.)
         /// </exception>
         internal static UserRestrictionSession Create(
             UserId userId,
@@ -209,6 +247,8 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
             var totalBlockedMinutes = restrictions
                 .Sum(r => r.RestrictionRule.DurationMinutes);
 
+            EnsureExpirationFits(now, totalBlockedMinutes, OperationType.Create);
+
             return new UserRestrictionSession(
                 UserRestrictionSessionId.Create(),
                 userId,
@@ -262,13 +302,11 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         /// (The restored restriction session.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Виникає, якщо обов’язкові дані відсутні, набір ідентифікаторів
-        /// порожній чи містить null-елементи, значення типу обмеження
-        /// не оголошене в enum або сумарна тривалість не є додатною.
+        /// Захисна перевірка даних або часу виявила неузгодженість; зокрема, сумарна
+        /// тривалість не вміщується в діапазон DateTimeOffset після створення сесії.
         ///
-        /// (Thrown when required data is missing, the identifier collection
-        /// is empty or contains null entries, the restriction type is undefined,
-        /// or the total duration is not positive.)
+        /// (A data or time guard detected inconsistency; in particular, the total
+        /// duration does not fit in the DateTimeOffset range after session creation.)
         /// </exception>
         /// <exception cref="DomainInvariantViolationException">
         /// Виникає, якщо набір містить дублікати ідентифікаторів.
@@ -337,6 +375,8 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
                     OperationType.Restore
                 );
             }
+
+            EnsureExpirationFits(createdAt, totalBlockedMinutes, OperationType.Restore);
 
             return new UserRestrictionSession(
                 userRestrictionSessionId,
@@ -483,6 +523,13 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         ///
         /// (The operation timestamp used to validate chronological order.)
         /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Захисна перевірка даних або часу виявила неузгодженість; зокрема, сумарна
+        /// тривалість не вміщується в діапазон DateTimeOffset після створення сесії.
+        ///
+        /// (A data or time guard detected inconsistency; in particular, the total
+        /// duration does not fit in the DateTimeOffset range after session creation.)
+        /// </exception>
         internal void ValidateCanAddRestrictions(
             IReadOnlyCollection<UserRestriction> userRestrictions,
             DateTimeOffset now)
@@ -513,6 +560,13 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         ///
         /// (The operation timestamp used to revalidate chronological order.)
         /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Захисна перевірка даних або часу виявила неузгодженість; зокрема, сумарна
+        /// тривалість не вміщується в діапазон DateTimeOffset після створення сесії.
+        ///
+        /// (A data or time guard detected inconsistency; in particular, the total
+        /// duration does not fit in the DateTimeOffset range after session creation.)
+        /// </exception>
         internal void AddRestrictions(IReadOnlyCollection<UserRestriction> userRestrictions, DateTimeOffset now)
         {
             var addition = PrepareAddition(userRestrictions, now);
@@ -569,10 +623,14 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         /// (Thrown when a restriction is inactive, belongs to another user,
         /// has a different type, or duplicates an incoming or existing identifier.)
         /// </exception>
-        /// <exception cref="OverflowException">
-        /// Виникає, якщо сумарна тривалість виходить за межі Int32.
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Обов’язковий аргумент відсутній, час операції передує CreatedAt або
+        /// розрахований кінець оновленої сесії виходить за допустимий діапазон
+        /// DateTimeOffset.
         ///
-        /// (Thrown when the total restriction duration is outside the Int32 range.)
+        /// (A required argument is missing, the operation time precedes CreatedAt, or the
+        /// calculated updated session expiration exceeds the supported DateTimeOffset
+        /// range.)
         /// </exception>
         private (
             IReadOnlyCollection<UserRestrictionId> NewRestrictionIds,
@@ -695,6 +753,8 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
             }
 
             var updatedTotalBlockedMinutes = checked(TotalBlockedMinutes + addedBlockedMinutes);
+
+            EnsureExpirationFits(CreatedAt, updatedTotalBlockedMinutes, OperationType.Update);
 
             return (newRestrictionIds, updatedTotalBlockedMinutes);
         }
@@ -819,6 +879,15 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         ///
         /// (The fixed operation timestamp.)
         /// </param>
+        /// <remarks>
+        /// Після вилучення всіх обмежень дозволений тимчасовий стан порожньої сесії з
+        /// нульовою тривалістю. Зовнішній сценарій має вилучити таку сесію з активного
+        /// агрегату.
+        ///
+        /// (Removing every restriction permits a transient empty session with zero
+        /// duration. The enclosing operation must remove that session from the active
+        /// aggregate.)
+        /// </remarks>
         internal void RemoveRestrictions(IReadOnlyCollection<UserRestriction> userRestrictions, DateTimeOffset now)
         {
             var removal = PrepareRemoval(userRestrictions, now);
@@ -1082,7 +1151,7 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
         }
         #endregion
 
-        #region Behavior
+        #region Helpers
         /// <summary>
         /// Перевіряє, чи містить сесія точно переданий набір
         /// ідентифікаторів активних обмежень.
@@ -1134,6 +1203,57 @@ namespace Authorization.Domain.Users.Entities.UsersRestrictionSession
 
             return identifiers.Count == _activeRestrictionIds.Count &&
                 _activeRestrictionIds.SetEquals(identifiers);
+        }
+
+        /// <summary>
+        /// До зміни стану перевіряє, що додавання сумарної тривалості до часу створення
+        /// не перевищить DateTimeOffset.MaxValue.
+        ///
+        /// (Before changing state, checks that adding the total duration to the creation
+        /// time will not exceed DateTimeOffset.MaxValue.)
+        /// </summary>
+        /// <remarks>
+        /// Перевірка розрахована на часові значення UTC, які використовує сценарій.
+        /// Кінець рівно в MaxValue допустимий.
+        ///
+        /// (The check assumes the UTC timestamps used by the operation. An expiration
+        /// time exactly at MaxValue is allowed.)
+        /// </remarks>
+        /// <param name="createdAt">
+        /// Збережений час створення відповідної сутності.
+        ///
+        /// (The persisted creation time of the corresponding entity.)
+        /// </param>
+        /// <param name="totalBlockedMinutes">
+        /// Тривалість обмеження у хвилинах.
+        ///
+        /// (The restriction duration in minutes.)
+        /// </param>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Тривалість виходить за доступний діапазон часу після createdAt.
+        ///
+        /// (The duration exceeds the available time range after createdAt.)
+        /// </exception>
+        private static void EnsureExpirationFits(
+            DateTimeOffset createdAt,
+            int totalBlockedMinutes,
+            OperationType operationType)
+        {
+            var duration = TimeSpan.FromMinutes(totalBlockedMinutes);
+
+            if (DateTimeOffset.MaxValue - createdAt < duration)
+            {
+                throw DomainDataInconsistencyException.ValueOutOfRange<UserRestrictionSession>(
+                    nameof(totalBlockedMinutes),
+                    totalBlockedMinutes,
+                    operationType
+                );
+            }
         }
         #endregion
     }

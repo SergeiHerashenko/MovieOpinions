@@ -140,10 +140,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
 
             var normalizedLocalPart = storedEmailLocalPart.Trim().ToLowerInvariant();
 
-            if (!string.Equals(
-                storedEmailLocalPart,
-                normalizedLocalPart,
-                StringComparison.Ordinal))
+            if (!string.Equals(storedEmailLocalPart, normalizedLocalPart, StringComparison.Ordinal))
             {
                 throw DomainDataInconsistencyException.InvalidFieldFormat<EmailLocalPart>(
                     nameof(Value),
@@ -156,10 +153,12 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object> GetEqualityComponents()
         {
             yield return Value;
         }
+        #endregion
     }
 }

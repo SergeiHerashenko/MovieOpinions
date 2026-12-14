@@ -26,6 +26,11 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.National
         private sealed class TooShortNationalNumberRule
             : IValidationRule<NationalNumberValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Мінімальна кількість ASCII-цифр національної частини: 4.
+            ///
+            /// (The minimum count of ASCII digits in the national number: 4.)
+            /// </summary>
             private const int MIN_LENGTH_PHONE_NATIONAL_NUMBER = 4;
 
             /// <inheritdoc/>

@@ -84,10 +84,12 @@ namespace Authorization.Domain.Common.ValueObjects.LoginUser
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return Email;
         }
+        #endregion
     }
 }

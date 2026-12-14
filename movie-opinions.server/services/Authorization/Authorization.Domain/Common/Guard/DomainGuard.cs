@@ -95,7 +95,9 @@ namespace Authorization.Domain.Common.Guard
             where TContext : class
         {
             if (actual.Value >= minimum.Value)
+            {
                 return;
+            }
 
             throw DomainDataInconsistencyException.ValueOutOfRange<TContext>(
                 actual.FieldName,

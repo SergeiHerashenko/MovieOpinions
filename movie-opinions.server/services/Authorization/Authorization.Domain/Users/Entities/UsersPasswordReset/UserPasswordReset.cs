@@ -130,10 +130,11 @@ namespace Authorization.Domain.Users.Entities.UsersPasswordReset
         ///
         /// (Captured timestamp of the operation being performed.)
         /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Додавання тривалості потоку виходить за допустимі межі DateTimeOffset.
+        /// <exception cref="DomainDataInconsistencyException">
+        /// Строк дії запиту не вміщується в допустимий діапазон DateTimeOffset після now.
         ///
-        /// (Adding the flow lifetime exceeds the supported DateTimeOffset range.)
+        /// (The request lifetime does not fit in the supported DateTimeOffset range after
+        /// now.)
         /// </exception>
         private UserPasswordReset(
             UserPasswordResetId userPasswordResetId,
@@ -142,6 +143,15 @@ namespace Authorization.Domain.Users.Entities.UsersPasswordReset
             DateTimeOffset now)
             : base(userPasswordResetId, now)
         {
+            if (DateTimeOffset.MaxValue - now < TimeSpan.FromMinutes(EXPIRATION_TIME_IN_MINUTES))
+            {
+                throw DomainDataInconsistencyException.ValueOutOfRange<UserPasswordReset>(
+                    nameof(now),
+                    now,
+                    OperationType.Create
+                );
+            }
+
             UserId = userId;
             PasswordResetFlowToken = passwordResetFlowToken;
             ExpiresAt = now.Add(TimeSpan.FromMinutes(EXPIRATION_TIME_IN_MINUTES));
@@ -174,14 +184,11 @@ namespace Authorization.Domain.Users.Entities.UsersPasswordReset
         /// (Created password reset entity.)
         /// </returns>
         /// <exception cref="DomainDataInconsistencyException">
-        /// Ідентифікатор користувача відсутній.
+        /// Ідентифікатор користувача відсутній або строк дії запиту не вміщується в
+        /// допустимий діапазон DateTimeOffset після now.
         ///
-        /// (The user identifier is missing.)
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Додавання тривалості потоку виходить за допустимі межі DateTimeOffset.
-        ///
-        /// (Adding the flow lifetime exceeds the supported DateTimeOffset range.)
+        /// (The user identifier is missing, or the request lifetime does not fit in the
+        /// supported DateTimeOffset range after now.)
         /// </exception>
         internal static UserPasswordReset Create(UserId userId, DateTimeOffset now)
         {
@@ -790,7 +797,7 @@ namespace Authorization.Domain.Users.Entities.UsersPasswordReset
         }
         #endregion
 
-        #region Behavior
+        #region Helpers
         /// <summary>
         /// Перевіряє нижню часову межу операції, визначеність поточного статусу та вимогу
         /// стану Active.

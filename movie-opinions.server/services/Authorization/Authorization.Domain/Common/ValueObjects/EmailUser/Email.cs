@@ -46,9 +46,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         ///
         /// (The validated canonical domain part.)
         /// </param>
-        private Email(
-            EmailLocalPart emailLocalPart,
-            EmailDomainPart emailDomainPart)
+        private Email(EmailLocalPart emailLocalPart, EmailDomainPart emailDomainPart)
         {
             EmailLocalPart = emailLocalPart;
             EmailDomainPart = emailDomainPart;
@@ -208,6 +206,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
             return (email[..separatorIndex], email[(separatorIndex + 1)..]);
         }
 
+        #region Queries
         /// <summary>
         /// Повертає повне канонічне представлення email-адреси.
         ///
@@ -223,12 +222,15 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser
         {
             return $"{EmailLocalPart.Value}@{EmailDomainPart.Value}";
         }
+        #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object?> GetEqualityComponents()
         {
             yield return EmailLocalPart;
             yield return EmailDomainPart;
         }
+        #endregion
     }
 }

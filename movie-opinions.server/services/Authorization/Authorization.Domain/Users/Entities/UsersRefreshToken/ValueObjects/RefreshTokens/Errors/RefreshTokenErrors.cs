@@ -12,6 +12,21 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
     /// </summary>
     public static class RefreshTokenErrors
     {
+        /// <summary>
+        /// Створює очікувану помилку для випадку відсутнього значення refresh-токена.
+        ///
+        /// (Creates an expected error for a missing refresh token.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error Empty<TType>()
             => new(
                 DomainErrorCodes.RefreshToken.Empty,
@@ -20,6 +35,22 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку неправильної довжини переданого
+        /// refresh-токена.
+        ///
+        /// (Creates an expected error for an invalid supplied refresh token length.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error InvalidParseLength<TType>()
             => new(
                 DomainErrorCodes.RefreshToken.InvalidParseLength,
@@ -28,6 +59,22 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку неправильного Base64-формату
+        /// refresh-токена.
+        ///
+        /// (Creates an expected error for an invalid refresh token Base64 format.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Validation зі стабільним доменним кодом.
+        ///
+        /// (An error in the Validation category with a stable domain code.)
+        /// </returns>
         public static Error InvalidParseFormat<TType>()
             => new(
                 DomainErrorCodes.RefreshToken.InvalidParseFormat,
@@ -36,6 +83,21 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
                 ErrorType.Validation
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку завершення строку дії refresh-токена.
+        ///
+        /// (Creates an expected error for an expired refresh token.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Forbidden зі стабільним доменним кодом.
+        ///
+        /// (An error in the Forbidden category with a stable domain code.)
+        /// </returns>
         public static Error ExpiredToken<TType>()
             => new(
                 DomainErrorCodes.RefreshToken.ExpiredToken,
@@ -44,6 +106,23 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
                 ErrorType.Forbidden
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку спроби прострочити refresh-токен до
+        /// завершення його строку.
+        ///
+        /// (Creates an expected error for an attempt to expire a refresh token before its
+        /// lifetime has elapsed.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії Forbidden зі стабільним доменним кодом.
+        ///
+        /// (An error in the Forbidden category with a stable domain code.)
+        /// </returns>
         public static Error UnexpiredToken<TType>()
             => new(
                 DomainErrorCodes.RefreshToken.UnexpiredToken,
@@ -52,6 +131,23 @@ namespace Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.Ref
                 ErrorType.Forbidden
             );
 
+        /// <summary>
+        /// Створює очікувану помилку для випадку відсутності токена в поточній колекції
+        /// користувача.
+        ///
+        /// (Creates an expected error for a token missing from the current user
+        /// collection.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Доменний тип, для якого формується результат або діагностика.
+        ///
+        /// (The domain type for which the result or diagnostics is created.)
+        /// </typeparam>
+        /// <returns>
+        /// Помилка категорії NotFound зі стабільним доменним кодом.
+        ///
+        /// (An error in the NotFound category with a stable domain code.)
+        /// </returns>
         public static Error NotFoundToken<TType>()
             => new(
                 DomainErrorCodes.RefreshToken.NotFoundToken,

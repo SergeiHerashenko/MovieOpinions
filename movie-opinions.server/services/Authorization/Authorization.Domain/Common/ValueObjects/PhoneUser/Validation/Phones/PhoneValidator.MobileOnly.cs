@@ -9,10 +9,19 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
 {
     internal static partial class PhoneValidator
     {
+        /// <summary>
+        /// Правило створення нового номера: дозволяє лише однозначно мобільні номери за
+        /// поточним каталогом.
+        ///
+        /// (A new-number creation rule that allows only unambiguously mobile numbers
+        /// according to the current catalog.)
+        /// </summary>
         private sealed class MobileOnlyPhoneRule : IValidationRule<PhoneValidationData, ValidationFailure>
         {
+            /// <inheritdoc/>
             public ValidationPriority Priority => ValidationPriority.BusinessRule;
 
+            /// <inheritdoc/>
             public ValidationResult<ValidationFailure> Validate(PhoneValidationData data)
             {
                 if (string.IsNullOrWhiteSpace(data.NationalNumber) || string.IsNullOrWhiteSpace(data.CountryCode))
@@ -28,10 +37,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.Phones
                     );
                 }
 
-                var isMobile = PhoneMobilePatternsCatalog.IsUnambiguouslyMobile(
-                    data.CountryCode,
-                    data.NationalNumber
-                );
+                var isMobile = PhoneMobilePatternsCatalog.IsUnambiguouslyMobile(data.CountryCode, data.NationalNumber);
 
                 if (isMobile)
                 {

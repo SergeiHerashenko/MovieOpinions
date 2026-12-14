@@ -21,6 +21,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
     /// </summary>
     internal static partial class EmailValidator
     {
+        #region Rules
         /// <summary>
         /// Містить упорядкований набір правил загальної
         /// структури email-адреси.
@@ -36,7 +37,9 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
                 new TooLongEmailRule()
             ]
         );
+        #endregion
 
+        #region Validation
         /// <summary>
         /// Перевіряє загальну структуру email-адреси та формує
         /// результат із доменною помилкою, якщо виявлено порушення.
@@ -123,7 +126,9 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
 
             return DomainValidationExecutor.ValidateForException(_validation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Об’єднує повне значення email-адреси та тип доменної операції
         /// у дані для виконання правил валідації.
@@ -131,6 +136,21 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
         /// (Combines the complete email-address value and domain operation type
         /// into the data used by validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="value">
+        /// Значення, яке перевіряється або зберігається відповідною операцією.
+        ///
+        /// (The value validated or stored by the corresponding operation.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static EmailValidationData BuildData(
             OperationType operationType,
             string value)
@@ -141,5 +161,6 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.Emails
                 Value = value
             };
         }
+        #endregion
     }
 }

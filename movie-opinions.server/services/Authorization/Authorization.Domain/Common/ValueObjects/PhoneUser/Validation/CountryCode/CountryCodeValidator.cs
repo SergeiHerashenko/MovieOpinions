@@ -22,6 +22,7 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
     /// </summary>
     internal static partial class CountryCodeValidator
     {
+        #region Rules
         /// <summary>
         /// Містить упорядкований набір правил валідації
         /// міжнародного телефонного коду.
@@ -37,7 +38,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
                 new TooShortCountryCodeRule()
             ]
         );
+        #endregion
 
+        #region Validation
         /// <summary>
         /// Перевіряє телефонний код країни та формує результат
         /// із доменною помилкою, якщо виявлено порушення.
@@ -120,7 +123,9 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
 
             return DomainValidationExecutor.ValidateForException(_validation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Об’єднує значення телефонного коду країни та тип доменної
         /// операції у дані для виконання правил валідації.
@@ -128,6 +133,21 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
         /// (Combines the country calling code and domain operation type
         /// into the data used by validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="value">
+        /// Значення, яке перевіряється або зберігається відповідною операцією.
+        ///
+        /// (The value validated or stored by the corresponding operation.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static CountryCodeValidationData BuildData(OperationType operationType, string value)
         {
             return new CountryCodeValidationData()
@@ -136,5 +156,6 @@ namespace Authorization.Domain.Common.ValueObjects.PhoneUser.Validation.CountryC
                 Value = value
             };
         }
+        #endregion
     }
 }

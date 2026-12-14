@@ -23,6 +23,11 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.DomainPa
         /// </summary>
         private sealed class TooLongEmailDomainRule : IValidationRule<EmailDomainValidationData, ValidationFailure>
         {
+            /// <summary>
+            /// Максимальна довжина доменної частини: 253 символи.
+            ///
+            /// (The maximum domain-part length: 253 characters.)
+            /// </summary>
             private const int MAX_LENGTH_EMAIL_DOMAIN = 253;
 
             /// <inheritdoc/>

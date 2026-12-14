@@ -22,6 +22,18 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
         /// <inheritdoc/>
         public override UserActionType ActionType => UserActionType.ChangePassword;
 
+        /// <summary>
+        /// Зберігає підготовлені значення без повторної валідації; перевірки виконує
+        /// відповідна фабрика.
+        ///
+        /// (Stores prepared values without revalidating them; the corresponding factory
+        /// performs validation.)
+        /// </summary>
+        /// <param name="newPassword">
+        /// Підготовлений хеш нового пароля.
+        ///
+        /// (The prepared hash of the new password.)
+        /// </param>
         private ChangePasswordAction(Password newPassword)
         {
             NewPassword = newPassword;
@@ -92,10 +104,12 @@ namespace Authorization.Domain.Users.Entities.UsersPendingAction.Actions
         }
         #endregion
 
+        #region Equality
         /// <inheritdoc/>
         public override IEnumerable<object> GetEqualityComponents()
         {
             yield return NewPassword;
         }
+        #endregion
     }
 }

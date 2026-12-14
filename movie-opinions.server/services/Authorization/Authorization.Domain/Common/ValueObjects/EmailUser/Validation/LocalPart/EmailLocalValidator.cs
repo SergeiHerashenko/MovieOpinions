@@ -22,6 +22,7 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
     /// </summary>
     internal static partial class EmailLocalValidator
     {
+        #region Rules
         /// <summary>
         /// Містить упорядкований набір структурних правил
         /// локальної частини email-адреси.
@@ -37,7 +38,9 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
                 new TooShortEmailLocalRule()
             ]
         );
+        #endregion
 
+        #region Validation
         /// <summary>
         /// Перевіряє локальну частину email-адреси та формує результат
         /// із доменною помилкою, якщо виявлено порушення.
@@ -122,7 +125,9 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
 
             return DomainValidationExecutor.ValidateForException(_validation, data);
         }
+        #endregion
 
+        #region Helpers
         /// <summary>
         /// Об’єднує вхідні значення локальної частини email-адреси та тип операції
         /// у дані для виконання правил валідації.
@@ -130,6 +135,21 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
         /// (Combines the incoming email local part values and operation type
         /// into the data used by validation rules.)
         /// </summary>
+        /// <param name="operationType">
+        /// Тип доменної операції для діагностики.
+        ///
+        /// (The domain operation type used in diagnostics.)
+        /// </param>
+        /// <param name="value">
+        /// Значення, яке перевіряється або зберігається відповідною операцією.
+        ///
+        /// (The value validated or stored by the corresponding operation.)
+        /// </param>
+        /// <returns>
+        /// Об’єкт даних валідації зі значеннями та контекстом операції.
+        ///
+        /// (The validation data object containing values and the operation context.)
+        /// </returns>
         private static EmailLocalValidationData BuildData(OperationType operationType, string value)
         {
             return new EmailLocalValidationData()
@@ -138,5 +158,6 @@ namespace Authorization.Domain.Common.ValueObjects.EmailUser.Validation.LocalPar
                 Value = value
             };
         }
+        #endregion
     }
 }
