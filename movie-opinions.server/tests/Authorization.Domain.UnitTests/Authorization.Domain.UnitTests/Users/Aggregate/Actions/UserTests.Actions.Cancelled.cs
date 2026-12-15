@@ -29,11 +29,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
 
             Assert.NotSame(action.ConfirmationToken, suppliedToken);
 
-            FlowSuccess(user.CancelledAction(
-                suppliedToken,
-                suppliedId,
-                now)
-            );
+            FlowSuccess(user.CancelledAction(suppliedToken, suppliedId, now));
 
             Assert.False(user.IsAction);
             Assert.False(user.IsDeleted);
@@ -48,7 +44,9 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             Assert.Equal(TokenStatus.Active, token.TokenStatus);
             Assert.Same(session, Assert.Single(user.RestrictionSessions));
             Assert.Equal(now, user.UpdatedAt);
+
             var change = Assert.IsType<UserPendingActionUpdated>(Assert.Single(FlowChildChanges(user)));
+
             Assert.Same(action, change.UserPendingAction);
             Assert.Equal(now, change.Now);
             Assert.Equal(now, change.OccurredOn);
@@ -57,11 +55,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var before = new FlowSnapshot(user, action);
 
             FlowFailure(
-                user.CancelledAction(
-                    suppliedToken,
-                    suppliedId,
-                    now
-                ),
+                user.CancelledAction(suppliedToken, suppliedId, now),
                 "PENDING_ACTION.EMPTY_ACTION",
                 ErrorType.NotFound
             );
@@ -78,11 +72,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var before = new FlowSnapshot(user);
 
             FlowFailure(
-                user.CancelledAction(
-                    FlowConfirmation(),
-                    UserPendingActionId.Restore(FlowGuid(104)),
-                    FlowTime
-                ),
+                user.CancelledAction(FlowConfirmation(), UserPendingActionId.Restore(FlowGuid(104)), FlowTime),
                 "PENDING_ACTION.EMPTY_ACTION",
                 ErrorType.NotFound
             );
@@ -165,24 +155,17 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var action = data.AddAction();
             var user = data.Restore();
 
-            FlowMakeActionTerminal(
-                action,
-                status
-            );
+            FlowMakeActionTerminal(action, status);
 
-            var before = new FlowSnapshot(
-                user,
-                action
-            );
+            var before = new FlowSnapshot(user, action);
 
             var now = status == ActionStatus.Expired ? action.ExpiresAt : FlowTime;
 
-            var exception = Assert.Throws<DomainInvariantViolationException>(() => user.CancelledAction(action.ConfirmationToken, action.Id, now));
-
-            FlowInvariant(
-                exception,
-                "UserPendingAction"
+            var exception = Assert.Throws<DomainInvariantViolationException>(
+                () => user.CancelledAction(action.ConfirmationToken, action.Id, now)
             );
+
+            FlowInvariant(exception, "UserPendingAction");
 
             before.AssertUnchanged();
         }
@@ -194,19 +177,20 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData(2, true)]
         [InlineData(3, false)]
         [InlineData(3, true)]
-        public void CancelledAction_NullArguments_PrecedeTimeAndAccessChecks(
-            int mask,
-            bool invalidTime)
+        public void CancelledAction_NullArguments_PrecedeTimeAndAccessChecks(int mask, bool invalidTime)
         {
             var user = FlowAccessState(1).Restore();
             var before = new FlowSnapshot(user);
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() => user.CancelledAction((mask & 1) != 0 ? null! : FlowConfirmation(), (mask & 2) != 0 ? null! : UserPendingActionId.Restore(FlowGuid(104)), invalidTime ? FlowTime.AddTicks(-1) : FlowTime));
-
-            FlowEmpty(
-                exception,
-                (mask & 1) != 0 ? "confirmationToken" : "actionId"
+            var exception = Assert.Throws<DomainDataInconsistencyException>(
+                () => user.CancelledAction(
+                    (mask & 1) != 0 ? null! : FlowConfirmation(),
+                    (mask & 2) != 0 ? null! : UserPendingActionId.Restore(FlowGuid(104)),
+                    invalidTime ? FlowTime.AddTicks(-1) : FlowTime
+                )
             );
+
+            FlowEmpty(exception, (mask & 1) != 0 ? "confirmationToken" : "actionId");
 
             before.AssertUnchanged();
         }
@@ -248,11 +232,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var user = data.Restore();
             var now = type == RestrictionType.Ban ? FlowTime.AddMinutes(10) : FlowTime;
 
-            FlowSuccess(user.CancelledAction(
-                action.ConfirmationToken,
-                action.Id,
-                now)
-            );
+            FlowSuccess(user.CancelledAction(action.ConfirmationToken, action.Id, now));
 
             Assert.Single(user.RestrictionSessions);
         }
@@ -271,9 +251,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var events = user.DomainEvents.ToArray();
 
             FlowSuccess(user.CancelledAction(action.ConfirmationToken, action.Id, FlowTime));
-
             FlowSameItems(changes, FlowChildChanges(user).Take(changes.Length));
-
             FlowSameItems(events, user.DomainEvents);
 
             Assert.Equal(changes.Length + 1, FlowChildChanges(user).Count);

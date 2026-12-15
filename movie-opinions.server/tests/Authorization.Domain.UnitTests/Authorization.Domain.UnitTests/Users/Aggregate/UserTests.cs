@@ -220,7 +220,9 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         {
             var user = User.Create(CreateEmailLogin(), CreatePassword(), T0);
 
-            Assert.Throws<NotSupportedException>(() => ((ICollection<UserRestrictionSession>)user.RestrictionSessions).Clear());
+            Assert.Throws<NotSupportedException>(
+                () => ((ICollection<UserRestrictionSession>)user.RestrictionSessions).Clear()
+            );
             Assert.Empty(user.RestrictionSessions);
         }
         #endregion

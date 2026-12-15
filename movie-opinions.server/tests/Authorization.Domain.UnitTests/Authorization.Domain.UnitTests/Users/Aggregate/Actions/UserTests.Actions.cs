@@ -18,11 +18,8 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         #region Pending action request helpers
         // Вибір операції не формує очікуваний результат — очікування задані окремо в тестах.
         // Operation selection does not construct expected results; tests state expectations separately.
-        private static Result<UserPendingAction> FlowRequest(
-            User user,
-            int kind,
-            DateTimeOffset now) =>
-            kind switch
+        private static Result<UserPendingAction> FlowRequest(User user, int kind, DateTimeOffset now)
+            => kind switch
             {
                 0 => user.RequestLoginChange(FlowLogin("next@example.com"), now),
 
@@ -38,15 +35,12 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 _ => throw new ArgumentOutOfRangeException(nameof(kind)),
             };
 
-        private static void FlowRequestEvent(
-            User user,
-            UserPendingAction action,
-            int kind,
-            DateTimeOffset now)
+        private static void FlowRequestEvent(User user, UserPendingAction action, int kind, DateTimeOffset now)
         {
             if (kind == 0)
             {
                 var ev = Assert.IsType<UserLoginChangeRequestedEvent>(Assert.Single(user.DomainEvents));
+
                 Assert.Same(user.Id, ev.UserId);
                 Assert.Equal(action.Id, ev.UserPendingActionId);
                 Assert.Same(user.Login, ev.CurrentLogin);
@@ -58,6 +52,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             else if (kind == 1)
             {
                 var ev = Assert.IsType<UserPasswordChangeRequestedEvent>(Assert.Single(user.DomainEvents));
+
                 Assert.Same(user.Id, ev.UserId);
                 Assert.Equal(action.Id, ev.UserPendingActionId);
                 Assert.Same(user.Login, ev.Login);
@@ -68,6 +63,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             else
             {
                 var ev = Assert.IsType<UserAccountDeletionRequestedEvent>(Assert.Single(user.DomainEvents));
+
                 Assert.Same(user.Id, ev.UserId);
                 Assert.Equal(action.Id, ev.UserPendingActionId);
                 Assert.Same(user.Login, ev.Login);
@@ -77,23 +73,15 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             }
         }
 
-        private static void FlowMakeActionTerminal(
-            UserPendingAction action,
-            ActionStatus status)
+        private static void FlowMakeActionTerminal(UserPendingAction action, ActionStatus status)
         {
             if (status == ActionStatus.Confirmed)
             {
-                action.MarkAsConfirmed(
-                    action.ConfirmationToken,
-                    action.CreatedAt
-                );
+                action.MarkAsConfirmed(action.ConfirmationToken, action.CreatedAt);
             }
             else if (status == ActionStatus.Cancelled)
             {
-                action.MarkAsCancelled(
-                    action.ConfirmationToken,
-                    action.CreatedAt
-                );
+                action.MarkAsCancelled(action.ConfirmationToken, action.CreatedAt);
             }
             else
             {
@@ -114,11 +102,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var user = data.Restore();
             var now = FlowTime.AddMinutes(1).ToOffset(TimeSpan.FromHours(2));
 
-            var result = FlowRequest(
-                user,
-                kind,
-                now
-            );
+            var result = FlowRequest(user, kind, now);
 
             FlowSuccess(result);
 
@@ -138,26 +122,27 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             Assert.Null(action.ConfirmationTime);
             Assert.Null(action.ExpiredAt);
             Assert.Null(action.CancelledTime);
-            Assert.Equal(kind == 0 ? UserActionType.ChangeLogin : kind == 1 ? UserActionType.ChangePassword : UserActionType.DeleteUser, action.UserAction.ActionType);
-            Assert.Equal(kind == 0 ? "next@example.com" : kind == 1 ? "NEW.HASH" : "Close account", action.UserAction.Value);
+            Assert.Equal(
+                kind == 0
+                    ? UserActionType.ChangeLogin : kind == 1
+                    ? UserActionType.ChangePassword : UserActionType.DeleteUser,
+                action.UserAction.ActionType
+            );
+            Assert.Equal(
+                kind == 0 ? "next@example.com" : kind == 1 ? "NEW.HASH" : "Close account",
+                action.UserAction.Value
+            );
             Assert.Equal(now, user.UpdatedAt);
+
             var change = Assert.IsType<UserPendingActionCreated>(Assert.Single(FlowChildChanges(user)));
+
             Assert.Same(action, change.UserPendingAction);
             Assert.Equal(now, change.Now);
             Assert.Equal(now, change.OccurredOn);
 
-            FlowRequestEvent(
-                user,
-                action,
-                kind,
-                now
-            );
+            FlowRequestEvent(user, action, kind, now);
 
-            FlowSuccess(user.CancelledAction(
-                action.ConfirmationToken,
-                action.Id,
-                now)
-            );
+            FlowSuccess(user.CancelledAction(action.ConfirmationToken, action.Id, now));
 
             Assert.False(user.IsAction);
         }
@@ -174,34 +159,23 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData(2, 2)]
         public void RequestPendingAction_ActiveActionOfAnyType_ReturnsConflictWithoutReplacement(
             int oldKind,
-            int newKind
-        )
+            int newKind)
         {
             var data = new FlowState();
             var old = data.AddAction(oldKind);
             var user = data.Restore();
 
-            var before = new FlowSnapshot(
-                user,
-                old
-            );
+            var before = new FlowSnapshot(user, old);
 
             FlowFailure(
-                FlowRequest(
-                    user,
-                    newKind,
-                    FlowTime
-                ),
+                FlowRequest(user, newKind, FlowTime),
                 "PENDING_ACTION.ACTION_ALREADY_EXISTS",
                 ErrorType.Conflict
             );
+
             before.AssertUnchanged();
 
-            FlowSuccess(user.CancelledAction(
-                old.ConfirmationToken,
-                old.Id,
-                FlowTime)
-            );
+            FlowSuccess(user.CancelledAction(old.ConfirmationToken, old.Id, FlowTime));
         }
 
         [Theory]
@@ -235,32 +209,20 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         public void RequestPendingAction_ExpirationBoundary_ReplacesOnlyElapsedAction(
             int oldKind,
             int newKind,
-            long ticks
-        )
+            long ticks)
         {
             var data = new FlowState();
             var old = data.AddAction(oldKind);
             var user = data.Restore();
             var now = old.ExpiresAt.AddTicks(ticks);
 
-            var before = new FlowSnapshot(
-                user,
-                old
-            );
+            var before = new FlowSnapshot(user, old);
 
-            var result = FlowRequest(
-                user,
-                newKind,
-                now
-            );
+            var result = FlowRequest(user, newKind, now);
 
             if (ticks < 0)
             {
-                FlowFailure(
-                    result,
-                    "PENDING_ACTION.ACTION_ALREADY_EXISTS",
-                    ErrorType.Conflict
-                );
+                FlowFailure(result, "PENDING_ACTION.ACTION_ALREADY_EXISTS", ErrorType.Conflict);
 
                 before.AssertUnchanged();
 
@@ -278,35 +240,24 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             Assert.Equal(ActionStatus.Active, replacement.Status);
             Assert.Equal(now.AddMinutes(30), replacement.ExpiresAt);
             Assert.Equal(2, FlowChildChanges(user).Count);
+
             var updated = Assert.IsType<UserPendingActionUpdated>(FlowChildChanges(user)[0]);
+
             Assert.Same(old, updated.UserPendingAction);
             Assert.Equal(now, updated.Now);
             Assert.Same(replacement, Assert.IsType<UserPendingActionCreated>(FlowChildChanges(user)[1]).UserPendingAction);
 
-            FlowRequestEvent(
-                user,
-                replacement,
-                newKind,
-                now
-            );
+            FlowRequestEvent(user, replacement, newKind, now);
 
             Assert.Equal(now, user.UpdatedAt);
 
             FlowFailure(
-                user.CancelledAction(
-                    old.ConfirmationToken,
-                    old.Id,
-                    now
-                ),
+                user.CancelledAction(old.ConfirmationToken, old.Id, now),
                 "PENDING_ACTION.NOT_FOUND_ACTION",
                 ErrorType.NotFound
             );
 
-            FlowSuccess(user.CancelledAction(
-                replacement.ConfirmationToken,
-                replacement.Id,
-                now)
-            );
+            FlowSuccess(user.CancelledAction(replacement.ConfirmationToken, replacement.Id, now));
         }
 
         [Theory]
@@ -319,32 +270,21 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData(2, ActionStatus.Confirmed)]
         [InlineData(2, ActionStatus.Cancelled)]
         [InlineData(2, ActionStatus.Expired)]
-        public void RequestPendingAction_TerminalAttachedAction_ThrowsWithoutChanges(
-            int kind,
-            ActionStatus status)
+        public void RequestPendingAction_TerminalAttachedAction_ThrowsWithoutChanges(int kind, ActionStatus status)
         {
             var data = new FlowState();
             var action = data.AddAction();
             var user = data.Restore();
 
-            FlowMakeActionTerminal(
-                action,
-                status
-            );
+            FlowMakeActionTerminal(action, status);
 
-            var before = new FlowSnapshot(
-                user,
-                action
-            );
+            var before = new FlowSnapshot(user, action);
 
             var now = status == ActionStatus.Expired ? action.ExpiresAt : FlowTime;
 
             var exception = Assert.Throws<DomainInvariantViolationException>(() => FlowRequest(user, kind, now));
 
-            FlowInvariant(
-                exception,
-                "UserPendingAction"
-            );
+            FlowInvariant(exception, "UserPendingAction");
 
             before.AssertUnchanged();
         }
@@ -380,10 +320,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var old = hasAction ? data.AddAction() : null;
             var user = data.Restore();
 
-            var before = new FlowSnapshot(
-                user,
-                old
-            );
+            var before = new FlowSnapshot(user, old);
 
             var equivalent = FlowLogin();
 
@@ -406,10 +343,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var user = new FlowState().Restore();
             var login = phone ? FlowPhoneLogin() : FlowLogin("serhii@mail.ru");
 
-            var result = user.RequestLoginChange(
-                login,
-                FlowTime
-            );
+            var result = user.RequestLoginChange(login, FlowTime);
 
             FlowSuccess(result);
 
@@ -426,12 +360,11 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var user = FlowAccessState(1).Restore();
             var before = new FlowSnapshot(user);
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() => user.RequestLoginChange(null!, invalidTime ? FlowTime.AddTicks(-1) : FlowTime));
-
-            FlowEmpty(
-                exception,
-                "newLogin"
+            var exception = Assert.Throws<DomainDataInconsistencyException>(
+                () => user.RequestLoginChange(null!, invalidTime ? FlowTime.AddTicks(-1) : FlowTime)
             );
+
+            FlowEmpty(exception, "newLogin");
 
             before.AssertUnchanged();
         }
@@ -441,9 +374,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData("", "No deletion reason was provided.")]
         [InlineData(" ", "No deletion reason was provided.")]
         [InlineData(" Close account ", "Close account")]
-        public void RequestAccountDeletion_OptionalReason_NormalizesThroughDeletionReason(
-            string? raw,
-            string expected)
+        public void RequestAccountDeletion_OptionalReason_NormalizesThroughDeletionReason(string? raw, string expected)
         {
             var user = new FlowState().Restore();
 
@@ -466,25 +397,21 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var user = data.Restore();
             var before = new FlowSnapshot(user, old);
 
-            var result = user.RequestAccountDeletion(
-                new string('x', length),
-                old.ExpiresAt
-            );
+            var result = user.RequestAccountDeletion(new string('x', length), old.ExpiresAt);
 
             if (length == 600)
             {
                 FlowSuccess(result);
 
-                Assert.Equal(new string('x', 600), Assert.IsType<DeleteUserAction>(result.Value.UserAction).Reason.Value);
+                Assert.Equal(
+                    new string('x', 600),
+                    Assert.IsType<DeleteUserAction>(result.Value.UserAction).Reason.Value
+                );
                 Assert.Equal(ActionStatus.Expired, old.Status);
             }
             else
             {
-                FlowFailure(
-                    result,
-                    "DELETION_REASON.TOO_LONG_REASON",
-                    ErrorType.Validation
-                );
+                FlowFailure(result, "DELETION_REASON.TOO_LONG_REASON", ErrorType.Validation);
 
                 before.AssertUnchanged();
             }
@@ -533,9 +460,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData(5, "plainNewPassword")]
         [InlineData(6, "newPassword")]
         [InlineData(7, "plainNewPassword")]
-        public void RequestPasswordChange_NullArguments_ReportFirstFieldWithoutCallingVerifier(
-            int mask,
-            string field)
+        public void RequestPasswordChange_NullArguments_ReportFirstFieldWithoutCallingVerifier(int mask, string field)
         {
             var user = FlowAccessState(1).Restore();
             var calls = 0;
@@ -543,17 +468,22 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             Func<PlainPassword, PasswordHash, bool> verifier = (_, _) =>
             {
                 calls++;
+
                 return true;
             };
 
             var before = new FlowSnapshot(user);
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() => user.RequestPasswordChange((mask & 1) != 0 ? null! : FlowPlain(), (mask & 2) != 0 ? null! : FlowPassword("NEW.HASH"), (mask & 4) != 0 ? null! : verifier, FlowTime.AddTicks(-1)));
-
-            FlowEmpty(
-                exception,
-                field
+            var exception = Assert.Throws<DomainDataInconsistencyException>(
+                () => user.RequestPasswordChange(
+                    (mask & 1) != 0 ? null! : FlowPlain(),
+                    (mask & 2) != 0 ? null! : FlowPassword("NEW.HASH"),
+                    (mask & 4) != 0 ? null! : verifier,
+                    FlowTime.AddTicks(-1)
+                )
             );
+
+            FlowEmpty(exception, field);
 
             Assert.Equal(0, calls);
 
@@ -567,14 +497,25 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var before = new FlowSnapshot(user);
             var calls = 0;
 
-            var exception = Assert.Throws<DomainInvalidOperationException>(() => user.RequestPasswordChange(FlowPlain(), FlowPassword("NEW.HASH"), (_, _) => { calls++; return false; }, FlowTime));
-
-            FlowPrecondition(
-                exception,
-                "RequestPasswordChange"
+            var exception = Assert.Throws<DomainInvalidOperationException>(
+                () => user.RequestPasswordChange(
+                    FlowPlain(),
+                    FlowPassword("NEW.HASH"),
+                    (_, _) =>
+                    {
+                        calls++;
+                        return false;
+                    },
+                    FlowTime
+                )
             );
 
-            Assert.Equal("The supplied password hash must correspond to the supplied plain password.", exception.Context["Prerequisite"]);
+            FlowPrecondition(exception, "RequestPasswordChange");
+
+            Assert.Equal(
+                "The supplied password hash must correspond to the supplied plain password.",
+                exception.Context["Prerequisite"]
+            );
             Assert.Equal(1, calls);
 
             before.AssertUnchanged();
@@ -595,16 +536,13 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
                 (_, _) =>
                 {
                     calls++;
+
                     return true;
                 },
                 FlowTime
             );
 
-            FlowFailure(
-                result,
-                "PENDING_ACTION.NO_UPDATE_NEEDED",
-                ErrorType.Conflict
-            );
+            FlowFailure(result, "PENDING_ACTION.NO_UPDATE_NEEDED", ErrorType.Conflict);
 
             Assert.Equal(2, calls);
 
@@ -621,7 +559,24 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var expected = new InvalidOperationException("Verifier failed.");
             var calls = 0;
 
-            var actual = Assert.Throws<InvalidOperationException>(() => user.RequestPasswordChange(FlowPlain(), FlowPassword("NEW.HASH"), (_, _) => { calls++; if (calls == throwOnCall) { throw expected; } return true; }, FlowTime));
+            var actual = Assert.Throws<InvalidOperationException>(
+                () => user.RequestPasswordChange(
+                    FlowPlain(),
+                    FlowPassword("NEW.HASH"),
+                    (_, _) =>
+                    {
+                        calls++;
+
+                        if (calls == throwOnCall)
+                        {
+                            throw expected;
+                        }
+
+                        return true;
+                    },
+                    FlowTime
+                )
+            );
             Assert.Same(expected, actual);
             Assert.Equal(throwOnCall, calls);
 
@@ -640,18 +595,13 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData(2, 1)]
         [InlineData(2, 2)]
         [InlineData(2, 3)]
-        public void RequestPendingAction_DeniedAccess_PrecedesOtherBusinessChecks(
-            int kind,
-            int accessState)
+        public void RequestPendingAction_DeniedAccess_PrecedesOtherBusinessChecks(int kind, int accessState)
         {
             var data = FlowAccessState(accessState);
             var action = data.AddAction();
             var user = data.Restore();
 
-            var before = new FlowSnapshot(
-                user,
-                action
-            );
+            var before = new FlowSnapshot(user, action);
 
             FlowFailure(
                 FlowRequest(user, kind, FlowTime),
@@ -678,17 +628,19 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
 
             if (invalidTime)
             {
-                Assert.Throws<DomainDataInconsistencyException>(() => user.RequestPasswordChange(FlowPlain(), FlowPassword("NEW.HASH"), verifier, FlowTime.AddTicks(-1)));
+                Assert.Throws<DomainDataInconsistencyException>(
+                    () => user.RequestPasswordChange(
+                        FlowPlain(),
+                        FlowPassword("NEW.HASH"),
+                        verifier,
+                        FlowTime.AddTicks(-1)
+                    )
+                );
             }
             else
             {
                 FlowFailure(
-                    user.RequestPasswordChange(
-                        FlowPlain(),
-                        FlowPassword("NEW.HASH"),
-                        verifier,
-                        FlowTime
-                    ),
+                    user.RequestPasswordChange(FlowPlain(), FlowPassword("NEW.HASH"), verifier, FlowTime),
                     "ACCESS_USER.USER_DELETED",
                     ErrorType.Forbidden
                 );
@@ -710,20 +662,14 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
         [InlineData(2, RestrictionType.CommentMute)]
         [InlineData(2, RestrictionType.ChatMute)]
         [InlineData(2, RestrictionType.AllMute)]
-        public void RequestPendingAction_MuteOrElapsedBan_AllowsCreation(
-            int kind,
-            RestrictionType type)
+        public void RequestPendingAction_MuteOrElapsedBan_AllowsCreation(int kind, RestrictionType type)
         {
             var data = new FlowState();
             data.AddGroup(type);
             var user = data.Restore();
             var now = type == RestrictionType.Ban ? FlowTime.AddMinutes(10) : FlowTime;
 
-            FlowSuccess(FlowRequest(
-                user,
-                kind,
-                now)
-            );
+            FlowSuccess(FlowRequest(user, kind, now));
 
             Assert.Single(user.RestrictionSessions);
         }
@@ -745,13 +691,11 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var before = new FlowSnapshot(user);
             var minimum = afterCreation ? state.UpdatedAt!.Value : state.CreatedAt;
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() => user.RequestLoginChange(FlowLogin("next@example.com"), minimum.AddTicks(-1)));
-
-            FlowRange(
-                exception,
-                afterCreation ? "UpdatedAt" : "CreatedAt",
-                minimum
+            var exception = Assert.Throws<DomainDataInconsistencyException>(
+                () => user.RequestLoginChange(FlowLogin("next@example.com"), minimum.AddTicks(-1))
             );
+
+            FlowRange(exception, afterCreation ? "UpdatedAt" : "CreatedAt", minimum);
 
             before.AssertUnchanged();
         }
@@ -773,13 +717,11 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var before = new FlowSnapshot(user);
             var minimum = afterCreation ? state.UpdatedAt!.Value : state.CreatedAt;
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() => FlowRequest(user, 1, minimum.AddTicks(-1)));
-
-            FlowRange(
-                exception,
-                afterCreation ? "UpdatedAt" : "CreatedAt",
-                minimum
+            var exception = Assert.Throws<DomainDataInconsistencyException>(
+                () => FlowRequest(user, 1, minimum.AddTicks(-1))
             );
+
+            FlowRange(exception, afterCreation ? "UpdatedAt" : "CreatedAt", minimum);
 
             before.AssertUnchanged();
         }
@@ -801,13 +743,11 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             var before = new FlowSnapshot(user);
             var minimum = afterCreation ? state.UpdatedAt!.Value : state.CreatedAt;
 
-            var exception = Assert.Throws<DomainDataInconsistencyException>(() => user.RequestAccountDeletion("Reason", minimum.AddTicks(-1)));
-
-            FlowRange(
-                exception,
-                afterCreation ? "UpdatedAt" : "CreatedAt",
-                minimum
+            var exception = Assert.Throws<DomainDataInconsistencyException>(
+                () => user.RequestAccountDeletion("Reason", minimum.AddTicks(-1))
             );
+
+            FlowRange(exception, afterCreation ? "UpdatedAt" : "CreatedAt", minimum);
 
             before.AssertUnchanged();
         }
