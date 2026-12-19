@@ -8,12 +8,37 @@ using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Services.RateLimiting
 {
+    /// <summary>
+    /// Реалізує прикладну перевірку обмежень частоти на основі контексту запиту і провайдера Rate Limiting.
+    ///
+    /// (Implements application-level rate-limit checks using request context and a rate-limiting provider.)
+    /// </summary>
     internal class RequestRateLimitService : IRequestRateLimitService
     {
         private readonly IUserContext _userContext;
         private readonly IRateLimiter _rateLimiter;
         private readonly ILogger<RequestRateLimitService> _logger;
 
+        /// <summary>
+        /// Приймає контекст запиту, провайдер обмеження частоти та журнал діагностики.
+        ///
+        /// (Accepts the request context, rate-limiting provider, and diagnostics logger.)
+        /// </summary>
+        /// <param name="userContext">
+        /// Джерело IP-адреси поточного запиту.
+        ///
+        /// (The current request IP address source.)
+        /// </param>
+        /// <param name="rateLimiter">
+        /// Провайдер перевірки обмежень частоти.
+        ///
+        /// (The rate-limit check provider.)
+        /// </param>
+        /// <param name="logger">
+        /// Журнал діагностичної інформації операції.
+        ///
+        /// (The operation diagnostics logger.)
+        /// </param>
         public RequestRateLimitService(
             IUserContext userContext,
             IRateLimiter rateLimiter,
@@ -24,6 +49,33 @@ namespace Authorization.Application.Services.RateLimiting
             _logger = logger;
         }
 
+        /// <summary>
+        /// Створює доменну IP-адресу з контексту запиту та передає дію
+        /// й ідентифікатор провайдеру обмежень.
+        ///
+        /// (Creates a domain IP address from request context and passes the action
+        /// and identifier to the rate-limiting provider.)
+        /// </summary>
+        /// <param name="action">
+        /// Тип операції, для якої застосовується обмеження.
+        ///
+        /// (The operation type to rate-limit.)
+        /// </param>
+        /// <param name="identifier">
+        /// Ідентифікатор запиту або суб’єкта дії.
+        ///
+        /// (The request or action-subject identifier.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Успіх дозволеної дії або помилки підготовки IP-адреси чи Rate Limiting.
+        ///
+        /// (Success for an allowed action or IP address preparation or rate-limit errors.)
+        /// </returns>
         public async Task<Result> EnsureAllowedAsync(
             RateLimitAction action,
             string identifier,

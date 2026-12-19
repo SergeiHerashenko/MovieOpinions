@@ -17,9 +17,4 @@
     <ProjectReference Include="..\Authorization.Domain\Authorization.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Registration\StartRegistration\WithPhone\" />
-    <Folder Include="Features\Registration\StartRegistration\WithEmail\" />
-  </ItemGroup>
-
 </Project>

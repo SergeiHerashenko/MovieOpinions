@@ -2,8 +2,38 @@ using Authorization.Domain.Common.ValueObjects.LoginUser;
 
 namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
 {
+    /// <summary>
+    /// Визначає контракт доступу до даних користувачів для сценаріїв запису.
+    ///
+    /// (Defines the user data access contract for write workflows.)
+    /// </summary>
     public interface IUserWriteRepository
     {
+        /// <summary>
+        /// Перевіряє наявність користувача із заданим доменним логіном.
+        ///
+        /// (Checks whether a user with the supplied domain login exists.)
+        /// </summary>
+        /// <param name="login">
+        /// Доменний логін користувача.
+        ///
+        /// (The domain user login.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The cancellation token.)
+        /// </param>
+        /// <returns>
+        /// true, якщо запис існує; інакше false.
+        ///
+        /// (true if the record exists; otherwise false.)
+        /// </returns>
+        /// <remarks>
+        /// Попередня перевірка не замінює остаточного забезпечення унікальності під час запису.
+        ///
+        /// (This preliminary check does not replace final uniqueness enforcement at persistence time.)
+        /// </remarks>
         Task<bool> ExistsByLoginAsync(Login login, CancellationToken cancellationToken = default);
     }
 }

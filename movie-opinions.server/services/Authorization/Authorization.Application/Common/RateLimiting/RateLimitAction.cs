@@ -1,15 +1,45 @@
 namespace Authorization.Application.Common.RateLimiting
 {
+    /// <summary>
+    /// Визначає типи прикладних дій, для яких може застосовуватися обмеження частоти.
+    ///
+    /// (Defines application actions that can be rate-limited.)
+    /// </summary>
     public enum RateLimitAction
     {
+        /// <summary>
+        /// Початок реєстрації.
+        ///
+        /// (Registration start.)
+        /// </summary>
         StartRegistration = 0,
 
+        /// <summary>
+        /// Повторне надсилання підтвердження реєстрації.
+        ///
+        /// (Resending registration confirmation.)
+        /// </summary>
         ResendRegistrationConfirmation = 1,
 
+        /// <summary>
+        /// Підтвердження реєстрації.
+        ///
+        /// (Registration confirmation.)
+        /// </summary>
         ConfirmRegistration = 2,
 
+        /// <summary>
+        /// Вхід користувача.
+        ///
+        /// (User sign-in.)
+        /// </summary>
         SignIn = 3,
 
+        /// <summary>
+        /// Оновлення refresh-токена.
+        ///
+        /// (Refresh token renewal.)
+        /// </summary>
         UpdatedRefrehToken = 4,
     }
 }
