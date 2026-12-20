@@ -38,8 +38,53 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// </remarks>
         Task<bool> ExistsByLoginAsync(Login login, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Зберігає основний запис створеного користувача.
+        ///
+        /// (Persists the primary record of a created user.)
+        /// </summary>
+        /// <param name="entity">
+        /// Агрегат користувача.
+        ///
+        /// (The user aggregate.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Завдання виконання операції.
+        ///
+        /// (The operation task.)
+        /// </returns>
+        /// <remarks>
+        /// Дочірні refresh-токени зберігаються окремо через їхні зміни агрегату.
+        ///
+        /// (Child refresh tokens are persisted separately through their aggregate changes.)
+        /// </remarks>
         Task CreateUserAsync(User entity, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Застосовує записану зміну основного запису користувача.
+        ///
+        /// (Applies the recorded change to the primary user record.)
+        /// </summary>
+        /// <param name="entity">
+        /// Зміна агрегату користувача.
+        ///
+        /// (The user aggregate change.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Завдання виконання операції.
+        ///
+        /// (The operation task.)
+        /// </returns>
         Task UpdateUserAsync(UserUpdated entity, CancellationToken cancellationToken = default);
     }
 }

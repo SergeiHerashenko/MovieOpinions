@@ -4,14 +4,59 @@ using Authorization.Domain.Common.ValueObjects.LoginUser;
 
 namespace Authorization.Application.Contracts.Contacts
 {
+    /// <summary>
+    /// Містить дані запиту на створення контакту користувача.
+    ///
+    /// (Contains the user contact створення request data.)
+    /// </summary>
+    /// <typeparam name="TId">
+    /// Тип значення ідентифікатора.
+    ///
+    /// (The identifier value type.)
+    /// </typeparam>
     public sealed class CreateContactRequest<TId>
     {
+        /// <summary>
+        /// Значення ідентифікатора користувача в інтеграційному контракті.
+        ///
+        /// (The user identifier value in the integration contract.)
+        /// </summary>
         public TId UserId { get; }
 
+        /// <summary>
+        /// Значення логіна для контакту.
+        ///
+        /// (The login value for the contact.)
+        /// </summary>
         public string ContactValue { get; }
 
+        /// <summary>
+        /// Канал контактних даних.
+        ///
+        /// (The contact communication channel.)
+        /// </summary>
         public CommunicationChannel Channel { get; }
 
+        /// <summary>
+        /// Ініціалізує контракт створення контакту.
+        ///
+        /// (Initializes the contact створення contract.)
+        /// </summary>
+        /// <param name="userId">
+        /// Ідентифікатор користувача.
+        ///
+        /// (The user identifier.)
+        /// </param>
+        /// <param name="contactValue">
+        /// Значення контактних даних.
+        ///
+        /// (The contact value.)
+        /// </param>
+        /// <param name="communicationChannel">
+        /// Канал комунікації.
+        ///
+        /// (The communication channel.)
+        /// </param>
         internal CreateContactRequest(TId userId, string contactValue, CommunicationChannel communicationChannel)
         {
             UserId = userId;
@@ -20,8 +65,43 @@ namespace Authorization.Application.Contracts.Contacts
         }
     }
 
+    /// <summary>
+    /// Містить фабрику запиту на створення контакту з доменних значень.
+    ///
+    /// (Contains the factory for a contact створення request from domain values.)
+    /// </summary>
     public static class CreateContactRequest
     {
+        /// <summary>
+        /// Створює контракт створення контакту, витягуючи значення доменних ідентифікатора та логіна.
+        ///
+        /// (Creates the contact створення contract by extracting the domain identifier and login values.)
+        /// </summary>
+        /// <typeparam name="TId">
+        /// Тип значення ідентифікатора.
+        ///
+        /// (The identifier value type.)
+        /// </typeparam>
+        /// <param name="aggregateId">
+        /// Типізований ідентифікатор агрегату.
+        ///
+        /// (The strongly typed aggregate identifier.)
+        /// </param>
+        /// <param name="login">
+        /// Доменний логін користувача.
+        ///
+        /// (The domain user login.)
+        /// </param>
+        /// <param name="channel">
+        /// Канал комунікації.
+        ///
+        /// (The communication channel.)
+        /// </param>
+        /// <returns>
+        /// Створений інтеграційний запит.
+        ///
+        /// (The created integration request.)
+        /// </returns>
         public static CreateContactRequest<TId> Create<TId>(
             StronglyTypedId<TId> aggregateId,
             Login login,

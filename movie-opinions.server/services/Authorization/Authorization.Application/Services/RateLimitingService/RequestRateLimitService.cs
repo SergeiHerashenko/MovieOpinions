@@ -109,6 +109,21 @@ namespace Authorization.Application.Services.RateLimitingService
             return Result.Success();
         }
 
+        /// <summary>
+        /// Повертає налаштовану тривалість вікна обмеження для заданої дії.
+        ///
+        /// (Gets the configured rate-limit window duration for the action.)
+        /// </summary>
+        /// <param name="action">
+        /// Тип дії, для якої визначено обмеження частоти.
+        ///
+        /// (The action type associated with a rate limit.)
+        /// </param>
+        /// <returns>
+        /// Налаштована тривалість вікна обмеження частоти, а не фактичний залишок часу.
+        ///
+        /// (The configured rate-limit window duration, not the actual remaining time.)
+        /// </returns>
         public TimeSpan GetWindow(RateLimitAction action)
         {
             return _rateLimiter.GetWindow(action);

@@ -14,6 +14,18 @@ using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Registration.ResendRegistrationConfirmation
 {
+    /// <summary>
+    /// Координує повторне надсилання коду підтвердження незавершеної реєстрації.
+    ///
+    /// (Coordinates resending a pending-registration confirmation code.)
+    /// </summary>
+    /// <remarks>
+    /// Запит не змінює стан агрегату. Реєстрація повинна мати статус Active та не бути простроченою; отримувач
+    /// визначається з серверного запису.
+    ///
+    /// (The request does not mutate aggregate state. Registration must be Active and unexpired; the recipient is
+    /// derived from the server record.)
+    /// </remarks>
     internal class ResendRegistrationConfirmationCommandHandler
         : IRequestHandler<ResendRegistrationConfirmationCommand, Result<ResendRegistrationConfirmationResponse>>
     {
@@ -23,6 +35,36 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
         private readonly INotificationSender _notificationSender;
         private readonly ILogger<ResendRegistrationConfirmationCommandHandler> _logger;
 
+        /// <summary>
+        /// Приймає залежності перевірки запиту, читання реєстрації, часу та надсилання сповіщення.
+        ///
+        /// (Accepts request-check, registration-read, time, and notification dependencies.)
+        /// </summary>
+        /// <param name="requestRateLimitService">
+        /// Прикладний сервіс перевірки обмежень частоти.
+        ///
+        /// (The application rate-limit check service.)
+        /// </param>
+        /// <param name="userPendingRegistrationReadRepository">
+        /// Репозиторій читання активних незавершених реєстрацій.
+        ///
+        /// (The active pending-registration read repository.)
+        /// </param>
+        /// <param name="clock">
+        /// Джерело поточного часу.
+        ///
+        /// (The current-time source.)
+        /// </param>
+        /// <param name="notificationSender">
+        /// Порт надсилання запитів на створення сповіщень.
+        ///
+        /// (The notification-creation request port.)
+        /// </param>
+        /// <param name="logger">
+        /// Журнал діагностичної інформації операції.
+        ///
+        /// (The operation diagnostics logger.)
+        /// </param>
         public ResendRegistrationConfirmationCommandHandler(
             IRequestRateLimitService requestRateLimitService,
             IUserPendingRegistrationReadRepository userPendingRegistrationReadRepository,
@@ -37,6 +79,33 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
             _logger = logger;
         }
 
+        /// <summary>
+        /// Перевіряє токен, обмеження частоти й строк дії реєстрації та надсилає запит сповіщення.
+        ///
+        /// (Checks the token, rate limit, and registration expiration before submitting a notification request.)
+        /// </summary>
+        /// <param name="command">
+        /// Команда прикладного сценарію.
+        ///
+        /// (The application workflow command.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Успішна відповідь із вікном повторного запиту або очікувані помилки.
+        ///
+        /// (A successful response with the retry window or expected errors.)
+        /// </returns>
+        /// <remarks>
+        /// Відсутня або прострочена реєстрація не змінюється у цьому сценарії. Помилка надсилання повертається
+        /// викликачу.
+        ///
+        /// (Missing or expired registration is not modified by this workflow. Notification submission failures are
+        /// returned to the caller.)
+        /// </remarks>
         public async Task<Result<ResendRegistrationConfirmationResponse>> Handle(
             ResendRegistrationConfirmationCommand command,
             CancellationToken cancellationToken = default)

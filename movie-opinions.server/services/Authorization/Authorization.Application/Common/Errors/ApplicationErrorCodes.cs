@@ -29,6 +29,11 @@ namespace Authorization.Application.Common.Errors
                 new("START_REGISTRATION.TERMS_MUST_BE_ACCEPTED");
         }
 
+        /// <summary>
+        /// Групує коди прикладних помилок повторного надсилання підтвердження реєстрації.
+        ///
+        /// (Groups application error codes for resending registration confirmation.)
+        /// </summary>
         public static class ResendRegistration
         {
             private static string ErrorPrefix = "RESEND_REGISTRATION";
@@ -40,6 +45,11 @@ namespace Authorization.Application.Common.Errors
                 new($"{ErrorPrefix}.REGISTRATION_IS_EXPIRED");
         }
 
+        /// <summary>
+        /// Групує коди прикладних помилок підтвердження реєстрації.
+        ///
+        /// (Groups application error codes for registration confirmation.)
+        /// </summary>
         public static class ConfirmRegistration
         {
             private static string ErrorPrefix = "CONFIRM_REGISTRATION";
@@ -54,6 +64,11 @@ namespace Authorization.Application.Common.Errors
                 new($"{ErrorPrefix}.RECOVERY_REQUIRED");
         }
 
+        /// <summary>
+        /// Групує коди прикладних помилок виконання та компенсації зовнішніх інтеграцій.
+        ///
+        /// (Groups application error codes for external integration execution and compensation.)
+        /// </summary>
         public static class Orchestrator
         {
             private static string ErrorPrefix = "ORCHESTRATOR";

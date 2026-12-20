@@ -201,6 +201,71 @@ namespace Authorization.Application.Common.Exceptions.ApplicationException
         #endregion
 
         #region IdentityMismatch
+        /// <summary>
+        /// Створює виняток невідповідності типізованих ідентифікаторів.
+        ///
+        /// (Creates an exception for mismatched strongly typed identifiers.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Тип, у контексті якого виникла помилка.
+        ///
+        /// (The type in whose context the error occurred.)
+        /// </typeparam>
+        /// <typeparam name="TId">
+        /// Тип строго типізованого ідентифікатора.
+        ///
+        /// (The strongly typed identifier type.)
+        /// </typeparam>
+        /// <typeparam name="TValue">
+        /// Тип внутрішнього значення ідентифікатора.
+        ///
+        /// (The identifier underlying value type.)
+        /// </typeparam>
+        /// <param name="fieldName">
+        /// Назва поля, ідентифікатор якого перевіряється.
+        ///
+        /// (The field whose identifier is checked.)
+        /// </param>
+        /// <param name="expectedId">
+        /// Очікуваний типізований ідентифікатор.
+        ///
+        /// (The expected strongly typed identifier.)
+        /// </param>
+        /// <param name="actualId">
+        /// Фактичний ідентифікатор завантаженої сутності.
+        ///
+        /// (The actual identifier of the loaded entity.)
+        /// </param>
+        /// <param name="operationType">
+        /// Тип операції прикладного шару.
+        ///
+        /// (The application operation type.)
+        /// </param>
+        /// <param name="message">
+        /// Власне повідомлення або null для стандартного опису.
+        ///
+        /// (A custom message or null for the default description.)
+        /// </param>
+        /// <param name="context">
+        /// Додатковий діагностичний контекст або null.
+        ///
+        /// (Additional diagnostic context or null.)
+        /// </param>
+        /// <param name="innerException">
+        /// Початковий виняток або null.
+        ///
+        /// (The original exception or null.)
+        /// </param>
+        /// <returns>
+        /// Виняток неконсистентного стану з очікуваним та фактичним значеннями в контексті.
+        ///
+        /// (The data inconsistency exception with expected and actual values in its context.)
+        /// </returns>
+        /// <remarks>
+        /// Фабрика формує виняток; рішення про наявність невідповідності приймає викликач.
+        ///
+        /// (The factory constructs the exception; the caller determines whether a mismatch exists.)
+        /// </remarks>
         public static ApplicationDataInconsistencyException IdentityMismatch<TType, TId, TValue>(
             string fieldName,
             TId expectedId,
@@ -228,6 +293,31 @@ namespace Authorization.Application.Common.Exceptions.ApplicationException
             );
         }
 
+        /// <summary>
+        /// Формує стандартний опис невідповідності ідентифікаторів.
+        ///
+        /// (Builds the default identifier mismatch description.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Тип, у контексті якого виникла помилка.
+        ///
+        /// (The type in whose context the error occurred.)
+        /// </typeparam>
+        /// <param name="fieldName">
+        /// Назва поля, ідентифікатор якого перевіряється.
+        ///
+        /// (The field whose identifier is checked.)
+        /// </param>
+        /// <param name="operationType">
+        /// Тип операції прикладного шару.
+        ///
+        /// (The application operation type.)
+        /// </param>
+        /// <returns>
+        /// Діагностичне повідомлення.
+        ///
+        /// (The diagnostic message.)
+        /// </returns>
         private static string BuildIdentityMismatchMessage<TType>(string fieldName, OperationType operationType)
         {
             return $"An identity mismatch occurred during the '{operationType}' operation. " +

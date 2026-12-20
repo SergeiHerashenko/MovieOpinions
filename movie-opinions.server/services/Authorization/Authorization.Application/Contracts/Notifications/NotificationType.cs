@@ -14,6 +14,11 @@ namespace Authorization.Application.Contracts.Notifications
         /// </summary>
         StartRegistration = 0,
 
+        /// <summary>
+        /// Сповіщення про успішне завершення реєстрації користувача.
+        ///
+        /// (Notification of successful user registration.)
+        /// </summary>
         ConfirmRegistration = 1,
     }
 }

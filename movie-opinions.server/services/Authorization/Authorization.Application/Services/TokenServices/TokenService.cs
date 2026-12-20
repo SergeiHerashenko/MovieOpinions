@@ -10,11 +10,40 @@ using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddre
 
 namespace Authorization.Application.Services.TokenServices
 {
+    /// <summary>
+    /// Підготовлює користувацьку сесію, формуючи access-токен і
+    /// створюючи refresh-токен в агрегаті User.
+    ///
+    /// (Prepares a user session by generating an access token and
+    /// creating a refresh token on the User aggregate.)
+    /// </summary>
+    /// <remarks>
+    /// Сервіс не працює з репозиторієм;
+    /// сформовані зміни агрегату зберігає прикладний сценарій.
+    ///
+    /// (The service does not access a repository;
+    /// the application workflow persists the recorded aggregate changes.)
+    /// </remarks>
     public class TokenService : ITokenService
     {
         private readonly IUserContext _userContext;
         private readonly IUserJwtProvider _userJwtProvider;
 
+        /// <summary>
+        /// Приймає джерело контексту поточного запиту та провайдер access-токена.
+        ///
+        /// (Accepts the current request context source and access-token provider.)
+        /// </summary>
+        /// <param name="userContext">
+        /// Джерело IP-адреси, пристрою та місцезнаходження поточного запиту.
+        ///
+        /// (The current request IP address, device, and location source.)
+        /// </param>
+        /// <param name="userJwtProvider">
+        /// Провайдер формування access-токена.
+        ///
+        /// (The access-token generation provider.)
+        /// </param>
         public TokenService(
             IUserContext userContext,
             IUserJwtProvider userJwtProvider)
@@ -23,6 +52,45 @@ namespace Authorization.Application.Services.TokenServices
             _userJwtProvider = userJwtProvider;
         }
 
+        /// <summary>
+        /// Перевіряє контекст IP-адреси, формує access-токен
+        /// і створює доменний refresh-токен користувача.
+        ///
+        /// (Validates the IP address context, generates an access token,
+        /// and creates the user domain refresh token.)
+        /// </summary>
+        /// <param name="user">
+        /// Агрегат користувача.
+        ///
+        /// (The user aggregate.)
+        /// </param>
+        /// <param name="now">
+        /// Час поточної прикладної операції.
+        ///
+        /// (The current application operation time.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Підготовлені токени або очікувані помилки IP-адреси чи створення refresh-токена.
+        ///
+        /// (The prepared tokens or expected IP address or refresh-token creation errors.)
+        /// </returns>
+        /// <remarks>
+        /// Успіх повертає фактичну створену сутність refresh-токена.
+        /// Агрегат User вже містить зафіксовані зміни, але їх збереження належить викликачу.
+        ///
+        /// (Success returns the actual created refresh-token entity.
+        /// The User aggregate already contains recorded changes, but persistence belongs to the caller.)
+        /// </remarks>
+        /// <exception cref="ApplicationDataInconsistencyException">
+        /// Не передано обов’язковий агрегат користувача.
+        ///
+        /// (The required user aggregate was not supplied.)
+        /// </exception>
         public Result<TokenResponse> CreateUserSession(
             User user,
             DateTimeOffset now,
