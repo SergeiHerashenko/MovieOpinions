@@ -1,7 +1,10 @@
 using Authorization.Application.Abstractions.Security;
 using Authorization.Application.Abstractions.Services.PasswordServices;
+using Authorization.Application.Common.Errors;
+using Authorization.Application.Services.OperationResult;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.PasswordUser;
+using Authorization.Domain.Users.Aggregate;
 using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Services.PasswordServices
@@ -11,7 +14,7 @@ namespace Authorization.Application.Services.PasswordServices
     ///
     /// (Implements application-level new-password preparation using domain Value Objects and an external hasher.)
     /// </summary>
-    internal class PasswordService : IPasswordCreationService
+    internal class PasswordService : IPasswordCreationService, IUserPasswordAttemptService
     {
         private readonly IPasswordHasher _passwordHasher;
         private readonly ILogger<PasswordService> _logger;
@@ -80,6 +83,44 @@ namespace Authorization.Application.Services.PasswordServices
             var password = Password.Create(passwordHash);
 
             return Result<Password>.Success(password);
+        }
+
+        public UserOperationResult Process(User? user, string rawPassword, DateTimeOffset now)
+        {
+            var plainPasswordResult = PlainPassword.Parse(rawPassword);
+
+            if (plainPasswordResult.IsFailure)
+            {
+                return UserOperationResult.Failure(plainPasswordResult.Errors);
+            }
+
+            if (user is null)
+            {
+                _passwordHasher.FakeVerifyPassword(plainPasswordResult.Value);
+
+                return UserOperationResult.Failure(ApplicationUserErrors.UserNotFound<PasswordService>());
+            }
+
+            var passwordIsValid = _passwordHasher.VerifyPassword(
+                plainPasswordResult.Value,
+                user.Password.Hash
+            );
+
+            if (!passwordIsValid)
+            {
+                var attemptResult = user.RecordFailedPasswordAttempt(now);
+
+                if (attemptResult.IsFailure)
+                {
+                    return UserOperationResult.Failure(attemptResult.Errors);
+                }
+
+                return UserOperationResult.FailureWithChanges(
+                    ApplicationUserErrors.InvalidPassword<PasswordService>()
+                );
+            }
+
+            return UserOperationResult.Success();
         }
     }
 }

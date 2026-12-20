@@ -79,5 +79,27 @@ namespace Authorization.Application.Common.Errors
             public static readonly ApplicationErrorCode IntegrationOutcomeUnknown =
                 new($"{ErrorPrefix}.INTEGRATION_OUTCOME_UNKNOWN");
         }
+
+        public static class User
+        {
+            private static string ErrorPrefix = "USER";
+
+            public static readonly ApplicationErrorCode NotFoundUser =
+                new($"{ErrorPrefix}.NOT_FOUND_ERROR");
+
+            public static readonly ApplicationErrorCode InvalidPassword =
+                new($"{ErrorPrefix}.INVALID_PASSWORD");
+
+            public static readonly ApplicationErrorCode CredentialsChanged =
+                new($"{ErrorPrefix}.CREDENTALS_CHANGED");
+        }
+
+        public static class RefreshToken
+        {
+            private static string ErrorPrefix = "REFRESH_TOKEN";
+
+            public static readonly ApplicationErrorCode RefreshTokenNotFound =
+                new($"{ErrorPrefix}.REFRESH_TOKEN_NOT_FOUND");
+        }
     }
 }
