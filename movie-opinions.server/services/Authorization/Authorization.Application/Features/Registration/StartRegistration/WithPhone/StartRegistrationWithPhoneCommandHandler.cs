@@ -13,7 +13,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
     ///
     /// (Handles a registration-start command using phone number and passes the domain login to the shared coordinator.)
     /// </summary>
-    public class StartRegistrationWithPhoneCommandHandler
+    internal class StartRegistrationWithPhoneCommandHandler
         : IRequestHandler<StartRegistrationWithPhoneCommand, Result<StartRegistrationResponse>>
     {
         private readonly IStartRegistrationFlowCoordinator _startRegistrationFlowCoordinator;

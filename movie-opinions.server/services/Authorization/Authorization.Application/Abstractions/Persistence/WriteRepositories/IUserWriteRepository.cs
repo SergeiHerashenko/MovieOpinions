@@ -1,4 +1,6 @@
 using Authorization.Domain.Common.ValueObjects.LoginUser;
+using Authorization.Domain.Users.Aggregate;
+using Authorization.Domain.Users.AggregateChanges.Users;
 
 namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
 {
@@ -35,5 +37,9 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// (This preliminary check does not replace final uniqueness enforcement at persistence time.)
         /// </remarks>
         Task<bool> ExistsByLoginAsync(Login login, CancellationToken cancellationToken = default);
+
+        Task CreateUserAsync(User entity, CancellationToken cancellationToken = default);
+
+        Task UpdateUserAsync(UserUpdated entity, CancellationToken cancellationToken = default);
     }
 }

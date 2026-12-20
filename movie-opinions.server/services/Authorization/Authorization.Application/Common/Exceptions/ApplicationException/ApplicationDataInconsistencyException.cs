@@ -1,5 +1,6 @@
 using Authorization.Domain.Common.Exceptions;
 using Authorization.Domain.Common.Exceptions.Enums;
+using Authorization.Domain.Common.Models;
 
 namespace Authorization.Application.Common.Exceptions.ApplicationException
 {
@@ -196,6 +197,42 @@ namespace Authorization.Application.Common.Exceptions.ApplicationException
         {
             return $"An error occurred during the '{operationType}' operation. The field '{fieldName}' " +
                 $"in type '{typeof(TType).Name}' is empty!";
+        }
+        #endregion
+
+        #region IdentityMismatch
+        public static ApplicationDataInconsistencyException IdentityMismatch<TType, TId, TValue>(
+            string fieldName,
+            TId expectedId,
+            TId actualId,
+            OperationType operationType,
+            string? message = null,
+            IReadOnlyDictionary<string, object>? context = null,
+            Exception? innerException = null)
+            where TId : StronglyTypedId<TValue>
+            where TValue : notnull
+        {
+            var data = BuildContext<TType>(fieldName, operationType, context);
+
+            data["ExpectedId"] = expectedId.Value;
+            data["ActualId"] = actualId.Value;
+
+            var errorMessage = message ?? BuildIdentityMismatchMessage<TType>(fieldName, operationType);
+
+            return new(
+                ApplicationExceptionCodes.ApplicationDataInconsistency.IdentityMismatch,
+                ExceptionType.DataInconsistency,
+                errorMessage,
+                data,
+                innerException
+            );
+        }
+
+        private static string BuildIdentityMismatchMessage<TType>(string fieldName, OperationType operationType)
+        {
+            return $"An identity mismatch occurred during the '{operationType}' operation. " +
+                $"The actual identifier '{fieldName}' in type '{typeof(TType).Name}' " +
+                "does not match the expected identifier.";
         }
         #endregion
     }

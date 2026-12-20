@@ -15,7 +15,7 @@ namespace Authorization.Application.Features.Registration.AggregateChanges
     ///
     /// (The handler does not open its own transaction or mutate domain state; it uses the caller’s transaction.)
     /// </remarks>
-    public sealed class CreateUserPendingRegistrationHandler
+    internal sealed class CreateUserPendingRegistrationHandler
         : IRequestHandler<AggregateChangeRequest<UserPendingRegistrationCreated>>
     {
         private readonly IUserPendingRegistrationWriteRepository _userPendingRegistrationWriteRepository;

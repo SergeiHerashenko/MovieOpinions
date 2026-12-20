@@ -13,5 +13,7 @@ namespace Authorization.Application.Contracts.Notifications
         /// (Notification for confirming registration start.)
         /// </summary>
         StartRegistration = 0,
+
+        ConfirmRegistration = 1,
     }
 }

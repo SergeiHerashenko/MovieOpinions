@@ -28,5 +28,41 @@ namespace Authorization.Application.Common.Errors
             public static readonly ApplicationErrorCode TermsMustBeAccepted =
                 new("START_REGISTRATION.TERMS_MUST_BE_ACCEPTED");
         }
+
+        public static class ResendRegistration
+        {
+            private static string ErrorPrefix = "RESEND_REGISTRATION";
+
+            public static readonly ApplicationErrorCode RegistrationNotFound =
+                new($"{ErrorPrefix}.REGISTRATION_NOT_FOUND");
+
+            public static readonly ApplicationErrorCode RegistrationIsExpired =
+                new($"{ErrorPrefix}.REGISTRATION_IS_EXPIRED");
+        }
+
+        public static class ConfirmRegistration
+        {
+            private static string ErrorPrefix = "CONFIRM_REGISTRATION";
+
+            public static readonly ApplicationErrorCode EmptyVerificationCode =
+                new($"{ErrorPrefix}.EMPTY_VERIFICATION_CODE");
+
+            public static readonly ApplicationErrorCode NotFoundToken =
+                new($"{ErrorPrefix}.NOT_FOUND_TOKEN");
+
+            public static readonly ApplicationErrorCode RecoveryRequired =
+                new($"{ErrorPrefix}.RECOVERY_REQUIRED");
+        }
+
+        public static class Orchestrator
+        {
+            private static string ErrorPrefix = "ORCHESTRATOR";
+
+            public static readonly ApplicationErrorCode CompensationError =
+                new($"{ErrorPrefix}.COMPENSATION_ERROR");
+
+            public static readonly ApplicationErrorCode IntegrationOutcomeUnknown =
+                new($"{ErrorPrefix}.INTEGRATION_OUTCOME_UNKNOWN");
+        }
     }
 }

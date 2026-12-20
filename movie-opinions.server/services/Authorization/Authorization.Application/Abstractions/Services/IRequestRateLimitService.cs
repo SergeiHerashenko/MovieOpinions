@@ -39,5 +39,7 @@ namespace Authorization.Application.Abstractions.Services
             RateLimitAction action,
             string identifier,
             CancellationToken cancellationToken = default);
+
+        TimeSpan GetWindow(RateLimitAction action);
     }
 }

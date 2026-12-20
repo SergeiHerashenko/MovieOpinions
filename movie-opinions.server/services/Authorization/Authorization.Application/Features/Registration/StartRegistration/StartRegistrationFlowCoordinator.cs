@@ -33,7 +33,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration
     /// The application persists changes
     /// in one transaction and dispatches events after its successful completion.)
     /// </remarks>
-    public class StartRegistrationFlowCoordinator : IStartRegistrationFlowCoordinator
+    internal class StartRegistrationFlowCoordinator : IStartRegistrationFlowCoordinator
     {
         private readonly IRequestRateLimitService _requestRateLimitService;
         private readonly IUserWriteRepository _userWriteRepository;

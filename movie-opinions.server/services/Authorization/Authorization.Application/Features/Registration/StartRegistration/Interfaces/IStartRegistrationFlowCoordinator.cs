@@ -9,7 +9,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration.Inte
     ///
     /// (Defines the shared registration-start workflow independent of login type.)
     /// </summary>
-    public interface IStartRegistrationFlowCoordinator
+    internal interface IStartRegistrationFlowCoordinator
     {
         /// <summary>
         /// Координує перевірки запиту, підготовку пароля

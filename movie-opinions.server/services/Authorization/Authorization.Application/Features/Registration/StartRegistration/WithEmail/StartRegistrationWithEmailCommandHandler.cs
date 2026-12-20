@@ -15,7 +15,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration.With
     /// (Handles a registration-start command using email
     /// and passes the domain login to the shared coordinator.)
     /// </summary>
-    public class StartRegistrationWithEmailCommandHandler
+    internal class StartRegistrationWithEmailCommandHandler
         : IRequestHandler<StartRegistrationWithEmailCommand, Result<StartRegistrationResponse>>
     {
         private readonly IStartRegistrationFlowCoordinator _startRegistrationFlowCoordinator;

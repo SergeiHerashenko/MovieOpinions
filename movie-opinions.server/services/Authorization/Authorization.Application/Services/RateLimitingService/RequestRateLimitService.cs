@@ -6,7 +6,7 @@ using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses;
 using Microsoft.Extensions.Logging;
 
-namespace Authorization.Application.Services.RateLimiting
+namespace Authorization.Application.Services.RateLimitingService
 {
     /// <summary>
     /// Реалізує прикладну перевірку обмежень частоти на основі контексту запиту і провайдера Rate Limiting.
@@ -99,7 +99,7 @@ namespace Authorization.Application.Services.RateLimiting
             {
                 _logger.LogWarning(
                     "Request stopped by rate-limit check. Action: {RateLimitAction}, ErrorCodes: {ErrorCodes}.",
-                    RateLimitAction.StartRegistration,
+                    action,
                     string.Join(", ", rateLimitResult.Errors.Select(error => error.Code).Distinct())
                 );
 
@@ -107,6 +107,11 @@ namespace Authorization.Application.Services.RateLimiting
             }
 
             return Result.Success();
+        }
+
+        public TimeSpan GetWindow(RateLimitAction action)
+        {
+            return _rateLimiter.GetWindow(action);
         }
     }
 }

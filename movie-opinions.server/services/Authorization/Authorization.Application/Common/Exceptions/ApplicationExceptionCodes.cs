@@ -18,6 +18,9 @@ namespace Authorization.Application.Common.Exceptions
 
             public static readonly ApplicationExceptionCode EmptyValue =
                 new($"{ErrorPrefix}.EMPTY_VALUE");
+
+            public static readonly ApplicationExceptionCode IdentityMismatch =
+                new($"{ErrorPrefix}.IDENTITY_MISMATCH");
         }
 
         /// <summary>
