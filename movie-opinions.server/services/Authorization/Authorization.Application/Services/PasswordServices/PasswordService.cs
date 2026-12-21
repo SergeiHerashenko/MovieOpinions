@@ -9,9 +9,11 @@ using Microsoft.Extensions.Logging;
 namespace Authorization.Application.Services.PasswordServices
 {
     /// <summary>
-    /// Реалізує прикладний процес підготовки нового пароля на основі доменних Value Objects та зовнішнього хешера.
+    /// Забезпечує підготовку нового пароля та обробку парольних спроб
+    /// з використанням доменних об'єктів і зовнішнього хешера.
     ///
-    /// (Implements application-level new-password preparation using domain Value Objects and an external hasher.)
+    /// (Provides new password preparation and password attempt processing
+    /// using domain objects and an external hasher.)
     /// </summary>
     internal class PasswordService : IPasswordCreationService, IUserPasswordAttemptService
     {
