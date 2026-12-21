@@ -1,7 +1,6 @@
 using Authorization.Application.Abstractions.Security;
 using Authorization.Application.Abstractions.Services.PasswordServices;
 using Authorization.Application.Common.Errors;
-using Authorization.Application.Services.OperationResult;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.PasswordUser;
 using Authorization.Domain.Users.Aggregate;
@@ -85,26 +84,23 @@ namespace Authorization.Application.Services.PasswordServices
             return Result<Password>.Success(password);
         }
 
-        public UserOperationResult Process(User? user, string rawPassword, DateTimeOffset now)
+        public Result Process(User? user, string rawPassword, DateTimeOffset now)
         {
             var plainPasswordResult = PlainPassword.Parse(rawPassword);
 
             if (plainPasswordResult.IsFailure)
             {
-                return UserOperationResult.Failure(plainPasswordResult.Errors);
+                return Result.Failure(plainPasswordResult.Errors);
             }
 
             if (user is null)
             {
                 _passwordHasher.FakeVerifyPassword(plainPasswordResult.Value);
 
-                return UserOperationResult.Failure(ApplicationUserErrors.UserNotFound<PasswordService>());
+                return Result.Failure(ApplicationUserErrors.UserNotFound<PasswordService>());
             }
 
-            var passwordIsValid = _passwordHasher.VerifyPassword(
-                plainPasswordResult.Value,
-                user.Password.Hash
-            );
+            var passwordIsValid = _passwordHasher.VerifyPassword(plainPasswordResult.Value, user.Password.Hash);
 
             if (!passwordIsValid)
             {
@@ -112,15 +108,13 @@ namespace Authorization.Application.Services.PasswordServices
 
                 if (attemptResult.IsFailure)
                 {
-                    return UserOperationResult.Failure(attemptResult.Errors);
+                    return Result.Failure(attemptResult.Errors);
                 }
 
-                return UserOperationResult.FailureWithChanges(
-                    ApplicationUserErrors.InvalidPassword<PasswordService>()
-                );
+                return Result.Failure(ApplicationUserErrors.InvalidPassword<PasswordService>());
             }
 
-            return UserOperationResult.Success();
+            return Result.Success();
         }
     }
 }

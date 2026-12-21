@@ -1,10 +1,10 @@
-using Authorization.Application.Services.OperationResult;
+using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.Aggregate;
 
 namespace Authorization.Application.Abstractions.Services.PasswordServices
 {
     public interface IUserPasswordAttemptService
     {
-        UserOperationResult Process(User? user, string rawPassword, DateTimeOffset now);
+        Result Process(User? user, string rawPassword, DateTimeOffset now);
     }
 }
