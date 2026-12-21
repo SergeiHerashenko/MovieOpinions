@@ -1,6 +1,8 @@
 using Authorization.Application.Common.Security;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.Aggregate;
+using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.DevicesInfo;
+using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses;
 
 namespace Authorization.Application.Abstractions.Services
 {
@@ -46,6 +48,8 @@ namespace Authorization.Application.Abstractions.Services
         Result<TokenResponse> CreateUserSession(
             User user,
             DateTimeOffset now,
-            CancellationToken cancellationToken = default);
+            CancellationToken cancellationToken = default,
+            IpAddress? ipAddress = null,
+            DeviceInfo? deviceInfo = null);
     }
 }

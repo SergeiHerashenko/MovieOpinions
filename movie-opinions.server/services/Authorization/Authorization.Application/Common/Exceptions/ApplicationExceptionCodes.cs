@@ -37,6 +37,9 @@ namespace Authorization.Application.Common.Exceptions
 
             public static readonly ApplicationExceptionCode UnsupportedValue =
                 new($"{ErrorPrefix}.UNSUPPORTED_VALUE");
+
+            public static readonly ApplicationExceptionCode UnexpectedResult =
+                new($"{ErrorPrefix}.UNEXPECTED_RESULT");
         }
     }
 }

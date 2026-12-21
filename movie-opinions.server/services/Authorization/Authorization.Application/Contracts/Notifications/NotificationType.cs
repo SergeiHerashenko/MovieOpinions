@@ -20,5 +20,7 @@ namespace Authorization.Application.Contracts.Notifications
         /// (Notification of successful user registration.)
         /// </summary>
         ConfirmRegistration = 1,
+
+        NewDeviceSignIn = 2,
     }
 }

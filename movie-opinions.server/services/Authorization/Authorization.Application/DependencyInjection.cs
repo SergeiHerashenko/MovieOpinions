@@ -1,7 +1,11 @@
 using Authorization.Application.Abstractions.Orchestrator;
 using Authorization.Application.Abstractions.Services;
+using Authorization.Application.Abstractions.Services.AccessService;
 using Authorization.Application.Abstractions.Services.PasswordServices;
 using Authorization.Application.Behaviors;
+using Authorization.Application.Features.Authentication.SignIn;
+using Authorization.Application.Features.Authentication.SignIn.Interfaces;
+using Authorization.Application.Features.Authentication.SignIn.Marker;
 using Authorization.Application.Features.Registration.ConfirmRegistration;
 using Authorization.Application.Features.Registration.ConfirmRegistration.Orchestration;
 using Authorization.Application.Features.Registration.ConfirmRegistration.Orchestration.Steps;
@@ -9,6 +13,8 @@ using Authorization.Application.Features.Registration.ConfirmRegistration.Prepar
 using Authorization.Application.Features.Registration.StartRegistration;
 using Authorization.Application.Features.Registration.StartRegistration.Interfaces;
 using Authorization.Application.Orchestration;
+using Authorization.Application.Services.AccessServices;
+using Authorization.Application.Services.AccessServices.Step;
 using Authorization.Application.Services.PasswordServices;
 using Authorization.Application.Services.RateLimitingService;
 using Authorization.Application.Services.TokenServices;
@@ -58,6 +64,7 @@ namespace Authorization.Application
 
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
+            services.AddScoped<ISignInFlowCoordinator, SignInFlowCoordinator>();
             services.AddScoped<IStartRegistrationFlowCoordinator, StartRegistrationFlowCoordinator>();
             services.AddScoped<ConfirmRegistrationPreconditions>();
             services.AddScoped<ConfirmRegistrationPreparation>();
@@ -70,7 +77,12 @@ namespace Authorization.Application
 
             services.AddScoped<IRequestRateLimitService, RequestRateLimitService>();
             services.AddScoped<IPasswordCreationService, PasswordService>();
+            services.AddScoped<IUserPasswordAttemptService, PasswordService>();
             services.AddScoped<ITokenService, TokenService>();
+            services.AddScoped(typeof(IAccessService<>), typeof(AccessService<>));
+
+            services.AddScoped(typeof(IAccessStep<ISignInMarker>), typeof(BlockCheck<ISignInMarker>));
+            services.AddScoped(typeof(IAccessStep<ISignInMarker>), typeof(DeletionCheck<ISignInMarker>));
 
             return services;
         }

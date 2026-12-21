@@ -1,4 +1,5 @@
 using Authorization.Application.Common.Exceptions.ApplicationException;
+using Authorization.Application.Services.AccessServices.Models.Interfaces;
 using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Results;

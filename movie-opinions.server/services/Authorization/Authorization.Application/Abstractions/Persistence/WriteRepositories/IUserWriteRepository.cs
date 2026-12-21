@@ -1,6 +1,7 @@
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Users.Aggregate;
 using Authorization.Domain.Users.AggregateChanges.Users;
+using Authorization.Domain.Users.ValueObjects;
 
 namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
 {
@@ -37,6 +38,10 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// (This preliminary check does not replace final uniqueness enforcement at persistence time.)
         /// </remarks>
         Task<bool> ExistsByLoginAsync(Login login, CancellationToken cancellationToken = default);
+
+        Task<User?> GetByLoginForUpdateAsync(Login login, CancellationToken cancellationToken = default);
+
+        Task<User?> GetByIdForUpdateAsync(UserId userId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Зберігає основний запис створеного користувача.

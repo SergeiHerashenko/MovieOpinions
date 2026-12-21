@@ -1,8 +1,9 @@
+using Authorization.Application.Services.AccessServices.Models.Interfaces;
 using Authorization.Domain.Common.Models;
 
 namespace Authorization.Application.Services.AccessServices.Models
 {
-    public sealed class DeletedUserDetails<TId> : IAccessDetails<TId>
+    public sealed class DeletedUserDetails<TId> : IUserAccessDetails<TId>
     {
         public TId UserId { get; }
 

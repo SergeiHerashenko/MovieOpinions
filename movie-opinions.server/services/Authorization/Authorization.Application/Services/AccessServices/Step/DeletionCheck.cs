@@ -1,6 +1,7 @@
 using Authorization.Application.Abstractions.Services.AccessService;
 using Authorization.Application.Common.Exceptions.ApplicationException;
 using Authorization.Application.Services.AccessServices.Models;
+using Authorization.Domain.Common.Errors;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Users.Aggregate;
 using Authorization.Domain.Users.Entities.UsersDeletion.Errors;
@@ -28,7 +29,10 @@ namespace Authorization.Application.Services.AccessServices.Step
 
                 if (finalizeResult.IsFailure)
                 {
-                    if (!user.IsDeleted)
+                    var deletionNotFound = finalizeResult.Errors.Any(error =>
+                        error.Code == DomainErrorCodes.UserDeletion.UserNotDeleted.Value);
+
+                    if (deletionNotFound)
                     {
                         throw ApplicationDataInconsistencyException.Empty<DeletionCheck<TMarker>>(
                             nameof(deletion),

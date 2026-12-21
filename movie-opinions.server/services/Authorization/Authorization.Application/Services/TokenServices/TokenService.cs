@@ -6,6 +6,7 @@ using Authorization.Application.Common.Security;
 using Authorization.Domain.Common.Exceptions.Enums;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.Aggregate;
+using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.DevicesInfo;
 using Authorization.Domain.Users.Entities.UsersRefreshToken.ValueObjects.IpAddresses;
 
 namespace Authorization.Application.Services.TokenServices
@@ -94,7 +95,9 @@ namespace Authorization.Application.Services.TokenServices
         public Result<TokenResponse> CreateUserSession(
             User user,
             DateTimeOffset now,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            IpAddress? ipAddress = null,
+            DeviceInfo? deviceInfo = null)
         {
             if (user is null)
             {
@@ -106,15 +109,19 @@ namespace Authorization.Application.Services.TokenServices
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            var ipAddressResult = IpAddress.Create(_userContext.GetIpAddress());
-
-            if (ipAddressResult.IsFailure)
+            if (ipAddress is null)
             {
-                return Result<TokenResponse>.Failure(ipAddressResult.Errors);
+                var ipAddressResult = IpAddress.Create(_userContext.GetIpAddress());
+
+                if (ipAddressResult.IsFailure)
+                {
+                    return Result<TokenResponse>.Failure(ipAddressResult.Errors);
+                }
+
+                ipAddress = ipAddressResult.Value;
             }
 
-            var ipAddress = ipAddressResult.Value;
-            var deviceInfo = _userContext.InfoDevice();
+            deviceInfo ??= _userContext.InfoDevice();
             var location = _userContext.GetLocation();
 
             var userSessionDTO = UserSessionDTO.Create(user.Id, user.Login, user.Role);

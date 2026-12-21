@@ -279,5 +279,94 @@ namespace Authorization.Application.Common.Exceptions.ApplicationException
             return $"The value '{valueName}' is not supported by type '{typeof(TType).Name}'.";
         }
         #endregion
+
+        #region UnexpectedResult
+        /// <summary>
+        /// Створює виняток для результату, який суперечить
+        /// очікуваному перебігу операції.
+        ///
+        /// (Creates an exception for a result that contradicts
+        /// the expected operation flow.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Тип, у контексті якого виникла проблема.
+        ///
+        /// (The type in whose context the issue occurred.)
+        /// </typeparam>
+        /// <param name="valueName">
+        /// Назва неочікуваного результату.
+        ///
+        /// (The unexpected result name.)
+        /// </param>
+        /// <param name="operationType">
+        /// Тип операції прикладного шару.
+        ///
+        /// (The application operation type.)
+        /// </param>
+        /// <param name="message">
+        /// Власне повідомлення або null для стандартного опису.
+        ///
+        /// (A custom message or null for the default description.)
+        /// </param>
+        /// <param name="context">
+        /// Додатковий діагностичний контекст або null.
+        ///
+        /// (Additional diagnostic context or null.)
+        /// </param>
+        /// <param name="innerException">
+        /// Внутрішній виняток або null.
+        ///
+        /// (The inner exception or null.)
+        /// </param>
+        /// <returns>
+        /// Виняток неприпустимої операції.
+        ///
+        /// (The invalid operation exception.)
+        /// </returns>
+        public static ApplicationInvalidOperationException UnexpectedResult<TType>(
+            string valueName,
+            OperationType operationType = OperationType.Read,
+            string? message = null,
+            IReadOnlyDictionary<string, object>? context = null,
+            Exception? innerException = null)
+        {
+            var data = BuildContext<TType>(valueName, operationType, context);
+
+            var errorMessage = message ?? BuildUnexpectedResultMessage<TType>(valueName);
+
+            return new(
+                ApplicationExceptionCodes.ApplicationInvalidOperation.UnexpectedResult,
+                ExceptionType.InvalidOperation,
+                errorMessage,
+                data,
+                innerException
+            );
+        }
+
+        /// <summary>
+        /// Формує стандартний опис неочікуваного результату.
+        ///
+        /// (Builds the default unexpected-result description.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Тип, у контексті якого виникла проблема.
+        ///
+        /// (The type in whose context the issue occurred.)
+        /// </typeparam>
+        /// <param name="valueName">
+        /// Назва неочікуваного результату.
+        ///
+        /// (The unexpected result name.)
+        /// </param>
+        /// <returns>
+        /// Текст діагностичного повідомлення.
+        ///
+        /// (The diagnostic message text.)
+        /// </returns>
+        private static string BuildUnexpectedResultMessage<TType>(string valueName)
+        {
+            return $"Unexpected result '{valueName}' in type '{typeof(TType).Name}'.";
+        }
+        #endregion
     }
 }

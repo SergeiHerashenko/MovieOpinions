@@ -1,9 +1,10 @@
+using Authorization.Application.Services.AccessServices.Models.Interfaces;
 using Authorization.Domain.Common.Models;
 using Authorization.Domain.Users.Entities.UsersRestriction;
 
 namespace Authorization.Application.Services.AccessServices.Models
 {
-    public sealed class BannedUserDetails<TId> : IAccessDetails<TId>
+    public sealed class BannedUserDetails<TId> : IUserAccessDetails<TId>
     {
         public TId UserId { get; }
 
