@@ -84,8 +84,44 @@ namespace Authorization.Application.Services.PasswordServices
             return Result<Password>.Success(password);
         }
 
+        /// <summary>
+        /// Розбирає пароль спроби та перевіряє його відповідність хешу.
+        ///
+        /// (Parses the attempted password and verifies it against the hash.)
+        /// </summary>
+        /// <param name="user">
+        /// Завантажений користувач або null за відсутності запису.
+        ///
+        /// (The loaded user or null if no record exists.)
+        /// </param>
+        /// <param name="rawPassword">
+        /// Пароль спроби у відкритому вигляді.
+        ///
+        /// (The attempted plaintext password.)
+        /// </param>
+        /// <param name="now">
+        /// Час поточної операції.
+        ///
+        /// (The current operation time.)
+        /// </param>
+        /// <returns>
+        /// Успіх перевірки або діагностичні помилки.
+        ///
+        /// (Verification success or diagnostic errors.)
+        /// </returns>
+        /// <remarks>
+        /// Для відсутнього користувача виконує імітацію перевірки. За
+        /// неправильного пароля делегує фіксацію спроби домену. Зміни агрегату
+        /// зберігає викликач.
+        ///
+        /// (Performs dummy verification for a missing user. An incorrect
+        /// password attempt is recorded through the domain. The caller persists
+        /// aggregate changes.)
+        /// </remarks>
         public Result Process(User? user, string rawPassword, DateTimeOffset now)
         {
+            // Для входу не застосовуємо правила створення нового пароля.
+            // (Sign-in does not apply new-password creation rules.)
             var plainPasswordResult = PlainPassword.Parse(rawPassword);
 
             if (plainPasswordResult.IsFailure)

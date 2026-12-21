@@ -54,11 +54,11 @@ namespace Authorization.Application.Services.TokenServices
         }
 
         /// <summary>
-        /// Перевіряє контекст IP-адреси, формує access-токен
-        /// і створює доменний refresh-токен користувача.
+        /// Використовує підготовлений або поточний контекст і створює токени
+        /// сесії.
         ///
-        /// (Validates the IP address context, generates an access token,
-        /// and creates the user domain refresh token.)
+        /// (Uses prepared or current request context and creates session
+        /// tokens.)
         /// </summary>
         /// <param name="user">
         /// Агрегат користувача.
@@ -66,26 +66,42 @@ namespace Authorization.Application.Services.TokenServices
         /// (The user aggregate.)
         /// </param>
         /// <param name="now">
-        /// Час поточної прикладної операції.
+        /// Час поточної операції.
         ///
-        /// (The current application operation time.)
+        /// (The current operation time.)
         /// </param>
         /// <param name="cancellationToken">
         /// Токен скасування операції.
         ///
         /// (The operation cancellation token.)
         /// </param>
-        /// <returns>
-        /// Підготовлені токени або очікувані помилки IP-адреси чи створення refresh-токена.
+        /// <param name="ipAddress">
+        /// Підготовлена IP-адреса або null для отримання з контексту.
         ///
-        /// (The prepared tokens or expected IP address or refresh-token creation errors.)
+        /// (The prepared IP address or null to resolve it from request
+        /// context.)
+        /// </param>
+        /// <param name="deviceInfo">
+        /// Підготовлені дані пристрою або null для отримання з контексту.
+        ///
+        /// (The prepared device details or null to resolve them from request
+        /// context.)
+        /// </param>
+        /// <returns>
+        /// Підготовлені токени або помилки IP-адреси чи створення
+        /// refresh-токена.
+        ///
+        /// (The prepared tokens or IP address or refresh-token creation
+        /// errors.)
         /// </returns>
         /// <remarks>
-        /// Успіх повертає фактичну створену сутність refresh-токена.
-        /// Агрегат User вже містить зафіксовані зміни, але їх збереження належить викликачу.
+        /// IP-адреса та пристрій отримуються з контексту лише за відсутності
+        /// відповідного аргументу. Успіх повертає фактичну створену сутність
+        /// refresh-токена; збереження змін належить викликачу.
         ///
-        /// (Success returns the actual created refresh-token entity.
-        /// The User aggregate already contains recorded changes, but persistence belongs to the caller.)
+        /// (The IP address and device details are resolved from context only
+        /// when the corresponding argument is absent. Success returns the
+        /// actual created refresh-token entity; the caller persists changes.)
         /// </remarks>
         /// <exception cref="ApplicationDataInconsistencyException">
         /// Не передано обов’язковий агрегат користувача.

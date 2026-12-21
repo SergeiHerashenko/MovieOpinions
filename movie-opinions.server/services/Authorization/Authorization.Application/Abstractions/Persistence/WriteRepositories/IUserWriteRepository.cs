@@ -39,8 +39,62 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// </remarks>
         Task<bool> ExistsByLoginAsync(Login login, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Завантажує користувача за логіном із блокуванням для запису.
+        ///
+        /// (Loads a user by login with a lock for writing.)
+        /// </summary>
+        /// <param name="login">
+        /// Доменний логін користувача.
+        ///
+        /// (The domain user login.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Знайдений агрегат або null за відсутності запису.
+        ///
+        /// (The loaded aggregate or null if no record exists.)
+        /// </returns>
+        /// <remarks>
+        /// Завантажує потрібний стан дочірніх сутностей, не виключаючи
+        /// видалення чи бан. Блокування діє в транзакції викликача.
+        ///
+        /// (Loads the required child state without excluding deletion or bans.
+        /// The lock remains within the caller's transaction.)
+        /// </remarks>
         Task<User?> GetByLoginForUpdateAsync(Login login, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Завантажує користувача за ідентифікатором із блокуванням для запису.
+        ///
+        /// (Loads a user by identifier with a lock for writing.)
+        /// </summary>
+        /// <param name="userId">
+        /// Доменний ідентифікатор користувача.
+        ///
+        /// (The domain user identifier.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Знайдений агрегат або null за відсутності запису.
+        ///
+        /// (The loaded aggregate or null if no record exists.)
+        /// </returns>
+        /// <remarks>
+        /// Блокування діє в транзакції викликача. Агрегат має містити
+        /// необхідний поточний стан дочірніх сутностей.
+        ///
+        /// (The lock remains within the caller's transaction. The aggregate
+        /// must include the required current child state.)
+        /// </remarks>
         Task<User?> GetByIdForUpdateAsync(UserId userId, CancellationToken cancellationToken = default);
 
         /// <summary>

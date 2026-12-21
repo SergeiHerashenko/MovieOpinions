@@ -14,9 +14,10 @@ namespace Authorization.Application.Abstractions.Services
     public interface ITokenService
     {
         /// <summary>
-        /// Підготовлює access-токен та створює refresh-токен у переданому агрегаті.
+        /// Формує access-токен та створює refresh-токен у переданому агрегаті.
         ///
-        /// (Prepares an access token and creates a refresh token on the supplied aggregate.)
+        /// (Builds an access token and creates a refresh token on the supplied
+        /// aggregate.)
         /// </summary>
         /// <param name="user">
         /// Агрегат користувача.
@@ -24,14 +25,26 @@ namespace Authorization.Application.Abstractions.Services
         /// (The user aggregate.)
         /// </param>
         /// <param name="now">
-        /// Час поточної прикладної операції.
+        /// Час поточної операції.
         ///
-        /// (The current application operation time.)
+        /// (The current operation time.)
         /// </param>
         /// <param name="cancellationToken">
         /// Токен скасування операції.
         ///
         /// (The operation cancellation token.)
+        /// </param>
+        /// <param name="ipAddress">
+        /// Підготовлена IP-адреса або null для отримання з контексту.
+        ///
+        /// (The prepared IP address or null to resolve it from request
+        /// context.)
+        /// </param>
+        /// <param name="deviceInfo">
+        /// Підготовлені дані пристрою або null для отримання з контексту.
+        ///
+        /// (The prepared device details or null to resolve them from request
+        /// context.)
         /// </param>
         /// <returns>
         /// Підготовлені токени або очікувані помилки створення сесії.
@@ -39,11 +52,11 @@ namespace Authorization.Application.Abstractions.Services
         /// (The prepared tokens or expected session creation errors.)
         /// </returns>
         /// <remarks>
-        /// Збереження змін агрегату належить викликачу;
-        /// створення сесії саме по собі не виконує запис до бази даних.
+        /// Передані IP-адреса та пристрій використовуються без повторного
+        /// отримання. Збереження змін агрегату належить викликачу.
         ///
-        /// (The caller owns aggregate change persistence;
-        /// session creation itself does not write to the database.)
+        /// (The supplied IP address and device details are reused without
+        /// resolving them again. The caller persists aggregate changes.)
         /// </remarks>
         Result<TokenResponse> CreateUserSession(
             User user,

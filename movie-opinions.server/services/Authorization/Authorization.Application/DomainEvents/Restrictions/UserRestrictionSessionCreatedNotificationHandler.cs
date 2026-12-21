@@ -10,12 +10,37 @@ using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.DomainEvents.Restrictions
 {
+    /// <summary>
+    /// Обробляє доменну подію про створення сесії обмежень.
+    ///
+    /// (Handles the domain event for restriction-session creation.)
+    /// </summary>
+    /// <remarks>
+    /// Надсилає сповіщення після завершення транзакції викликача.
+    ///
+    /// (Sends the notification after the caller's transaction completes.)
+    /// </remarks>
     public sealed class UserRestrictionSessionCreatedNotificationHandler
         : INotificationHandler<DomainEventNotification<UserRestrictionSessionCreatedEvent>>
     {
         private readonly INotificationSender _notificationSender;
         private readonly ILogger<UserRestrictionSessionCreatedNotificationHandler> _logger;
 
+        /// <summary>
+        /// Приймає відправника сповіщень та логер.
+        ///
+        /// (Accepts the notification sender and logger.)
+        /// </summary>
+        /// <param name="notificationSender">
+        /// Порт надсилання запитів сповіщень.
+        ///
+        /// (The notification request sender port.)
+        /// </param>
+        /// <param name="logger">
+        /// Журнал діагностики обробника.
+        ///
+        /// (The handler diagnostics logger.)
+        /// </param>
         public UserRestrictionSessionCreatedNotificationHandler(
             INotificationSender notificationSender,
             ILogger<UserRestrictionSessionCreatedNotificationHandler> logger)
@@ -24,6 +49,35 @@ namespace Authorization.Application.DomainEvents.Restrictions
             _logger = logger;
         }
 
+        /// <summary>
+        /// Формує сповіщення за ID сесії з описами обмежень, типом і сумарною
+        /// тривалістю.
+        ///
+        /// (Builds a notification using the session ID, restriction
+        /// descriptions, type, and total duration.)
+        /// </summary>
+        /// <param name="notification">
+        /// Обгортка відповідної доменної події.
+        ///
+        /// (The corresponding domain event wrapper.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Завдання виконання операції.
+        ///
+        /// (The operation task.)
+        /// </returns>
+        /// <remarks>
+        /// Канал обирається за типом логіна. Очікуваний Failure надсилання
+        /// логується; винятки не перехоплюються.
+        ///
+        /// (The channel is selected from the login type. Expected sending
+        /// failures are logged; exceptions are not intercepted.)
+        /// </remarks>
         public async Task Handle(
             DomainEventNotification<UserRestrictionSessionCreatedEvent> notification,
             CancellationToken cancellationToken = default)

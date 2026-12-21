@@ -21,12 +21,32 @@ namespace Authorization.Application.Contracts.Notifications
         /// </summary>
         ConfirmRegistration = 1,
 
+        /// <summary>
+        /// Сповіщення про вхід із нового пристрою.
+        ///
+        /// (Notification of sign-in from a new device.)
+        /// </summary>
         NewDeviceSignIn = 2,
 
+        /// <summary>
+        /// Сповіщення про створення сесії обмежень.
+        ///
+        /// (Notification of restriction-session creation.)
+        /// </summary>
         RestrictionSessionCreated = 3,
 
+        /// <summary>
+        /// Сповіщення про завершення сесії обмежень.
+        ///
+        /// (Notification of restriction-session completion.)
+        /// </summary>
         RestrictionSessionCompleted = 4,
 
+        /// <summary>
+        /// Сповіщення про остаточне видалення акаунту.
+        ///
+        /// (Notification of permanent account deletion.)
+        /// </summary>
         AccountDeletionFinalized = 5,
     }
 }

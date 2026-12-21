@@ -25,6 +25,18 @@ using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.SignIn
 {
+    /// <summary>
+    /// Координує спільний сценарій входу користувача.
+    ///
+    /// (Coordinates the common user sign-in workflow.)
+    /// </summary>
+    /// <remarks>
+    /// Перевіряє запит, керує транзакційними змінами й публікує доменні події
+    /// після commit.
+    ///
+    /// (Checks the request, manages transactional changes, and publishes domain
+    /// events after commit.)
+    /// </remarks>
     internal sealed class SignInFlowCoordinator : ISignInFlowCoordinator
     {
         private readonly IRequestRateLimitService _requestRateLimitService;
@@ -41,6 +53,67 @@ namespace Authorization.Application.Features.Authentication.SignIn
 
         private readonly ILogger<SignInFlowCoordinator> _logger;
 
+        /// <summary>
+        /// Приймає прикладні сервіси, сховище та диспетчери сценарію входу.
+        ///
+        /// (Accepts application services, storage, and sign-in workflow
+        /// dispatchers.)
+        /// </summary>
+        /// <param name="requestRateLimitService">
+        /// Сервіс обмеження частоти запитів.
+        ///
+        /// (The request rate-limit service.)
+        /// </param>
+        /// <param name="userContext">
+        /// Джерело контексту клієнтського запиту.
+        ///
+        /// (The client request context source.)
+        /// </param>
+        /// <param name="userPasswordAttemptService">
+        /// Сервіс перевірки парольної спроби.
+        ///
+        /// (The password attempt verification service.)
+        /// </param>
+        /// <param name="accessService">
+        /// Сервіс перевірок доступу для входу.
+        ///
+        /// (The sign-in access-check service.)
+        /// </param>
+        /// <param name="tokenService">
+        /// Сервіс підготовки токенів сесії.
+        ///
+        /// (The session token preparation service.)
+        /// </param>
+        /// <param name="clock">
+        /// Джерело поточного часу UTC.
+        ///
+        /// (The UTC time source.)
+        /// </param>
+        /// <param name="aggregateChangesDispatcher">
+        /// Диспетчер транзакційних змін агрегату.
+        ///
+        /// (The transactional aggregate change dispatcher.)
+        /// </param>
+        /// <param name="domainEventDispatcher">
+        /// Диспетчер доменних подій після транзакції.
+        ///
+        /// (The post-transaction domain event dispatcher.)
+        /// </param>
+        /// <param name="unitOfWork">
+        /// Межа транзакційної роботи.
+        ///
+        /// (The transactional work boundary.)
+        /// </param>
+        /// <param name="userWriteRepository">
+        /// Репозиторій користувачів для запису.
+        ///
+        /// (The user write repository.)
+        /// </param>
+        /// <param name="logger">
+        /// Журнал діагностичної інформації входу.
+        ///
+        /// (The sign-in diagnostics logger.)
+        /// </param>
         public SignInFlowCoordinator(
             IRequestRateLimitService requestRateLimitService,
             IUserContext userContext,
@@ -67,6 +140,42 @@ namespace Authorization.Application.Features.Authentication.SignIn
             _logger = logger;
         }
 
+        /// <summary>
+        /// Виконує вхід із перевірками, транзакцією та публікацією подій.
+        ///
+        /// (Performs sign-in with checks, a transaction, and event
+        /// publication.)
+        /// </summary>
+        /// <param name="login">
+        /// Доменний логін користувача.
+        ///
+        /// (The domain user login.)
+        /// </param>
+        /// <param name="rawPassword">
+        /// Пароль у відкритому вигляді.
+        ///
+        /// (The plaintext password.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Результат входу: помилка, успіх із сесією або відмова з деталями.
+        ///
+        /// (The sign-in result: failure, success with a session, or denial with
+        /// details.)
+        /// </returns>
+        /// <remarks>
+        /// Час операції отримується після завантаження з блокуванням.
+        /// Очікуваний Failure не скасовує збереження змін; доменні події
+        /// передаються після commit.
+        ///
+        /// (The operation time is obtained after loading with a lock. An
+        /// expected Failure does not prevent change persistence; domain events
+        /// are dispatched after commit.)
+        /// </remarks>
         public async Task<Result<AccessAwareResponse<Guid, SuccessfulLogin<Guid>>>> ProcessAsync(
             Login login,
             string rawPassword,
@@ -99,10 +208,15 @@ namespace Authorization.Application.Features.Authentication.SignIn
             {
                 var currentUser = await _userWriteRepository.GetByLoginForUpdateAsync(login, ct);
 
+                // Час фіксується після блокування, щоб врахувати попередні
+                // зміни.
+                // (Capture time after locking to account for earlier changes.)
                 var now = _clock.UtcNow;
 
                 var result = ProcessSignIn(currentUser, rawPassword, deviceInfo, ipAddress, now, ct);
 
+                // Бізнес-відмова теж може містити зміни агрегату.
+                // (A business rejection may also carry aggregate changes.)
                 if (currentUser is not null)
                 {
                     await _aggregateChangesDispatcher.DispatchAsync(currentUser.AggregateChanges, ct);
@@ -125,6 +239,67 @@ namespace Authorization.Application.Features.Authentication.SignIn
             return signInTransaction.Response;
         }
 
+        /// <summary>
+        /// Перевіряє пароль, доступ і готує нову сесію користувача.
+        ///
+        /// (Verifies the password and access, then prepares a new user
+        /// session.)
+        /// </summary>
+        /// <param name="user">
+        /// Завантажений агрегат або null за відсутності користувача.
+        ///
+        /// (The loaded aggregate or null if no user exists.)
+        /// </param>
+        /// <param name="rawPassword">
+        /// Пароль у відкритому вигляді.
+        ///
+        /// (The plaintext password.)
+        /// </param>
+        /// <param name="deviceInfo">
+        /// Доменні дані пристрою поточного запиту.
+        ///
+        /// (The current request's domain device details.)
+        /// </param>
+        /// <param name="ipAddress">
+        /// Перевірена доменна IP-адреса.
+        ///
+        /// (The validated domain IP address.)
+        /// </param>
+        /// <param name="now">
+        /// Час поточної операції.
+        ///
+        /// (The current operation time.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Результат операцій над агрегатом із моделлю відповіді або помилками.
+        ///
+        /// (The aggregate operation result with a response model or errors.)
+        /// </returns>
+        /// <remarks>
+        /// Не виконує запис до репозиторію. LoginSuccess передує створенню
+        /// refresh-токена, щоб перевірити новий пристрій за попередніми
+        /// токенами.
+        ///
+        /// (Does not write to a repository. LoginSuccess precedes refresh-token
+        /// creation to detect a new device against earlier tokens.)
+        /// </remarks>
+        /// <exception cref="ApplicationDataInconsistencyException">
+        /// Перевірка пароля успішна за відсутності користувача.
+        ///
+        /// (Password verification succeeds for a missing user.)
+        /// </exception>
+        /// <exception cref="ApplicationInvalidOperationException">
+        /// Підготовка сесії несподівано повернула Failure після успішного
+        /// LoginSuccess.
+        ///
+        /// (Session preparation unexpectedly returned Failure after successful
+        /// LoginSuccess.)
+        /// </exception>
         private SignInTransactionResult ProcessSignIn(
             User? user,
             string rawPassword,
@@ -153,6 +328,8 @@ namespace Authorization.Application.Features.Authentication.SignIn
 
             if (accessResult.OperationResult.IsFailure)
             {
+                // Без додаткових даних достатньо зовнішнього Failure.
+                // (Without additional data, outer Failure is sufficient.)
                 if (accessResult.Details is NoAccessDetails<Guid>)
                 {
                     return SignInTransactionResult.Failure(user, accessResult.OperationResult.Errors);
@@ -175,6 +352,8 @@ namespace Authorization.Application.Features.Authentication.SignIn
 
             var userTokens = _tokenService.CreateUserSession(user, now, cancellationToken, ipAddress, deviceInfo);
 
+            // LoginSuccess уже записав зміни; не продовжуємо commit.
+            // (LoginSuccess has recorded changes; do not continue to commit.)
             if (userTokens.IsFailure)
             {
                 throw ApplicationInvalidOperationException.UnexpectedResult<SignInFlowCoordinator>(
@@ -203,6 +382,33 @@ namespace Authorization.Application.Features.Authentication.SignIn
             return SignInTransactionResult.WithResponse(user, successfulResponse);
         }
 
+        /// <summary>
+        /// Записує діагностичний результат завершеної транзакції входу.
+        ///
+        /// (Logs the diagnostic result of the completed sign-in transaction.)
+        /// </summary>
+        /// <param name="login">
+        /// Доменний логін користувача.
+        ///
+        /// (The domain user login.)
+        /// </param>
+        /// <param name="transaction">
+        /// Результат транзакції входу.
+        ///
+        /// (The sign-in transaction result.)
+        /// </param>
+        /// <remarks>
+        /// Розрізняє Failure, DeniedResponse та SuccessResponse. Не логує
+        /// пароль, токени чи значення логіна.
+        ///
+        /// (Distinguishes Failure, DeniedResponse, and SuccessResponse. Does
+        /// not log the password, tokens, or login value.)
+        /// </remarks>
+        /// <exception cref="ApplicationInvalidOperationException">
+        /// Отримано непідтримуваний тип відповіді.
+        ///
+        /// (An unsupported response type was received.)
+        /// </exception>
         private void LogSignInResult(Login login, SignInTransactionResult transaction)
         {
             var response = transaction.Response;

@@ -30,18 +30,21 @@ namespace Authorization.Application
     /// (Contains application-layer internal dependency registration.)
     /// </summary>
     /// <remarks>
-    /// Реалізації зовнішніх портів реєструють відповідні зовнішні шари; Application реєструє власні сценарії,
-    /// поведінки, сервіси та кроки оркестрації.
+    /// Application реєструє сценарії, поведінки, сервіси, кроки доступу та
+    /// оркестрації. Реалізації зовнішніх портів належать відповідним зовнішнім
+    /// шарам.
     ///
-    /// (External layers register implementations of their ports; Application registers its workflows, behaviors,
-    /// services, and orchestration steps.)
+    /// (Application registers workflows, behaviors, services, access checks,
+    /// and orchestration steps. External layers provide their port
+    /// implementations.)
     /// </remarks>
     public static class DependencyInjection
     {
         /// <summary>
-        /// Додає MediatR, валідатори, pipeline валідації, прикладні сервіси та кроки інтеграцій.
+        /// Додає MediatR, валідацію, координатори та прикладні сервіси.
         ///
-        /// (Registers MediatR, validators, the validation pipeline, application services, and integration steps.)
+        /// (Registers MediatR, validation, coordinators, and application
+        /// services.)
         /// </summary>
         /// <param name="services">
         /// Колекція сервісів для реєстрації залежностей.
@@ -53,6 +56,13 @@ namespace Authorization.Application
         ///
         /// (The supplied service collection after registration.)
         /// </returns>
+        /// <remarks>
+        /// Обробники виявляються скануванням збірки. Для входу реєструються
+        /// кроки видалення та бану за маркером ISignInMarker.
+        ///
+        /// (Handlers are discovered by assembly scanning. Deletion and ban
+        /// checks are registered for the ISignInMarker marker.)
+        /// </remarks>
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddMediatR(cfg =>

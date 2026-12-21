@@ -8,10 +8,62 @@ using Authorization.Domain.Users.Errors;
 
 namespace Authorization.Application.Services.AccessServices.Step
 {
+    /// <summary>
+    /// Перевіряє бан користувача та завершує прострочену сесію.
+    ///
+    /// (Checks the user ban and completes an expired session.)
+    /// </summary>
+    /// <typeparam name="TMarker">
+    /// Маркер сценарію, що визначає набір кроків.
+    ///
+    /// (The workflow marker selecting the step set.)
+    /// </typeparam>
     internal sealed class BlockCheck<TMarker> : IAccessStep<TMarker>
     {
+        /// <summary>
+        /// Пріоритет перевірки бану після перевірки видалення.
+        ///
+        /// (Ban-check priority after the deletion check.)
+        /// </summary>
         public int Priority => 2;
 
+        /// <summary>
+        /// Дозволяє доступ без активного бану або повертає його деталі.
+        ///
+        /// (Allows access without an active ban or returns ban details.)
+        /// </summary>
+        /// <param name="user">
+        /// Агрегат користувача.
+        ///
+        /// (The user aggregate.)
+        /// </param>
+        /// <param name="now">
+        /// Час поточної операції.
+        ///
+        /// (The current operation time.)
+        /// </param>
+        /// <returns>
+        /// Дозвіл або відмова з деталями активного бану.
+        ///
+        /// (Permission or denial with active-ban details.)
+        /// </returns>
+        /// <remarks>
+        /// Завершення простроченої сесії виконує агрегат. Викликач зберігає
+        /// зафіксовані зміни.
+        ///
+        /// (The aggregate completes an expired session. The caller persists the
+        /// recorded changes.)
+        /// </remarks>
+        /// <exception cref="ApplicationInvalidOperationException">
+        /// Час операції передує створенню сесії бану.
+        ///
+        /// (The operation time precedes ban-session creation.)
+        /// </exception>
+        /// <exception cref="ApplicationDataInconsistencyException">
+        /// Не вдалося завершити попередньо завантажену сесію.
+        ///
+        /// (The previously loaded session could not be completed.)
+        /// </exception>
         public AccessCheckResult<Guid> Execute(User user, DateTimeOffset now)
         {
             var banSession = user.RestrictionSessions

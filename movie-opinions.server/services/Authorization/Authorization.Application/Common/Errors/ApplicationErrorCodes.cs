@@ -80,6 +80,11 @@ namespace Authorization.Application.Common.Errors
                 new($"{ErrorPrefix}.INTEGRATION_OUTCOME_UNKNOWN");
         }
 
+        /// <summary>
+        /// Групує коди прикладних помилок користувача.
+        ///
+        /// (Groups application-level user error codes.)
+        /// </summary>
         public static class User
         {
             private static string ErrorPrefix = "USER";
@@ -94,6 +99,11 @@ namespace Authorization.Application.Common.Errors
                 new($"{ErrorPrefix}.CREDENTIALS_CHANGED");
         }
 
+        /// <summary>
+        /// Групує коди прикладних помилок refresh-токенів.
+        ///
+        /// (Groups application-level refresh-token error codes.)
+        /// </summary>
         public static class RefreshToken
         {
             private static string ErrorPrefix = "REFRESH_TOKEN";
