@@ -22,5 +22,11 @@ namespace Authorization.Application.Contracts.Notifications
         ConfirmRegistration = 1,
 
         NewDeviceSignIn = 2,
+
+        RestrictionSessionCreated = 3,
+
+        RestrictionSessionCompleted = 4,
+
+        AccountDeletionFinalized = 5,
     }
 }

@@ -91,7 +91,7 @@ namespace Authorization.Application.Common.Errors
                 new($"{ErrorPrefix}.INVALID_PASSWORD");
 
             public static readonly ApplicationErrorCode CredentialsChanged =
-                new($"{ErrorPrefix}.CREDENTALS_CHANGED");
+                new($"{ErrorPrefix}.CREDENTIALS_CHANGED");
         }
 
         public static class RefreshToken

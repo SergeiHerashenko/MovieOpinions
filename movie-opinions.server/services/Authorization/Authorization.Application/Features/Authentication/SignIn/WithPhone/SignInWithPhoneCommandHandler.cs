@@ -1,7 +1,6 @@
 using Authorization.Application.Common.Models;
 using Authorization.Application.Features.Authentication.SignIn.Interfaces;
 using Authorization.Application.Features.Authentication.SignIn.Response;
-using Authorization.Application.Features.Authentication.SignIn.WithEmail;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Common.ValueObjects.PhoneUser;
@@ -14,11 +13,11 @@ namespace Authorization.Application.Features.Authentication.SignIn.WithPhone
         : IRequestHandler<SignInWithPhoneCommand, Result<AccessAwareResponse<Guid, SuccessfulLogin<Guid>>>>
     {
         private readonly ISignInFlowCoordinator _signInFlowCoordinator;
-        private readonly ILogger<SignInWithEmailCommandHandler> _logger;
+        private readonly ILogger<SignInWithPhoneCommandHandler> _logger;
 
         public SignInWithPhoneCommandHandler(
             ISignInFlowCoordinator signInFlowCoordinator,
-            ILogger<SignInWithEmailCommandHandler> logger)
+            ILogger<SignInWithPhoneCommandHandler> logger)
         {
             _signInFlowCoordinator = signInFlowCoordinator;
             _logger = logger;
