@@ -3,6 +3,8 @@ using Authorization.Application.Abstractions.Services;
 using Authorization.Application.Abstractions.Services.AccessService;
 using Authorization.Application.Abstractions.Services.PasswordServices;
 using Authorization.Application.Behaviors;
+using Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset;
+using Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset.Interfaces;
 using Authorization.Application.Features.Authentication.SignIn;
 using Authorization.Application.Features.Authentication.SignIn.Interfaces;
 using Authorization.Application.Features.Authentication.SignIn.Marker;
@@ -76,6 +78,7 @@ namespace Authorization.Application
 
             services.AddScoped<ISignInFlowCoordinator, SignInFlowCoordinator>();
             services.AddScoped<IStartRegistrationFlowCoordinator, StartRegistrationFlowCoordinator>();
+            services.AddScoped<IRequestPasswordResetCoordinator, RequestPasswordResetCoordinator>();
             services.AddScoped<ConfirmRegistrationPreconditions>();
             services.AddScoped<ConfirmRegistrationPreparation>();
             services.AddScoped<ConfirmRegistrationTransactions>();

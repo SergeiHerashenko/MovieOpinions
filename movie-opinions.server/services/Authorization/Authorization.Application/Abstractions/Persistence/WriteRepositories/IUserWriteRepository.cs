@@ -13,33 +13,6 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
     public interface IUserWriteRepository
     {
         /// <summary>
-        /// Перевіряє наявність користувача із заданим доменним логіном.
-        ///
-        /// (Checks whether a user with the supplied domain login exists.)
-        /// </summary>
-        /// <param name="login">
-        /// Доменний логін користувача.
-        ///
-        /// (The domain user login.)
-        /// </param>
-        /// <param name="cancellationToken">
-        /// Токен скасування операції.
-        ///
-        /// (The cancellation token.)
-        /// </param>
-        /// <returns>
-        /// true, якщо запис існує; інакше false.
-        ///
-        /// (true if the record exists; otherwise false.)
-        /// </returns>
-        /// <remarks>
-        /// Попередня перевірка не замінює остаточного забезпечення унікальності під час запису.
-        ///
-        /// (This preliminary check does not replace final uniqueness enforcement at persistence time.)
-        /// </remarks>
-        Task<bool> ExistsByLoginAsync(Login login, CancellationToken cancellationToken = default);
-
-        /// <summary>
         /// Завантажує користувача за логіном із блокуванням для запису.
         ///
         /// (Loads a user by login with a lock for writing.)

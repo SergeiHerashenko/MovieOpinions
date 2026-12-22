@@ -2,6 +2,7 @@ using Authorization.Application.Abstractions.AggregateChanges;
 using Authorization.Application.Abstractions.Clock;
 using Authorization.Application.Abstractions.Events;
 using Authorization.Application.Abstractions.Persistence;
+using Authorization.Application.Abstractions.Persistence.ReadRepositories;
 using Authorization.Application.Abstractions.Persistence.WriteRepositories;
 using Authorization.Application.Abstractions.Services;
 using Authorization.Application.Abstractions.Services.PasswordServices;
@@ -36,7 +37,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration
     internal class StartRegistrationFlowCoordinator : IStartRegistrationFlowCoordinator
     {
         private readonly IRequestRateLimitService _requestRateLimitService;
-        private readonly IUserWriteRepository _userWriteRepository;
+        private readonly IUserReadRepository _userReadRepository;
         private readonly IPasswordCreationService _passwordCreationService;
         private readonly IClock _clock;
         private readonly IUnitOfWork _unitOfWork;
@@ -56,10 +57,10 @@ namespace Authorization.Application.Features.Registration.StartRegistration
         ///
         /// (The request rate-limit check service.)
         /// </param>
-        /// <param name="userWriteRepository">
-        /// Репозиторій попередньої перевірки існування користувача.
+        /// <param name="userReadRepository">
+        /// Репозиторій читання для попередньої перевірки існування користувача.
         ///
-        /// (The repository for the preliminary user existence check.)
+        /// (The read repository for the preliminary user existence check.)
         /// </param>
         /// <param name="passwordCreationService">
         /// Сервіс створення доменного пароля.
@@ -98,7 +99,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration
         /// </param>
         public StartRegistrationFlowCoordinator(
             IRequestRateLimitService requestRateLimitService,
-            IUserWriteRepository userWriteRepository,
+            IUserReadRepository userReadRepository,
             IPasswordCreationService passwordCreationService,
             IClock clock,
             IUnitOfWork unitOfWork,
@@ -108,7 +109,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration
             ILogger<StartRegistrationFlowCoordinator> logger)
         {
             _requestRateLimitService = requestRateLimitService;
-            _userWriteRepository = userWriteRepository;
+            _userReadRepository = userReadRepository;
             _passwordCreationService = passwordCreationService;
             _clock = clock;
             _unitOfWork = unitOfWork;
@@ -172,7 +173,7 @@ namespace Authorization.Application.Features.Registration.StartRegistration
 
             // Попередня перевірка існування; остаточну унікальність користувача слід забезпечити під час збереження.
             // Preliminary existence check; final user uniqueness must be enforced at persistence time.
-            var userExists = await _userWriteRepository.ExistsByLoginAsync(login, cancellationToken);
+            var userExists = await _userReadRepository.ExistsByLoginAsync(login, cancellationToken);
 
             if (userExists)
             {

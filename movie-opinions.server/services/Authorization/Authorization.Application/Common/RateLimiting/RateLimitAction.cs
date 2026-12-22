@@ -41,5 +41,7 @@ namespace Authorization.Application.Common.RateLimiting
         /// (Refresh token renewal.)
         /// </summary>
         UpdatedRefrehToken = 4,
+
+        ResetPassword = 5,
     }
 }
