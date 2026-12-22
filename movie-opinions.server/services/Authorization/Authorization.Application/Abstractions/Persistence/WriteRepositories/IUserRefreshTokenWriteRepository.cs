@@ -81,8 +81,15 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// </returns>
         /// <remarks>
         /// Блокування повинно діяти в межах транзакції викликача.
+        /// Пошук за значенням не підтверджує належність токена
+        /// поточному користувачу чи допустимість його стану.
+        /// Якщо сценарій блокує також користувача, дотримується
+        /// порядок User, потім Token.
         ///
-        /// (The lock must remain in effect within the caller transaction.)
+        /// (The lock must remain in effect within the caller transaction.
+        /// Lookup by value does not establish token ownership or whether
+        /// its state permits the intended operation. If the workflow also
+        /// locks the user, the order is User, then Token.)
         /// </remarks>
         Task<UserRefreshToken?> GetByTokenForUpdateAsync(
             RefreshToken refreshToken,

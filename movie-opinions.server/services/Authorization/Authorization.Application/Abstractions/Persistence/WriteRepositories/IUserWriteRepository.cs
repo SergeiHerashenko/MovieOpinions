@@ -90,10 +90,16 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// </returns>
         /// <remarks>
         /// Блокування діє в транзакції викликача. Агрегат має містити
-        /// необхідний поточний стан дочірніх сутностей.
+        /// необхідний поточний стан дочірніх сутностей. Для завершення
+        /// сесій до колекції поточних токенів входять також токени зі
+        /// збереженим статусом Active, строк дії яких уже сплив.
+        /// Бан чи статус видалення не є фільтром завантаження користувача.
         ///
         /// (The lock remains within the caller's transaction. The aggregate
-        /// must include the required current child state.)
+        /// must include the required current child state. For session
+        /// termination, the current token collection also includes tokens
+        /// whose stored status is Active but whose lifetime has elapsed.
+        /// A ban or deletion status does not filter user loading.)
         /// </remarks>
         Task<User?> GetByIdForUpdateAsync(UserId userId, CancellationToken cancellationToken = default);
 

@@ -51,10 +51,19 @@ namespace Authorization.Application.Abstractions.UserContext
         /// (Gets the current user identifier from the request context.)
         /// </summary>
         /// <returns>
-        /// Ідентифікатор користувача.
+        /// Непорожній ідентифікатор автентифікованого користувача.
         ///
-        /// (The user identifier.)
+        /// (The non-empty identifier of the authenticated user.)
         /// </returns>
+        /// <remarks>
+        /// Викликається в автентифікованих сценаріях. Реалізація має
+        /// отримувати ідентифікатор з перевіреного контексту,
+        /// а не з довільних даних клієнтського запиту.
+        ///
+        /// (Called by authenticated workflows. The implementation must
+        /// obtain the identifier from a verified context rather than
+        /// arbitrary client-supplied request data.)
+        /// </remarks>
         Guid GetUserId();
     }
 }
