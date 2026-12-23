@@ -56,7 +56,7 @@ namespace Authorization.Domain.Users.Aggregate
 
             var resetPassword = requestResult.Value;
 
-            AddDomainEvent(new UserResetPasswordRequestEvent(Id, Login, now));
+            AddDomainEvent(new UserResetPasswordRequestEvent(resetPassword.Id, Id, Login, now));
 
             RecordUserUpdate(now);
 

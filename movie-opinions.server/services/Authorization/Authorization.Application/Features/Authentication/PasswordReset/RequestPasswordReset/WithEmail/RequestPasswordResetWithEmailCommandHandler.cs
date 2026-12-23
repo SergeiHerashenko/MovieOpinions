@@ -4,6 +4,7 @@ using Authorization.Domain.Common.Results;
 using Authorization.Domain.Common.ValueObjects.EmailUser;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset.WithEmail
 {
@@ -11,11 +12,14 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Reques
         : IRequestHandler<RequestPasswordResetWithEmailCommand, Result<RequestPasswordResetResponse>>
     {
         private readonly IRequestPasswordResetCoordinator _requestPasswordResetCoordinator;
+        private readonly ILogger<RequestPasswordResetWithEmailCommandHandler> _logger;
 
         public RequestPasswordResetWithEmailCommandHandler(
-            IRequestPasswordResetCoordinator requestPasswordResetCoordinator)
+            IRequestPasswordResetCoordinator requestPasswordResetCoordinator,
+            ILogger<RequestPasswordResetWithEmailCommandHandler> logger)
         {
             _requestPasswordResetCoordinator = requestPasswordResetCoordinator;
+            _logger = logger;
         }
 
         public async Task<Result<RequestPasswordResetResponse>> Handle(
@@ -26,6 +30,14 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Reques
 
             if (emailResult.IsFailure)
             {
+                _logger.LogInformation(
+                    "Password reset request rejected during email validation. ErrorCodes: {ErrorCodes}.",
+                    string.Join(", ", emailResult.Errors
+                        .Select(error => error.Code)
+                        .Distinct()
+                    )
+                );
+
                 return Result<RequestPasswordResetResponse>.Failure(emailResult.Errors);
             }
 

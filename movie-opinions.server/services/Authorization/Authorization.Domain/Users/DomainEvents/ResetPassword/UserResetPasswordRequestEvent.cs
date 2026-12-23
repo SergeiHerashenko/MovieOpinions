@@ -1,5 +1,6 @@
 using Authorization.Domain.Common.Models;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
+using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects;
 using Authorization.Domain.Users.ValueObjects;
 
 namespace Authorization.Domain.Users.DomainEvents.ResetPassword
@@ -11,6 +12,13 @@ namespace Authorization.Domain.Users.DomainEvents.ResetPassword
     /// </summary>
     public sealed class UserResetPasswordRequestEvent : DomainEvent
     {
+        /// <summary>
+        /// Ідентифікатор прийнятого запиту скидання пароля.
+        ///
+        /// (The accepted password reset request identifier.)
+        /// </summary>
+        public UserPasswordResetId UserPasswordResetId { get; }
+
         /// <summary>
         /// Ідентифікатор користувача, який запросив скидання пароля.
         ///
@@ -26,12 +34,17 @@ namespace Authorization.Domain.Users.DomainEvents.ResetPassword
         public Login Login { get; }
 
         /// <summary>
-        /// Зберігає користувача, логін та час прийняття запиту; секретний токен у подію
-        /// не включає.
+        /// Зберігає ідентифікатори користувача й запиту, логін та час
+        /// прийняття запиту; секретний токен у подію не включає.
         ///
-        /// (Stores the user identifier, login, and request time; the event does not
-        /// contain the secret token.)
+        /// (Stores the user and request identifiers, login, and request
+        /// acceptance time; the event does not contain the secret token.)
         /// </summary>
+        /// <param name="userPasswordResetId">
+        /// Ідентифікатор запиту скидання пароля.
+        ///
+        /// (The password reset request identifier.)
+        /// </param>
         /// <param name="userId">
         /// Ідентифікатор користувача, якому мають належати дані.
         ///
@@ -47,9 +60,14 @@ namespace Authorization.Domain.Users.DomainEvents.ResetPassword
         ///
         /// (The time of the fact or change stored in the message.)
         /// </param>
-        public UserResetPasswordRequestEvent(UserId userId, Login login, DateTimeOffset occurredOn)
+        public UserResetPasswordRequestEvent(
+            UserPasswordResetId userPasswordResetId,
+            UserId userId,
+            Login login,
+            DateTimeOffset occurredOn)
             : base(occurredOn)
         {
+            UserPasswordResetId = userPasswordResetId;
             UserId = userId;
             Login = login;
         }

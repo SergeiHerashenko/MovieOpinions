@@ -48,5 +48,7 @@ namespace Authorization.Application.Contracts.Notifications
         /// (Notification of permanent account deletion.)
         /// </summary>
         AccountDeletionFinalized = 5,
+
+        ResetPassword = 6,
     }
 }
