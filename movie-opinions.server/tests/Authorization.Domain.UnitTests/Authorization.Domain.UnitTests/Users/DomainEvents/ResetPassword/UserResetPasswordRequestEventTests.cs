@@ -18,14 +18,16 @@ namespace Authorization.Domain.UnitTests.Users.DomainEvents.ResetPassword
         {
             var data = new EventTestData();
             var occurredOn = DomainTestData.Time.AddMinutes(5).ToOffset(TimeSpan.FromHours(offset));
-            var argument0 = data.User.Id;
-            var argument1 = data.User.Login;
-            var argument2 = occurredOn;
+            var argument0 = data.PasswordReset.Id;
+            var argument1 = data.User.Id;
+            var argument2 = data.User.Login;
+            var argument3 = occurredOn;
 
-            var message = new UserResetPasswordRequestEvent(argument0, argument1, argument2);
+            var message = new UserResetPasswordRequestEvent(argument0, argument1, argument2, argument3);
 
-            Assert.Same(argument0, message.UserId);
-            Assert.Same(argument1, message.Login);
+            Assert.Same(argument0, message.UserPasswordResetId);
+            Assert.Same(argument1, message.UserId);
+            Assert.Same(argument2, message.Login);
             Assert.Equal(occurredOn, message.OccurredOn);
             Assert.Equal(occurredOn.Offset, message.OccurredOn.Offset);
         }

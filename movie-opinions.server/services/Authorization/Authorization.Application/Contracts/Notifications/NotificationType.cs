@@ -49,6 +49,11 @@ namespace Authorization.Application.Contracts.Notifications
         /// </summary>
         AccountDeletionFinalized = 5,
 
-        ResetPassword = 6,
+        /// <summary>
+        /// Сповіщення про запит на відновлення пароля.
+        ///
+        /// (Notification of a password reset request.)
+        /// </summary>
+        RequestResetPassword = 6,
     }
 }

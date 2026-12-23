@@ -42,6 +42,11 @@ namespace Authorization.Application.Common.RateLimiting
         /// </summary>
         UpdatedRefrehToken = 4,
 
-        ResetPassword = 5,
+        /// <summary>
+        /// Початок відновлення пароля користувача.
+        ///
+        /// (User password reset initiation.)
+        /// </summary>
+        RequestResetPassword = 5,
     }
 }

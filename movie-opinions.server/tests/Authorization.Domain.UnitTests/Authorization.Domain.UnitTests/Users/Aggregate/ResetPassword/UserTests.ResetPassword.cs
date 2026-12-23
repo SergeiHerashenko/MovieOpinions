@@ -43,6 +43,7 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
 
             var fact = Assert.IsType<UserResetPasswordRequestEvent>(Assert.Single(user.DomainEvents));
 
+            Assert.Equal(result.Value.Id, fact.UserPasswordResetId);
             Assert.Equal(user.Id, fact.UserId);
             Assert.Same(user.Login, fact.Login);
             Assert.Equal(now, fact.OccurredOn);
@@ -81,7 +82,11 @@ namespace Authorization.Domain.UnitTests.Users.Aggregate
             Assert.Single(user.AggregateChanges.OfType<UserPasswordResetCreated>());
             Assert.Single(user.AggregateChanges.OfType<UserUpdated>());
             Assert.Equal(3, user.AggregateChanges.Count);
-            Assert.Single(user.DomainEvents);
+
+            var fact = Assert.IsType<UserResetPasswordRequestEvent>(Assert.Single(user.DomainEvents));
+
+            Assert.Equal(result.Value.Id, fact.UserPasswordResetId);
+
             Assert.Equal(now, user.UpdatedAt);
 
             Reload(user);

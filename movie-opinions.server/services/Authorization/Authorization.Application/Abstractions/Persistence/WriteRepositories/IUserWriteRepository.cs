@@ -33,11 +33,14 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// (The loaded aggregate or null if no record exists.)
         /// </returns>
         /// <remarks>
-        /// Завантажує потрібний стан дочірніх сутностей, не виключаючи
-        /// видалення чи бан. Блокування діє в транзакції викликача.
+        /// Завантажує необхідний стан дочірніх сутностей, не виключаючи користувача через видалення чи бан.
+        /// Поточний запит на відновлення пароля зі збереженим статусом Active завантажується навіть після
+        /// спливу строку дії. Перевірку та зміну його стану виконує домен. Блокування діє в транзакції
+        /// викликача.
         ///
-        /// (Loads the required child state without excluding deletion or bans.
-        /// The lock remains within the caller's transaction.)
+        /// (Loads the required child state without excluding the user due to deletion or a ban. The current
+        /// password reset request with stored Active status is loaded even after its lifetime has elapsed. The
+        /// domain validates and changes its state. The lock remains within the caller's transaction.)
         /// </remarks>
         Task<User?> GetByLoginForUpdateAsync(Login login, CancellationToken cancellationToken = default);
 

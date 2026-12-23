@@ -9,12 +9,39 @@ using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset.Events
 {
+    /// <summary>
+    /// Формує інтеграційний запит на сповіщення про необхідність підтвердження відновлення пароля.
+    ///
+    /// (Builds a notification integration request for password reset confirmation.)
+    /// </summary>
+    /// <remarks>
+    /// Обробляє доменний факт після збереження запиту. Ідентифікатором пов'язаного запису є
+    /// UserPasswordResetId, а не UserId. Секретний токен у сповіщення не передається.
+    ///
+    /// (Handles the domain fact after the request is persisted. The associated record identifier is
+    /// UserPasswordResetId, not UserId. The secret token is not included in the notification.)
+    /// </remarks>
     public sealed class UserResetPasswordRequestNotificationHandler
         : INotificationHandler<DomainEventNotification<UserResetPasswordRequestEvent>>
     {
         private readonly INotificationSender _notificationSender;
         private readonly ILogger<UserResetPasswordRequestNotificationHandler> _logger;
 
+        /// <summary>
+        /// Ініціалізує обробник сповіщення.
+        ///
+        /// (Initializes the notification handler.)
+        /// </summary>
+        /// <param name="notificationSender">
+        /// Сервіс надсилання інтеграційних запитів на створення сповіщень.
+        ///
+        /// (The service that sends integration requests to create notifications.)
+        /// </param>
+        /// <param name="logger">
+        /// Логер діагностики сценарію.
+        ///
+        /// (The workflow diagnostics logger.)
+        /// </param>
         public UserResetPasswordRequestNotificationHandler(
             INotificationSender notificationSender,
             ILogger<UserResetPasswordRequestNotificationHandler> logger)
@@ -23,6 +50,35 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Reques
             _logger = logger;
         }
 
+        /// <summary>
+        /// Визначає канал за типом логіна та запитує створення сповіщення для конкретного запиту на
+        /// відновлення.
+        ///
+        /// (Determines the channel from the login type and requests a notification for the specific password
+        /// reset request.)
+        /// </summary>
+        /// <param name="notification">
+        /// Повідомлення з доменною подією прийнятого запиту.
+        ///
+        /// (The notification containing the accepted request domain event.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Завдання виконання операції.
+        ///
+        /// (The operation task.)
+        /// </returns>
+        /// <remarks>
+        /// Очікувану помилку надсилання реєструє в журналі, не змінюючи вже збережений запит. Винятки та
+        /// скасування не перехоплюються.
+        ///
+        /// (Logs an expected sending failure without changing the persisted request. Exceptions and
+        /// cancellation are not caught.)
+        /// </remarks>
         public async Task Handle(
             DomainEventNotification<UserResetPasswordRequestEvent> notification,
             CancellationToken cancellationToken = default)
@@ -36,7 +92,7 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Reques
             var notificationCommand = NotificationRequest.Create(
                 domainEvent.UserPasswordResetId,
                 domainEvent.Login,
-                NotificationType.ResetPassword,
+                NotificationType.RequestResetPassword,
                 channel
             );
 
