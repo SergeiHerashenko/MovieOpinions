@@ -111,5 +111,16 @@ namespace Authorization.Application.Common.Errors
             public static readonly ApplicationErrorCode RefreshTokenNotFound =
                 new($"{ErrorPrefix}.REFRESH_TOKEN_NOT_FOUND");
         }
+
+        public static class ResendPasswordReset
+        {
+            private static string ErrorPrefix = "RESEND_PASSWORD_RESET";
+
+            public static readonly ApplicationErrorCode PasswordResetNotFound =
+                new($"{ErrorPrefix}.PASSWORD_RESET_NOT_FOUND");
+
+            public static readonly ApplicationErrorCode PasswordResetIsExpired =
+                new($"{ErrorPrefix}.PASSWORD_RESET_IS_EXPIRED");
+        }
     }
 }
