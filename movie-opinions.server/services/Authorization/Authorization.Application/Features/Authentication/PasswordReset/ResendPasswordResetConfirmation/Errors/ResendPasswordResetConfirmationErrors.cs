@@ -4,6 +4,13 @@ using Authorization.Domain.Common.Errors.Enums;
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.ResendPasswordResetConfirmation.Errors
 {
+    /// <summary>
+    /// Містить фабрики очікуваних помилок відсутнього або простроченого запиту на відновлення пароля під
+    /// час повторного надсилання сповіщення.
+    ///
+    /// (Contains expected error factories for a missing or expired password reset request during
+    /// notification resend.)
+    /// </summary>
     public static class ResendPasswordResetConfirmationErrors
     {
         public static Error PasswordResetNotFound<TType>()

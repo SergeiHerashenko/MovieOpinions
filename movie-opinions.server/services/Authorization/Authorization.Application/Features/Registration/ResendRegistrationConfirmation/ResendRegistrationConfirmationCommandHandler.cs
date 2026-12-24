@@ -121,6 +121,8 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
 
             var registrationFlowToken = registrationFlowTokenResult.Value;
 
+            // Для обмеження частоти використовуємо детермінований хеш, а не секретне значення токена.
+            // (Use a deterministic digest for rate limiting, rather than the secret token value.)
             var rateLimitIdentifier = Convert.ToHexString(
                 SHA256.HashData(Encoding.UTF8.GetBytes(registrationFlowToken.Value))
             );

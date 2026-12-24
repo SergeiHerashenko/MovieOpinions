@@ -2,6 +2,8 @@ using Authorization.Application.Abstractions.Services;
 using Authorization.Application.Common.RateLimiting;
 using Authorization.Domain.Common.Results;
 using Authorization.Domain.UsersPendingRegistration.ValueObjects;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Authorization.Application.Features.Registration.ConfirmRegistration.Preparation
 {
@@ -62,9 +64,13 @@ namespace Authorization.Application.Features.Registration.ConfirmRegistration.Pr
 
             var registrationToken = registrationFlowTokenResult.Value;
 
+            var rateLimitIdentifier = Convert.ToHexString(
+                SHA256.HashData(Encoding.UTF8.GetBytes(registrationToken.Value))
+            );
+
             var rateLimitResult = await _requestRateLimitService.EnsureAllowedAsync(
                 RateLimitAction.ConfirmRegistration,
-                registrationToken.Value,
+                rateLimitIdentifier,
                 cancellationToken
             );
 

@@ -49,6 +49,11 @@ namespace Authorization.Application.Common.RateLimiting
         /// </summary>
         RequestResetPassword = 5,
 
+        /// <summary>
+        /// Повторне надсилання сповіщення для наявного запиту на відновлення пароля.
+        ///
+        /// (Resending a notification for an existing password reset request.)
+        /// </summary>
         ResendRequestResetPassword = 6,
     }
 }

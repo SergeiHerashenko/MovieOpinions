@@ -38,6 +38,33 @@ namespace Authorization.Application.Abstractions.Persistence.ReadRepositories
         /// </remarks>
         Task<User?> GetUserByLoginAsync(Login login, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Завантажує користувача за доменним ідентифікатором без блокування для запису.
+        ///
+        /// (Loads a user by domain identifier without acquiring a write lock.)
+        /// </summary>
+        /// <param name="userId">
+        /// Доменний ідентифікатор користувача.
+        ///
+        /// (The domain user identifier.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Знайдений агрегат або null за відсутності запису.
+        ///
+        /// (The loaded aggregate or null if no record exists.)
+        /// </returns>
+        /// <remarks>
+        /// Бан або статус видалення не є фільтром завантаження. Отриманий стан не призначений для змін, що
+        /// потребують блокування.
+        ///
+        /// (A ban or deletion status does not filter user loading. The loaded state is not intended for changes
+        /// requiring a lock.)
+        /// </remarks>
         Task<User?> GetUserByIdAsync(UserId userId, CancellationToken cancellationToken = default);
 
         /// <summary>

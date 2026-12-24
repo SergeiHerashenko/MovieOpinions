@@ -27,9 +27,11 @@ namespace Authorization.Application.Abstractions.RateLimiting
         /// (The client domain IP address.)
         /// </param>
         /// <param name="identifier">
-        /// Ідентифікатор, пов’язаний із запитом.
+        /// Ідентифікатор запиту або суб'єкта дії. Для секретного токена передається його детермінований хеш
+        /// замість сирого значення.
         ///
-        /// (The request-associated identifier.)
+        /// (The request or action-subject identifier. For a secret token, pass its deterministic digest instead
+        /// of the raw value.)
         /// </param>
         /// <param name="cancellationToken">
         /// Токен скасування операції.

@@ -10,9 +10,9 @@ using Microsoft.Extensions.Logging;
 namespace Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset.Events
 {
     /// <summary>
-    /// Формує інтеграційний запит на сповіщення про необхідність підтвердження відновлення пароля.
+    /// Формує інтеграційний запит на перше сповіщення про створений запит на відновлення пароля.
     ///
-    /// (Builds a notification integration request for password reset confirmation.)
+    /// (Builds an integration request for the initial notification of a created password reset request.)
     /// </summary>
     /// <remarks>
     /// Обробляє доменний факт після збереження запиту. Ідентифікатором пов'язаного запису є

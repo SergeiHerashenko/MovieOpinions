@@ -31,7 +31,7 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
         /// Налаштоване вікно повторного запиту в секундах.
         ///
         /// (The configured retry window in seconds.)
-        /// </param>і
+        /// </param>
         private ResendRegistrationConfirmationResponse(int retryAfterSeconds)
         {
             RetryAfterSeconds = retryAfterSeconds;

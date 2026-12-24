@@ -112,6 +112,11 @@ namespace Authorization.Application.Common.Errors
                 new($"{ErrorPrefix}.REFRESH_TOKEN_NOT_FOUND");
         }
 
+        /// <summary>
+        /// Групує коди прикладних помилок повторного надсилання сповіщення для відновлення пароля.
+        ///
+        /// (Groups application-level error codes for resending a password reset notification.)
+        /// </summary>
         public static class ResendPasswordReset
         {
             private static string ErrorPrefix = "RESEND_PASSWORD_RESET";

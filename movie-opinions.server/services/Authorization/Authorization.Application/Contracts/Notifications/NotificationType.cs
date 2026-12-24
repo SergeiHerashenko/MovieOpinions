@@ -56,6 +56,11 @@ namespace Authorization.Application.Contracts.Notifications
         /// </summary>
         RequestResetPassword = 6,
 
+        /// <summary>
+        /// Повторне сповіщення про наявний запит на відновлення пароля.
+        ///
+        /// (A repeated notification of an existing password reset request.)
+        /// </summary>
         ResendRequestResetPassword = 7,
     }
 }
