@@ -4,9 +4,10 @@ using FluentValidation;
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.ResendPasswordResetConfirmation
 {
-    public class ResendPasswordResetConfirmationValidator : AbstractValidator<ResendPasswordResetConfirmationCommand>
+    public class ResendPasswordResetConfirmationCommandValidator
+        : AbstractValidator<ResendPasswordResetConfirmationCommand>
     {
-        public ResendPasswordResetConfirmationValidator()
+        public ResendPasswordResetConfirmationCommandValidator()
         {
             RuleFor(x => x.PasswordResetFlowToken)
                 .NotEmpty()

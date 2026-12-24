@@ -49,6 +49,6 @@ namespace Authorization.Application.Common.RateLimiting
         /// </summary>
         RequestResetPassword = 5,
 
-        ResendResetPasswordConfirmation = 6,
+        ResendRequestResetPassword = 6,
     }
 }

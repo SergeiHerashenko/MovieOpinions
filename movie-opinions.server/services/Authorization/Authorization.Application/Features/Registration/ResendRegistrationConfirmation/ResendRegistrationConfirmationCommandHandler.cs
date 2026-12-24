@@ -11,6 +11,8 @@ using Authorization.Domain.Common.Results;
 using Authorization.Domain.UsersPendingRegistration.ValueObjects;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Authorization.Application.Features.Registration.ResendRegistrationConfirmation
 {
@@ -119,9 +121,13 @@ namespace Authorization.Application.Features.Registration.ResendRegistrationConf
 
             var registrationFlowToken = registrationFlowTokenResult.Value;
 
+            var rateLimitIdentifier = Convert.ToHexString(
+                SHA256.HashData(Encoding.UTF8.GetBytes(registrationFlowToken.Value))
+            );
+
             var rateLimitResult = await _requestRateLimitService.EnsureAllowedAsync(
                 RateLimitAction.ResendRegistrationConfirmation,
-                registrationFlowToken.Value,
+                rateLimitIdentifier,
                 cancellationToken
             );
 

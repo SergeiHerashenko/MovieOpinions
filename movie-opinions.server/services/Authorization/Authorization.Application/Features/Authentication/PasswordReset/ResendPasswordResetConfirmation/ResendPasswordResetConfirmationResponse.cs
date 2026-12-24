@@ -5,24 +5,24 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
 {
     public class ResendPasswordResetConfirmationResponse
     {
-        public int RetryAfterSecond { get; }
+        public int RetryAfterSeconds { get; }
 
-        private ResendPasswordResetConfirmationResponse(int retryAfterSecond)
+        private ResendPasswordResetConfirmationResponse(int retryAfterSeconds)
         {
-            RetryAfterSecond = retryAfterSecond;
+            RetryAfterSeconds = retryAfterSeconds;
         }
 
-        public static ResendPasswordResetConfirmationResponse Create(int retryAfterSecond)
+        public static ResendPasswordResetConfirmationResponse Create(int retryAfterSeconds)
         {
-            if (retryAfterSecond <= 0)
+            if (retryAfterSeconds <= 0)
             {
                 throw ApplicationInvalidOperationException.UnsupportedValue<ResendPasswordResetConfirmationResponse>(
-                    nameof(retryAfterSecond),
+                    nameof(retryAfterSeconds),
                     OperationType.Create
                 );
             }
 
-            return new ResendPasswordResetConfirmationResponse(retryAfterSecond);
+            return new ResendPasswordResetConfirmationResponse(retryAfterSeconds);
         }
     }
 }

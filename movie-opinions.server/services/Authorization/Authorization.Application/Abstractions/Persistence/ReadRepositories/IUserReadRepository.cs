@@ -1,5 +1,6 @@
 using Authorization.Domain.Common.ValueObjects.LoginUser;
 using Authorization.Domain.Users.Aggregate;
+using Authorization.Domain.Users.ValueObjects;
 
 namespace Authorization.Application.Abstractions.Persistence.ReadRepositories
 {
@@ -36,6 +37,8 @@ namespace Authorization.Application.Abstractions.Persistence.ReadRepositories
         /// (The loaded state is not intended for changes requiring a lock.)
         /// </remarks>
         Task<User?> GetUserByLoginAsync(Login login, CancellationToken cancellationToken = default);
+
+        Task<User?> GetUserByIdAsync(UserId userId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Перевіряє наявність запису користувача з указаним логіном.

@@ -55,5 +55,7 @@ namespace Authorization.Application.Contracts.Notifications
         /// (Notification of a password reset request.)
         /// </summary>
         RequestResetPassword = 6,
+
+        ResendRequestResetPassword = 7,
     }
 }

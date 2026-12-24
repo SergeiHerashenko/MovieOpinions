@@ -6,7 +6,7 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
 {
     public static class ResendPasswordResetConfirmationErrors
     {
-        public static Error RegistrationNotFound<TType>()
+        public static Error PasswordResetNotFound<TType>()
             => new(
                 ApplicationErrorCodes.ResendPasswordReset.PasswordResetNotFound,
                 "Reset password was not found for the supplied flow token. " +
@@ -14,7 +14,7 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
                 ErrorType.NotFound
             );
 
-        public static Error RegistrationIsExpired<TType>()
+        public static Error PasswordResetIsExpired<TType>()
             => new(
                 ApplicationErrorCodes.ResendPasswordReset.PasswordResetIsExpired,
                 "Reset password has expired. Confirmation cannot be resent. " +
