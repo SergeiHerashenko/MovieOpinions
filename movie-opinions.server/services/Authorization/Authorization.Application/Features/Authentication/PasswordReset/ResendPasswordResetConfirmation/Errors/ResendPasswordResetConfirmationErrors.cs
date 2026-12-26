@@ -13,6 +13,21 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
     /// </summary>
     public static class ResendPasswordResetConfirmationErrors
     {
+        /// <summary>
+        /// Створює помилку відсутності запиту на відновлення пароля за токеном.
+        ///
+        /// (Creates the error for a missing password reset request identified by the flow token.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Тип, у контексті якого виникла помилка.
+        ///
+        /// (The type in whose context the error occurred.)
+        /// </typeparam>
+        /// <returns>
+        /// Типізована помилка сценарію.
+        ///
+        /// (The typed workflow error.)
+        /// </returns>
         public static Error PasswordResetNotFound<TType>()
             => new(
                 ApplicationErrorCodes.ResendPasswordReset.PasswordResetNotFound,
@@ -21,6 +36,21 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
                 ErrorType.NotFound
             );
 
+        /// <summary>
+        /// Створює помилку заборони повторного надсилання для простроченого запиту на відновлення пароля.
+        ///
+        /// (Creates the error denying a resend for an expired password reset request.)
+        /// </summary>
+        /// <typeparam name="TType">
+        /// Тип, у контексті якого виникла помилка.
+        ///
+        /// (The type in whose context the error occurred.)
+        /// </typeparam>
+        /// <returns>
+        /// Типізована помилка сценарію.
+        ///
+        /// (The typed workflow error.)
+        /// </returns>
         public static Error PasswordResetIsExpired<TType>()
             => new(
                 ApplicationErrorCodes.ResendPasswordReset.PasswordResetIsExpired,
