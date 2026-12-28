@@ -127,5 +127,16 @@ namespace Authorization.Application.Common.Errors
             public static readonly ApplicationErrorCode PasswordResetIsExpired =
                 new($"{ErrorPrefix}.PASSWORD_RESET_IS_EXPIRED");
         }
+
+        public static class ConfirmResetPassword
+        {
+            private static string ErrorPrefix = "CONFIRM_RESET_PASSWORD";
+
+            public static readonly ApplicationErrorCode EmptyVerificationCode =
+                new($"{ErrorPrefix}.EMPTY_VERIFICATION_CODE");
+
+            public static readonly ApplicationErrorCode NotFoundToken =
+                new($"{ErrorPrefix}.NOT_FOUND_TOKEN");
+        }
     }
 }

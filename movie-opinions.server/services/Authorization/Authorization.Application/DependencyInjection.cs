@@ -3,6 +3,7 @@ using Authorization.Application.Abstractions.Services;
 using Authorization.Application.Abstractions.Services.AccessService;
 using Authorization.Application.Abstractions.Services.PasswordServices;
 using Authorization.Application.Behaviors;
+using Authorization.Application.Features.Authentication.PasswordReset.ConfirmPasswordReset.Marker;
 using Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset;
 using Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset.Interfaces;
 using Authorization.Application.Features.Authentication.SignIn;
@@ -96,6 +97,13 @@ namespace Authorization.Application
 
             services.AddScoped(typeof(IAccessStep<ISignInMarker>), typeof(BlockCheck<ISignInMarker>));
             services.AddScoped(typeof(IAccessStep<ISignInMarker>), typeof(DeletionCheck<ISignInMarker>));
+
+            services.AddScoped(
+                typeof(IAccessStep<IConfirmPasswordResetMarker>), typeof(BlockCheck<IConfirmPasswordResetMarker>)
+            );
+            services.AddScoped(
+                typeof(IAccessStep<IConfirmPasswordResetMarker>), typeof(DeletionCheck<IConfirmPasswordResetMarker>)
+            );
 
             return services;
         }

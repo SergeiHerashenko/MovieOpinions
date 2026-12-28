@@ -55,5 +55,7 @@ namespace Authorization.Application.Common.RateLimiting
         /// (Resending a notification for an existing password reset request.)
         /// </summary>
         ResendRequestResetPassword = 6,
+
+        ConfirmResetPassword = 7,
     }
 }

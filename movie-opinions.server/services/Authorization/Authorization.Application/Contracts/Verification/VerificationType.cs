@@ -13,5 +13,7 @@ namespace Authorization.Application.Contracts.Verification
         /// (Registration confirmation code verification.)
         /// </summary>
         ConfirmRegistration = 0,
+
+        ConfirmResetPassword = 1,
     }
 }
