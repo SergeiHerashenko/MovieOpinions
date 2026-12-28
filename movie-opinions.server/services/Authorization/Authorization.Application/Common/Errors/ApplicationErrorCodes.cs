@@ -94,9 +94,6 @@ namespace Authorization.Application.Common.Errors
 
             public static readonly ApplicationErrorCode InvalidPassword =
                 new($"{ErrorPrefix}.INVALID_PASSWORD");
-
-            public static readonly ApplicationErrorCode CredentialsChanged =
-                new($"{ErrorPrefix}.CREDENTIALS_CHANGED");
         }
 
         /// <summary>
@@ -134,9 +131,6 @@ namespace Authorization.Application.Common.Errors
 
             public static readonly ApplicationErrorCode EmptyVerificationCode =
                 new($"{ErrorPrefix}.EMPTY_VERIFICATION_CODE");
-
-            public static readonly ApplicationErrorCode NotFoundToken =
-                new($"{ErrorPrefix}.NOT_FOUND_TOKEN");
         }
     }
 }

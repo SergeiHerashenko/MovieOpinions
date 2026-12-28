@@ -19,7 +19,7 @@ namespace Authorization.Application.Contracts.Verification
         ///
         /// (The associated record identifier value. For registration confirmation, the pending-registration ID.)
         /// </summary>
-        public TId UserId { get; }
+        public TId ReferenceId { get; }
 
         /// <summary>
         /// Призначення перевірки коду.
@@ -55,9 +55,9 @@ namespace Authorization.Application.Contracts.Verification
         ///
         /// (The code to verify.)
         /// </param>
-        internal VerificationRequest(TId userId, VerificationType verificationType, string code)
+        internal VerificationRequest(TId referenceId, VerificationType verificationType, string code)
         {
-            UserId = userId;
+            ReferenceId = referenceId;
             VerificationType = verificationType;
             Code = code;
         }

@@ -31,7 +31,7 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
         public static Error PasswordResetNotFound<TType>()
             => new(
                 ApplicationErrorCodes.ResendPasswordReset.PasswordResetNotFound,
-                "Reset password was not found for the supplied flow token. " +
+                "Password reset request was not found for the supplied identifier. " +
                 $"Owner: '{typeof(TType).Name}'.",
                 ErrorType.NotFound
             );

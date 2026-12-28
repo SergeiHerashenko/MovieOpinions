@@ -6,7 +6,7 @@ using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.Passwo
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.ConfirmPasswordResetRequest.Models
 {
-    internal class ConfirmPasswordResetTransactionResult
+    internal sealed class ConfirmPasswordResetTransactionResult
     {
         public User? User { get; }
 
