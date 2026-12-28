@@ -14,9 +14,9 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
     public static class ResendPasswordResetConfirmationErrors
     {
         /// <summary>
-        /// Створює помилку відсутності запиту на відновлення пароля за токеном.
+        /// Створює помилку відсутності запиту на відновлення пароля за переданим ідентифікатором.
         ///
-        /// (Creates the error for a missing password reset request identified by the flow token.)
+        /// (Creates the error for a missing password reset request identified by the supplied identifier.)
         /// </summary>
         /// <typeparam name="TType">
         /// Тип, у контексті якого виникла помилка.

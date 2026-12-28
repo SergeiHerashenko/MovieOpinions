@@ -4,6 +4,7 @@ using Authorization.Application.Abstractions.Services.AccessService;
 using Authorization.Application.Abstractions.Services.PasswordServices;
 using Authorization.Application.Behaviors;
 using Authorization.Application.Features.Authentication.PasswordReset.ConfirmPasswordResetRequest.Marker;
+using Authorization.Application.Features.Authentication.PasswordReset.ConfirmPasswordResetRequest.Preparation;
 using Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset;
 using Authorization.Application.Features.Authentication.PasswordReset.RequestPasswordReset.Interfaces;
 using Authorization.Application.Features.Authentication.SignIn;
@@ -33,13 +34,11 @@ namespace Authorization.Application
     /// (Contains application-layer internal dependency registration.)
     /// </summary>
     /// <remarks>
-    /// Application реєструє сценарії, поведінки, сервіси, кроки доступу та
-    /// оркестрації. Реалізації зовнішніх портів належать відповідним зовнішнім
-    /// шарам.
+    /// Обробники виявляються скануванням збірки. Для входу та підтвердження запиту на відновлення пароля
+    /// реєструються кроки видалення й бану за відповідними маркерами сценаріїв.
     ///
-    /// (Application registers workflows, behaviors, services, access checks,
-    /// and orchestration steps. External layers provide their port
-    /// implementations.)
+    /// (Handlers are discovered by assembly scanning. Deletion and ban checks are registered for sign-in and
+    /// password reset request confirmation using their respective workflow markers.)
     /// </remarks>
     public static class DependencyInjection
     {
@@ -83,6 +82,8 @@ namespace Authorization.Application
             services.AddScoped<ConfirmRegistrationPreconditions>();
             services.AddScoped<ConfirmRegistrationPreparation>();
             services.AddScoped<ConfirmRegistrationTransactions>();
+            services.AddScoped<ConfirmPasswordResetRequestPreconditions>();
+            services.AddScoped<ConfirmPasswordResetRequestPreparation>();
 
             services.AddScoped(typeof(IOrchestrator<>), typeof(Orchestrator<>));
 

@@ -15,6 +15,18 @@ using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.ResendPasswordResetConfirmation
 {
+    /// <summary>
+    /// Ініціює повторне надсилання сповіщення для чинного запиту на відновлення пароля.
+    ///
+    /// (Initiates a notification resend for an active password reset request.)
+    /// </summary>
+    /// <remarks>
+    /// Перевіряє ідентифікатор, обмеження частоти та чинність запиту. Створює запит до сервісу сповіщень за
+    /// поточним логіном користувача без зміни агрегату або створення нового сценарію.
+    ///
+    /// (Validates the identifier, rate limit, and request activity. Requests a notification using the
+    /// current user login without changing the aggregate or creating a new flow.)
+    /// </remarks>
     internal class ResendPasswordResetConfirmationCommandHandler
         : IRequestHandler<ResendPasswordResetConfirmationCommand, Result<ResendPasswordResetConfirmationResponse>>
     {
@@ -25,6 +37,41 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
         private readonly IClock _clock;
         private readonly INotificationSender _notificationSender;
 
+        /// <summary>
+        /// Приймає сервіси, необхідні для повторного надсилання сповіщення.
+        ///
+        /// (Accepts the services required to resend the notification.)
+        /// </summary>
+        /// <param name="requestRateLimitService">
+        /// Сервіс обмеження частоти прикладних запитів.
+        ///
+        /// (The application request rate limiting service.)
+        /// </param>
+        /// <param name="userPasswordResetReadRepository">
+        /// Репозиторій читання запитів на відновлення пароля.
+        ///
+        /// (The password reset request read repository.)
+        /// </param>
+        /// <param name="userReadRepository">
+        /// Репозиторій читання користувачів.
+        ///
+        /// (The user read repository.)
+        /// </param>
+        /// <param name="logger">
+        /// Журнал діагностики сценарію.
+        ///
+        /// (The workflow diagnostic logger.)
+        /// </param>
+        /// <param name="clock">
+        /// Джерело поточного часу UTC.
+        ///
+        /// (The current UTC time source.)
+        /// </param>
+        /// <param name="notificationSender">
+        /// Порт надсилання запитів до сервісу сповіщень.
+        ///
+        /// (The notification service request port.)
+        /// </param>
         public ResendPasswordResetConfirmationCommandHandler(
             IRequestRateLimitService requestRateLimitService,
             IUserPasswordResetReadRepository userPasswordResetReadRepository,
@@ -41,6 +88,32 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
             _notificationSender = notificationSender;
         }
 
+        /// <summary>
+        /// Перевіряє наявний запит і надсилає запит на повторне сповіщення.
+        ///
+        /// (Validates the existing request and submits a notification resend request.)
+        /// </summary>
+        /// <remarks>
+        /// Позитивний результат означає прийняття запиту сервісом сповіщень, а не підтверджену доставку
+        /// повідомлення.
+        ///
+        /// (A successful result indicates acceptance by the notification service, not confirmed delivery.)
+        /// </remarks>
+        /// <param name="command">
+        /// Команда повторного надсилання сповіщення.
+        ///
+        /// (The notification resend command.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Інтервал до наступної повторної спроби або очікувані помилки.
+        ///
+        /// (The retry interval before another resend, or expected errors.)
+        /// </returns>
         public async Task<Result<ResendPasswordResetConfirmationResponse>> Handle(
             ResendPasswordResetConfirmationCommand command,
             CancellationToken cancellationToken = default)

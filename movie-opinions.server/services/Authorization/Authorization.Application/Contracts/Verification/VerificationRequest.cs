@@ -15,9 +15,11 @@ namespace Authorization.Application.Contracts.Verification
     public class VerificationRequest<TId>
     {
         /// <summary>
-        /// Значення ідентифікатора пов’язаного запису. Для підтвердження реєстрації — ID незавершеної реєстрації.
+        /// Ідентифікатор пов’язаного запису: незавершеної реєстрації або запиту на відновлення пароля залежно
+        /// від виду перевірки.
         ///
-        /// (The associated record identifier value. For registration confirmation, the pending-registration ID.)
+        /// (The associated record identifier: a pending registration or a password reset request, depending on
+        /// the verification type.)
         /// </summary>
         public TId ReferenceId { get; }
 
@@ -39,8 +41,7 @@ namespace Authorization.Application.Contracts.Verification
         /// Ініціалізує контракт перевірки коду.
         ///
         /// (Initializes the code verification contract.)
-        /// </summary>
-        /// <param name="userId">
+        /// <param name="referenceId">
         /// Значення ідентифікатора пов’язаного запису.
         ///
         /// (The associated record identifier value.)

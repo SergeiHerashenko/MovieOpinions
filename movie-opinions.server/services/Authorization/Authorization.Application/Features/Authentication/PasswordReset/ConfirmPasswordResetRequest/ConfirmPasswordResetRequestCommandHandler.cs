@@ -21,6 +21,20 @@ using Microsoft.Extensions.Logging;
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.ConfirmPasswordResetRequest
 {
+    /// <summary>
+    /// Координує підтвердження запиту на відновлення пароля та отримання токена для наступного етапу.
+    ///
+    /// (Coordinates password reset request confirmation and retrieval of the token for the subsequent step.)
+    /// </summary>
+    /// <remarks>
+    /// Виконує зовнішню верифікацію до транзакції. Під блокуванням повторно перевіряє запит та доступ
+    /// користувача. Зберігає зміни від перевірки доступу незалежно від її результату і публікує доменні
+    /// події після commit. Не змінює пароль.
+    ///
+    /// (Performs external verification before the transaction. Rechecks the request and user access under a
+    /// lock. Persists access-check changes regardless of the outcome and dispatches domain events after
+    /// commit. Does not change the password.)
+    /// </remarks>
     internal class ConfirmPasswordResetRequestCommandHandler
         : IRequestHandler<
             ConfirmPasswordResetRequestCommand,
@@ -37,6 +51,62 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Confir
         private readonly IDomainEventDispatcher _domainEventDispatcher;
         private readonly ILogger<ConfirmPasswordResetRequestCommandHandler> _logger;
 
+        /// <summary>
+        /// Приймає компоненти перевірки, транзакції, доступу, збереження змін та обробки доменних подій.
+        ///
+        /// (Accepts components for validation, transaction management, access checks, change persistence, and
+        /// domain event processing.)
+        /// </summary>
+        /// <param name="confirmPasswordResetRequestPreconditions">
+        /// Компонент попередньої перевірки ідентифікатора та обмеження частоти.
+        ///
+        /// (The preliminary identifier validation and rate limiting component.)
+        /// </param>
+        /// <param name="confirmPasswordResetRequestPreparation">
+        /// Компонент підготовки запиту та зовнішньої верифікації.
+        ///
+        /// (The request preparation and external verification component.)
+        /// </param>
+        /// <param name="clock">
+        /// Джерело поточного часу UTC.
+        ///
+        /// (The current UTC time source.)
+        /// </param>
+        /// <param name="unitOfWork">
+        /// Межа транзакційної роботи.
+        ///
+        /// (The transactional work boundary.)
+        /// </param>
+        /// <param name="userWriteRepository">
+        /// Репозиторій завантаження користувача з блокуванням.
+        ///
+        /// (The repository for loading a user with a write lock.)
+        /// </param>
+        /// <param name="userPasswordResetWriteRepository">
+        /// Репозиторій завантаження запиту з блокуванням.
+        ///
+        /// (The repository for loading a password reset request with a write lock.)
+        /// </param>
+        /// <param name="accessService">
+        /// Сервіс перевірки доступу для сценарію підтвердження запиту.
+        ///
+        /// (The access service for the request confirmation workflow.)
+        /// </param>
+        /// <param name="aggregateChangesDispatcher">
+        /// Диспетчер транзакційних змін агрегату.
+        ///
+        /// (The transactional aggregate change dispatcher.)
+        /// </param>
+        /// <param name="domainEventDispatcher">
+        /// Диспетчер доменних подій після транзакції.
+        ///
+        /// (The post-transaction domain event dispatcher.)
+        /// </param>
+        /// <param name="logger">
+        /// Журнал діагностики сценарію.
+        ///
+        /// (The workflow diagnostic logger.)
+        /// </param>
         public ConfirmPasswordResetRequestCommandHandler(
             ConfirmPasswordResetRequestPreconditions confirmPasswordResetRequestPreconditions,
             ConfirmPasswordResetRequestPreparation confirmPasswordResetRequestPreparation,
@@ -61,6 +131,34 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Confir
             _logger = logger;
         }
 
+        /// <summary>
+        /// Підтверджує право користувача отримати токен сценарію відновлення пароля.
+        ///
+        /// (Confirms the user eligibility to obtain the password reset flow token.)
+        /// </summary>
+        /// <remarks>
+        /// Час підготовки та час транзакційної перевірки фіксуються окремо. Очікувана відмова в доступі не
+        /// скасовує збереження змін, створених перевіркою доступу; при недоступному користувачі токен не
+        /// повертається.
+        ///
+        /// (Preparation and transaction check times are captured separately. An expected access denial does not
+        /// prevent persistence of access-check changes; no token is returned to a user who is denied access.)
+        /// </remarks>
+        /// <param name="command">
+        /// Команда підтвердження запиту на відновлення пароля.
+        ///
+        /// (The password reset request confirmation command.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Токен сценарію при успішному підтвердженні, відмова з деталями доступу або очікувані помилки.
+        ///
+        /// (The flow token upon successful confirmation, a detailed access denial, or expected errors.)
+        /// </returns>
         public async Task<Result<AccessAwareResponse<Guid, ConfirmPasswordResetRequestResponse>>> Handle(
             ConfirmPasswordResetRequestCommand command,
             CancellationToken cancellationToken = default)

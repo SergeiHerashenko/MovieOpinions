@@ -125,6 +125,11 @@ namespace Authorization.Application.Common.Errors
                 new($"{ErrorPrefix}.PASSWORD_RESET_IS_EXPIRED");
         }
 
+        /// <summary>
+        /// Групує коди прикладних помилок підтвердження запиту на відновлення пароля.
+        ///
+        /// (Groups application error codes for password reset request confirmation.)
+        /// </summary>
         public static class ConfirmResetPassword
         {
             private static string ErrorPrefix = "CONFIRM_RESET_PASSWORD";

@@ -56,6 +56,11 @@ namespace Authorization.Application.Common.RateLimiting
         /// </summary>
         ResendRequestResetPassword = 6,
 
-        ConfirmResetPassword = 7,
+        /// <summary>
+        /// Підтвердження запиту на відновлення пароля шляхом перевірки коду.
+        ///
+        /// (Password reset request confirmation through code verification.)
+        /// </summary>
+        ConfirmResetPasswordRequest = 7,
     }
 }
