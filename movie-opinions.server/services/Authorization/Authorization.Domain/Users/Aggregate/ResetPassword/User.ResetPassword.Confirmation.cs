@@ -6,8 +6,8 @@ using Authorization.Domain.Common.ValueObjects.PasswordUser;
 using Authorization.Domain.Users.AggregateChanges.ResetPassword;
 using Authorization.Domain.Users.DomainEvents.ResetPassword;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.Errors;
-using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.PasswordResetFlowTokens;
+using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.UserPasswordResetIds;
 using Authorization.Domain.Users.Errors;
 
 namespace Authorization.Domain.Users.Aggregate

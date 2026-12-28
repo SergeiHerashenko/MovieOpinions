@@ -6,9 +6,9 @@ using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.Contracts;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.Enums;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.Errors;
-using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.PasswordResetFlowTokens;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.PasswordResetFlowTokens.Errors;
+using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.UserPasswordResetIds;
 using Authorization.Domain.Users.ValueObjects;
 
 namespace Authorization.Domain.Users.Entities.UsersPasswordReset

@@ -522,5 +522,18 @@ namespace Authorization.Domain.Common.Errors
             public static readonly DomainErrorCode NotFoundSession =
                 new($"{ErrorPrefix}.NOT_FOUND_SESSION");
         }
+
+        /// <summary>
+        /// Коди очікуваних помилок ідентифікатора запису скидання пароля.
+        ///
+        /// (Expected error codes for the password reset record identifier.)
+        /// </summary>
+        public static class UserPasswordResetId
+        {
+            private static string ErrorPrefix = "USER_PASSWORD_RESET_ID";
+
+            public static readonly DomainErrorCode Empty =
+                new($"{ErrorPrefix}.EMPTY");
+        }
     }
 }

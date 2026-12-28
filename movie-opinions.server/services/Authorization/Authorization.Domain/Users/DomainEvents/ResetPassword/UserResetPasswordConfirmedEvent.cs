@@ -1,6 +1,6 @@
 using Authorization.Domain.Common.Models;
 using Authorization.Domain.Common.ValueObjects.LoginUser;
-using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects;
+using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.UserPasswordResetIds;
 using Authorization.Domain.Users.ValueObjects;
 
 namespace Authorization.Domain.Users.DomainEvents.ResetPassword

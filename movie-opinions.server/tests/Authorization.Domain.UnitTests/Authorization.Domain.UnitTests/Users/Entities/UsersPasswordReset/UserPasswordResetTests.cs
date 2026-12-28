@@ -1,8 +1,8 @@
 using Authorization.Domain.Common.Exceptions.DomainException;
 using Authorization.Domain.Users.Entities.UsersPasswordReset;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.Enums;
-using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.PasswordResetFlowTokens;
+using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.UserPasswordResetIds;
 using Authorization.Domain.Users.ValueObjects;
 using static Authorization.Domain.UnitTests.TestSupport.DomainTestData;
 
