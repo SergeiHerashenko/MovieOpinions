@@ -12,8 +12,6 @@ using Authorization.Domain.Common.Results;
 using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.UserPasswordResetIds;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.ResendPasswordResetConfirmation
 {
@@ -47,24 +45,18 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
             ResendPasswordResetConfirmationCommand command,
             CancellationToken cancellationToken = default)
         {
-            var passwordResetId = UserPasswordResetId.Restore(command.PasswordResetFlowToken);
+            var passwordResetIdResult = UserPasswordResetId.Parse(command.ResetPasswordId);
 
-            if (passwordResetFlowTokenResult.IsFailure)
+            if (passwordResetIdResult.IsFailure)
             {
-                return Result<ResendPasswordResetConfirmationResponse>.Failure(passwordResetFlowTokenResult.Errors);
+                return Result<ResendPasswordResetConfirmationResponse>.Failure(passwordResetIdResult.Errors);
             }
 
-            var passwordResetFlowToken = passwordResetFlowTokenResult.Value;
-
-            // Для обмеження частоти використовуємо детермінований хеш, а не секретне значення токена.
-            // (Use a deterministic digest for rate limiting, rather than the secret token value.)
-            var rateLimitIdentifier = Convert.ToHexString(
-                SHA256.HashData(Encoding.UTF8.GetBytes(passwordResetFlowToken.Value))
-            );
+            var passwordResetId = passwordResetIdResult.Value;
 
             var rateLimitResult = await _requestRateLimitService.EnsureAllowedAsync(
                 RateLimitAction.ResendRequestResetPassword,
-                rateLimitIdentifier,
+                passwordResetId.Value.ToString(),
                 cancellationToken
             );
 
@@ -73,8 +65,8 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Resend
                 return Result<ResendPasswordResetConfirmationResponse>.Failure(rateLimitResult.Errors);
             }
 
-            var resetPassword = await _userPasswordResetReadRepository.GetActiveByFlowTokenAsync(
-                passwordResetFlowToken,
+            var resetPassword = await _userPasswordResetReadRepository.GetActiveByIdAsync(
+                passwordResetId,
                 cancellationToken
             );
 

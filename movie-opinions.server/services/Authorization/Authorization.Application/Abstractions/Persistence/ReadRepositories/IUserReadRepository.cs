@@ -12,33 +12,6 @@ namespace Authorization.Application.Abstractions.Persistence.ReadRepositories
     public interface IUserReadRepository
     {
         /// <summary>
-        /// Завантажує користувача за доменним логіном без блокування для запису.
-        ///
-        /// (Loads a user by domain login without acquiring a write lock.)
-        /// </summary>
-        /// <param name="login">
-        /// Перевірений доменний логін користувача.
-        ///
-        /// (The validated domain user login.)
-        /// </param>
-        /// <param name="cancellationToken">
-        /// Токен скасування операції.
-        ///
-        /// (The operation cancellation token.)
-        /// </param>
-        /// <returns>
-        /// Знайдений агрегат або null за відсутності запису.
-        ///
-        /// (The loaded aggregate or null if no record exists.)
-        /// </returns>
-        /// <remarks>
-        /// Отриманий стан не призначений для виконання змін, що потребують блокування.
-        ///
-        /// (The loaded state is not intended for changes requiring a lock.)
-        /// </remarks>
-        Task<User?> GetUserByLoginAsync(Login login, CancellationToken cancellationToken = default);
-
-        /// <summary>
         /// Завантажує користувача за доменним ідентифікатором без блокування для запису.
         ///
         /// (Loads a user by domain identifier without acquiring a write lock.)

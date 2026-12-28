@@ -1,5 +1,6 @@
 using Authorization.Domain.Users.AggregateChanges.ResetPassword;
 using Authorization.Domain.Users.Entities.UsersPasswordReset;
+using Authorization.Domain.Users.Entities.UsersPasswordReset.ValueObjects.UserPasswordResetIds;
 
 namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
 {
@@ -15,6 +16,10 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
     /// </remarks>
     public interface IUserPasswordResetWriteRepository
     {
+        Task<UserPasswordReset?> GetActiveByIdForUpdateAsync(
+            UserPasswordResetId userPasswordResetId,
+            CancellationToken cancellationToken = default);
+
         /// <summary>
         /// Зберігає новостворений запит на відновлення пароля.
         ///
