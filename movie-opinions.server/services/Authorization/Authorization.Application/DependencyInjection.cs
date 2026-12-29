@@ -34,11 +34,13 @@ namespace Authorization.Application
     /// (Contains application-layer internal dependency registration.)
     /// </summary>
     /// <remarks>
-    /// Обробники виявляються скануванням збірки. Для входу та підтвердження запиту на відновлення пароля
-    /// реєструються кроки видалення й бану за відповідними маркерами сценаріїв.
+    /// Обробники та валідатори виявляються скануванням збірки. Кроки перевірки видалення й бану
+    /// реєструються за маркерами ISignInMarker та IConfirmPasswordResetRequestMarker.
+    /// Реалізації зовнішніх портів реєструються відповідними зовнішніми шарами.
     ///
-    /// (Handlers are discovered by assembly scanning. Deletion and ban checks are registered for sign-in and
-    /// password reset request confirmation using their respective workflow markers.)
+    /// (Handlers and validators are discovered by assembly scanning. Deletion and ban checks are registered
+    /// for the ISignInMarker and IConfirmPasswordResetRequestMarker workflow markers.
+    /// External layers register their port implementations.)
     /// </remarks>
     public static class DependencyInjection
     {

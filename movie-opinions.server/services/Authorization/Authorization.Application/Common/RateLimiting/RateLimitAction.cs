@@ -63,6 +63,11 @@ namespace Authorization.Application.Common.RateLimiting
         /// </summary>
         ConfirmResetPasswordRequest = 7,
 
+        /// <summary>
+        /// Завершення відновлення пароля за секретним токеном та ідентифікатором запиту.
+        ///
+        /// (Password reset completion using the secret token and request identifier.)
+        /// </summary>
         CompletePasswordReset = 8,
     }
 }

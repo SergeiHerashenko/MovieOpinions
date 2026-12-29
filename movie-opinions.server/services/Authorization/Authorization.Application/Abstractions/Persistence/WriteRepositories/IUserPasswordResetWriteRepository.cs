@@ -26,10 +26,12 @@ namespace Authorization.Application.Abstractions.Persistence.WriteRepositories
         /// </summary>
         /// <remarks>
         /// Блокування діє до завершення транзакції викликача. Фільтрація за статусом не враховує строк дії:
-        /// запит, строк якого сплив, також завантажується для окремої доменної перевірки IsActive.
+        /// запит, строк якого сплив, також може бути завантажений. Його актуальність перевіряється окремо
+        /// через IsActive або під час виконання відповідної доменної операції.
         ///
-        /// (The lock remains in effect until the caller transaction ends. Status filtering does not consider the
-        /// deadline: an elapsed request is also loaded for a separate domain IsActive check.)
+        /// (The lock remains in effect until the caller's transaction ends. Status filtering does not consider
+        /// the deadline: an elapsed request may also be loaded. Its activity is checked separately through
+        /// IsActive or during the corresponding domain operation.)
         /// </remarks>
         /// <param name="userPasswordResetId">
         /// Типізований ідентифікатор запиту.

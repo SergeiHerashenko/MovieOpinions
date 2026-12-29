@@ -3,9 +3,9 @@ using Authorization.Domain.Common.ValueObjects.PasswordUser;
 namespace Authorization.Application.Abstractions.Security
 {
     /// <summary>
-    /// Визначає контракт хешування паролів і перевірки їх відповідності збереженим хешам.
+    /// Визначає контракт хешування паролів і перевірки їх відповідності переданим хешам.
     ///
-    /// (Defines password hashing and verification against stored hashes.)
+    /// (Defines password hashing and verification against supplied hashes.)
     /// </summary>
     public interface IPasswordHasher
     {
@@ -56,9 +56,9 @@ namespace Authorization.Application.Abstractions.Security
         /// (The domain representation of a plaintext password.)
         /// </param>
         /// <param name="hash">
-        /// Збережений доменний хеш пароля.
+        /// Доменний хеш пароля, з яким перевіряється відповідність: збережений або щойно створений.
         ///
-        /// (The stored domain password hash.)
+        /// (The domain password hash to verify against, either stored or newly created.)
         /// </param>
         /// <returns>
         /// true, якщо пароль відповідає хешу; інакше false.

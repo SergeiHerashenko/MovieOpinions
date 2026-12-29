@@ -63,6 +63,11 @@ namespace Authorization.Application.Contracts.Notifications
         /// </summary>
         ResendRequestResetPassword = 7,
 
+        /// <summary>
+        /// Сповіщення про успішне завершення відновлення пароля користувача.
+        ///
+        /// (Notification of successful user password reset completion.)
+        /// </summary>
         CompletePasswordReset = 8,
     }
 }

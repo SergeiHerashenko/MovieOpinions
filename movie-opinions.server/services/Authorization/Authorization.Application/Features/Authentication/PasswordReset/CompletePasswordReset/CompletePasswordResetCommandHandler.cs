@@ -26,6 +26,22 @@ using System.Text;
 
 namespace Authorization.Application.Features.Authentication.PasswordReset.CompletePasswordReset
 {
+    /// <summary>
+    /// Координує завершення відновлення пароля за ідентифікатором підтвердженого запиту та секретним токеном.
+    ///
+    /// (Coordinates password reset completion using the verified request identifier and secret token.)
+    /// </summary>
+    /// <remarks>
+    /// Виконує попередню перевірку запиту, обмеження частоти та хешування нового пароля до відкриття
+    /// транзакції. У транзакції спочатку блокує користувача, потім запис відновлення, перевіряє
+    /// належність запису та делегує зміну пароля домену. Зберігає зміни агрегату в межах транзакції
+    /// й публікує доменні події після її успішного завершення.
+    ///
+    /// (Performs preliminary request validation, rate limiting, and new-password hashing before
+    /// opening the transaction. Within the transaction, locks the user first and then the reset
+    /// record, checks record ownership, and delegates the password change to the domain.
+    /// Persists aggregate changes within the transaction and publishes domain events after commit.)
+    /// </remarks>
     internal class CompletePasswordResetCommandHandler : IRequestHandler<CompletePasswordResetCommand, Result>
     {
         private readonly IRequestRateLimitService _requestRateLimitService;
@@ -40,6 +56,66 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Comple
         private readonly IDomainEventDispatcher _domainEventDispatcher;
         private readonly ILogger<CompletePasswordResetCommandHandler> _logger;
 
+        /// <summary>
+        /// Ініціалізує обробник завершення відновлення пароля необхідними прикладними залежностями.
+        ///
+        /// (Initializes the password reset completion handler with the required application dependencies.)
+        /// </summary>
+        /// <param name="requestRateLimitService">
+        /// Сервіс перевірки обмеження частоти запитів.
+        ///
+        /// (The request rate-limit checking service.)
+        /// </param>
+        /// <param name="clock">
+        /// Джерело поточного часу.
+        ///
+        /// (The current time provider.)
+        /// </param>
+        /// <param name="userPasswordResetReadRepository">
+        /// Репозиторій попереднього читання запитів на відновлення пароля.
+        ///
+        /// (The repository for preliminary password reset request reads.)
+        /// </param>
+        /// <param name="passwordCreationService">
+        /// Сервіс валідації та підготовки нового доменного пароля.
+        ///
+        /// (The service for validating and preparing a new domain password.)
+        /// </param>
+        /// <param name="unitOfWork">
+        /// Межа транзакційного збереження змін.
+        ///
+        /// (The transactional persistence boundary.)
+        /// </param>
+        /// <param name="userWriteRepository">
+        /// Репозиторій завантаження агрегату користувача з блокуванням.
+        ///
+        /// (The repository for loading the user aggregate with a write lock.)
+        /// </param>
+        /// <param name="userPasswordResetWriteRepository">
+        /// Репозиторій завантаження запиту на відновлення пароля з блокуванням.
+        ///
+        /// (The repository for loading the password reset request with a write lock.)
+        /// </param>
+        /// <param name="passwordHasher">
+        /// Провайдер перевірки відповідності пароля переданому хешу.
+        ///
+        /// (The provider for verifying a password against the supplied hash.)
+        /// </param>
+        /// <param name="aggregateChangesDispatcher">
+        /// Диспетчер змін агрегату для їх транзакційного збереження.
+        ///
+        /// (The aggregate change dispatcher for transactional persistence.)
+        /// </param>
+        /// <param name="domainEventDispatcher">
+        /// Диспетчер доменних подій після успішного завершення транзакції.
+        ///
+        /// (The domain event dispatcher used after a successful commit.)
+        /// </param>
+        /// <param name="logger">
+        /// Журнал діагностичної інформації сценарію.
+        ///
+        /// (The workflow diagnostics logger.)
+        /// </param>
         public CompletePasswordResetCommandHandler(
             IRequestRateLimitService requestRateLimitService,
             IClock clock,
@@ -66,6 +142,39 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Comple
             _logger = logger;
         }
 
+        /// <summary>
+        /// Завершує відновлення пароля, перевіряючи токен та актуальність запиту, готуючи новий пароль
+        /// і застосовуючи доменну операцію ConfirmResetPassword.
+        ///
+        /// (Completes password reset by validating the token and request activity, preparing the new password,
+        /// and applying the ConfirmResetPassword domain operation.)
+        /// </summary>
+        /// <remarks>
+        /// Для обмеження частоти використовується хеш секретного токена замість його відкритого значення.
+        /// Домен повторно перевіряє доступ, поточний запит і токен під блокуванням, забороняє повторне
+        /// використання поточного пароля та завершує всі refresh-токени у разі успіху.
+        /// Токен, пароль і хеш пароля не записуються до журналу.
+        ///
+        /// (Rate limiting uses a digest of the secret token instead of its plaintext value.
+        /// Under the lock, the domain rechecks access, the current request, and the token, rejects reuse
+        /// of the current password, and terminates all refresh tokens on success.
+        /// The token, password, and password hash are not logged.)
+        /// </remarks>
+        /// <param name="command">
+        /// Команда з ідентифікатором запиту, токеном і новим паролем.
+        ///
+        /// (The command carrying the request identifier, token, and new password.)
+        /// </param>
+        /// <param name="cancellationToken">
+        /// Токен скасування операції.
+        ///
+        /// (The operation cancellation token.)
+        /// </param>
+        /// <returns>
+        /// Успіх завершення відновлення пароля або очікувані помилки сценарію.
+        ///
+        /// (Successful password reset completion or expected workflow errors.)
+        /// </returns>
         public async Task<Result> Handle(
             CompletePasswordResetCommand command,
             CancellationToken cancellationToken = default)

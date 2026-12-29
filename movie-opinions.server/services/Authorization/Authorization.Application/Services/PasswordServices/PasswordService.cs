@@ -72,7 +72,7 @@ namespace Authorization.Application.Services.PasswordServices
             if (plainPasswordResult.IsFailure)
             {
                 _logger.LogInformation(
-                    "Registration request rejected during password validation. ErrorCodes: {ErrorCodes}.",
+                    "Password creation rejected during password validation. ErrorCodes: {ErrorCodes}.",
                     string.Join(", ", plainPasswordResult.Errors.Select(error => error.Code).Distinct())
                 );
 
