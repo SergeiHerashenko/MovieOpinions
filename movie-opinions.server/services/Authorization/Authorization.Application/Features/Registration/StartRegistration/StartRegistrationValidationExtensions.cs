@@ -1,61 +1,19 @@
 using Authorization.Application.Common.Errors;
 using Authorization.Application.Common.Validation;
-using Authorization.Domain.Common.Errors;
-using Authorization.Domain.Common.ValueObjects.PasswordUser.Validation.ValidatedPlainPassword;
 using FluentValidation;
 using System.Linq.Expressions;
 
 namespace Authorization.Application.Features.Registration.StartRegistration
 {
     /// <summary>
-    /// Надає спільні правила прикладної валідації нових облікових даних і згоди під час реєстрації.
+    /// Містить специфічні правила прикладної валідації підтвердження пароля
+    /// та згоди з умовами реєстрації.
     ///
-    /// (Provides shared application validation rules for new credentials and consent during registration.)
+    /// (Contains workflow-specific application validation rules for password confirmation
+    /// and acceptance of registration terms.)
     /// </summary>
     public static class StartRegistrationValidationExtensions
     {
-        /// <summary>
-        /// Налаштовує вимоги до нового пароля за спільними доменними обмеженнями.
-        ///
-        /// (Configures new-password requirements using shared domain constraints.)
-        /// </summary>
-        /// <typeparam name="T">
-        /// Тип моделі запиту, що валідується.
-        ///
-        /// (The validated request model type.)
-        /// </typeparam>
-        /// <param name="ruleBuilder">
-        /// Побудовник правил властивості.
-        ///
-        /// (The property rule builder.)
-        /// </param>
-        /// <returns>
-        /// Правило валідації пароля з типізованими доменними кодами.
-        ///
-        /// (The password validation rule with typed domain codes.)
-        /// </returns>
-        public static IRuleBuilderOptions<T, string> PasswordRules<T>(this IRuleBuilder<T, string> ruleBuilder)
-        {
-            return ruleBuilder
-                .NotEmpty()
-                    .WithDomainErrorCode(DomainErrorCodes.PlainPassword.EmptyPlainPassword)
-
-                .MinimumLength(PlainPasswordConstraints.MIN_LENGTH_PLAIN_PASSWORD)
-                    .WithDomainErrorCode(DomainErrorCodes.PlainPassword.TooShortPlainPassword)
-
-                .MaximumLength(PlainPasswordConstraints.MAX_LENGTH_PLAIN_PASSWORD)
-                    .WithDomainErrorCode(DomainErrorCodes.PlainPassword.TooLongPlainPassword)
-
-                .Must(PlainPasswordConstraints.HasUppercase)
-                    .WithDomainErrorCode(DomainErrorCodes.PlainPassword.MissingUppercaseLetterPlainPassword)
-
-                .Must(PlainPasswordConstraints.HasLowercase)
-                    .WithDomainErrorCode(DomainErrorCodes.PlainPassword.MissingLowercaseLetterPlainPassword)
-
-                .Must(PlainPasswordConstraints.HasDigit)
-                    .WithDomainErrorCode(DomainErrorCodes.PlainPassword.MissingNumberPlainPassword);
-        }
-
         /// <summary>
         /// Налаштовує перевірку обов’язкового підтвердження та відповідності новому паролю.
         ///

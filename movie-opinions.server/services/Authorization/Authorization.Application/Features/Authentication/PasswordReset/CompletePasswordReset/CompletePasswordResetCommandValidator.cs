@@ -5,23 +5,27 @@ using FluentValidation;
 namespace Authorization.Application.Features.Authentication.PasswordReset.CompletePasswordReset
 {
     /// <summary>
-    /// Перевіряє наявність обов'язкових вхідних даних команди завершення відновлення пароля.
+    /// Перевіряє вхідні дані команди завершення відновлення пароля,
+    /// включно з новим паролем та його підтвердженням.
     ///
-    /// (Validates the required input for the password reset completion command.)
+    /// (Validates password reset completion input,
+    /// including the new password and its confirmation.)
     /// </summary>
     /// <remarks>
-    /// Перевірки формату токена та правил створення нового пароля виконуються доменними об'єктами.
+    /// Використовує спільні правила валідації пароля та специфічні правила його підтвердження.
+    /// Перевірка формату токена та остаточна валідація пароля виконуються доменними об'єктами.
     ///
-    /// (Token format and new-password creation rules are validated by domain objects.)
+    /// (Uses shared password validation rules and workflow-specific confirmation rules.
+    /// Token format and final password validation are handled by domain objects.)
     /// </remarks>
     public class CompletePasswordResetCommandValidator : AbstractValidator<CompletePasswordResetCommand>
     {
         /// <summary>
-        /// Налаштовує перевірки непорожнього ідентифікатора запиту, токена та нового пароля
-        /// з відповідними доменними кодами помилок.
+        /// Налаштовує правила перевірки ідентифікатора запиту, токена, нового пароля
+        /// та його підтвердження з відповідними доменними й прикладними кодами помилок.
         ///
-        /// (Configures non-empty request identifier, token, and new-password checks
-        /// with the corresponding domain error codes.)
+        /// (Configures validation rules for the request identifier, token, new password,
+        /// and its confirmation with the corresponding domain and application error codes.)
         /// </summary>
         public CompletePasswordResetCommandValidator()
         {
@@ -33,9 +37,9 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Comple
                 .NotEmpty()
                     .WithDomainErrorCode(DomainErrorCodes.PasswordResetFlowToken.Empty);
 
-            RuleFor(x => x.NewPassword)
-                .NotEmpty()
-                    .WithDomainErrorCode(DomainErrorCodes.PlainPassword.EmptyPlainPassword);
+            RuleFor(x => x.NewPassword).PasswordRules();
+
+            RuleFor(x => x.ConfirmNewPassword).ConfirmResetPasswordRules(x => x.NewPassword);
         }
     }
 }

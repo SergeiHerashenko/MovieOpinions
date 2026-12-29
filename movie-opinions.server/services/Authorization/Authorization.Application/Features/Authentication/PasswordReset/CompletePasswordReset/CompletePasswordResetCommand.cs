@@ -9,11 +9,11 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Comple
     /// (Represents a command to complete password reset after the request has been verified.)
     /// </summary>
     /// <remarks>
-    /// Містить ідентифікатор запиту, секретний токен відновлення та новий пароль у відкритому вигляді.
-    /// Токен і пароль не повинні потрапляти до журналу.
+    /// Містить ідентифікатор запиту, секретний токен відновлення, новий пароль та його підтвердження.
+    /// Токен і обидва значення пароля не повинні потрапляти до журналу.
     ///
-    /// (Contains the request identifier, secret reset token, and new plaintext password.
-    /// The token and password must not be logged.)
+    /// (Contains the request identifier, secret reset token, new password, and password confirmation.
+    /// The token and both password values must not be logged.)
     /// </remarks>
     public class CompletePasswordResetCommand : IRequest<Result>
     {
@@ -39,6 +39,13 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Comple
         public string NewPassword { get; }
 
         /// <summary>
+        /// Повторно введений новий пароль для перевірки відповідності.
+        ///
+        /// (The repeated new password used to verify that both password entries match.)
+        /// </summary>
+        public string ConfirmNewPassword { get; }
+
+        /// <summary>
         /// Зберігає вхідні дані для завершення відновлення пароля.
         ///
         /// (Stores the input required to complete password reset.)
@@ -58,11 +65,21 @@ namespace Authorization.Application.Features.Authentication.PasswordReset.Comple
         ///
         /// (The new plaintext password.)
         /// </param>
-        public CompletePasswordResetCommand(Guid resetPasswordId, string passwordResetFlowToken, string newPassword)
+        /// <param name="confirmNewPassword">
+        /// Повторно введений новий пароль у відкритому вигляді.
+        ///
+        /// (The repeated new plaintext password.)
+        /// </param>
+        public CompletePasswordResetCommand(
+            Guid resetPasswordId,
+            string passwordResetFlowToken,
+            string newPassword,
+            string confirmNewPassword)
         {
             ResetPasswordId = resetPasswordId;
             PasswordResetFlowToken = passwordResetFlowToken;
             NewPassword = newPassword;
+            ConfirmNewPassword = confirmNewPassword;
         }
     }
 }

@@ -137,5 +137,21 @@ namespace Authorization.Application.Common.Errors
             public static readonly ApplicationErrorCode EmptyVerificationCode =
                 new($"{ErrorPrefix}.EMPTY_VERIFICATION_CODE");
         }
+
+        /// <summary>
+        /// Групує коди прикладних помилок завершення відновлення пароля.
+        ///
+        /// (Groups application error codes for password reset completion.)
+        /// </summary>
+        public static class CompletePasswordReset
+        {
+            private static string ErrorPrefix = "COMPLETE_PASSWORD_RESET";
+
+            public static readonly ApplicationErrorCode ConfirmPasswordRequired =
+                new($"{ErrorPrefix}.CONFIRM_PASSWORD_REQUIRED");
+
+            public static readonly ApplicationErrorCode PasswordsDoNotMatch =
+                new($"{ErrorPrefix}.PASSWORDS_DO_NOT_MATCH");
+        }
     }
 }
