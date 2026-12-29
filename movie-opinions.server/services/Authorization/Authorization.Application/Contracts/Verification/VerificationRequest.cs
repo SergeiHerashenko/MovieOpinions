@@ -41,6 +41,7 @@ namespace Authorization.Application.Contracts.Verification
         /// Ініціалізує контракт перевірки коду.
         ///
         /// (Initializes the code verification contract.)
+        /// </summary>
         /// <param name="referenceId">
         /// Значення ідентифікатора пов’язаного запису.
         ///

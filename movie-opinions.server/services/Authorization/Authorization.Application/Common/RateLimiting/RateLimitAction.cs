@@ -62,5 +62,7 @@ namespace Authorization.Application.Common.RateLimiting
         /// (Password reset request confirmation through code verification.)
         /// </summary>
         ConfirmResetPasswordRequest = 7,
+
+        CompletePasswordReset = 8,
     }
 }

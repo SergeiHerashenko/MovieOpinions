@@ -62,5 +62,7 @@ namespace Authorization.Application.Contracts.Notifications
         /// (A repeated notification of an existing password reset request.)
         /// </summary>
         ResendRequestResetPassword = 7,
+
+        CompletePasswordReset = 8,
     }
 }
